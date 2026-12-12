@@ -1,5 +1,0 @@
-import{n as e,t}from"./routes.De2EHwbl.js";import{a as n,h as r,m as i,p as a,s as o,y as s}from"./browser.Be2Pwe7o.js";var c={impressum:`legal`,agbundbuchungsbedingungen:`terms`,agb:`terms`,datenschutzerklaerung:`privacy`},l=location.hash.slice(1).toLowerCase();Object.hasOwn(c,l)&&location.replace(t(o,c[l]));var u=n(`#contact`),d=i(`selection`),f=i(`trip`);if(f?.arrival&&f.departure&&f.departure>f.arrival){let t=f,i=[`adults`,`teens`,`children`,`infants`,`dogs`,`linen`,`towels`,`cot`,`chair`].filter(e=>t[e]).map(e=>t[e]+` × `+(e===`dogs`&&t[e]===1?s.dog:s[e])).join(` · `),o=d&&Object.hasOwn(e,d.slug)&&r(d.trip,t)?e[d.slug].name:`Haus Aquamarin`,c=o+` · `+a(t)+`
-`+i+`
-`;u?n(`textarea`,u).value=c:(n(`#itinerary`).textContent=c,document.querySelectorAll(`.contact a[href^="mailto:"]`).forEach(e=>{e.onclick=()=>{e.href=`mailto:iris_borck@mac.com?subject=`+encodeURIComponent(s.inquire+` · `+o)+`&body=`+encodeURIComponent(c.replaceAll(`
-`,`\r
-`))}}))}
