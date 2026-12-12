@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Haus Aquamarin · Website-Neubau und API-Anleitung</title>
+<style>
+:root{--ink:#122f40;--blue:#12384b;--green:#00695f;--muted:#48616b;--rule:#d8e1de;--paper:#fffefa;--tint:#edf5f2;--sand:#fbf3e3;--accent:#8d5717}
+*{box-sizing:border-box}
+html{scroll-padding-top:22px}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.58 "Segoe UI",system-ui,sans-serif}
+header{background:var(--blue);color:white;border-bottom:5px solid #65bbb0}
+.hero,.wrap{max-width:1180px;margin:auto;padding:0 40px}
+.hero{padding-top:38px;padding-bottom:38px}
+.kicker,.topic{font-size:.77rem;line-height:1.55;text-transform:uppercase;letter-spacing:.13em;font-weight:700;color:var(--green)}
+.kicker{color:#a7e4dc;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;text-wrap:balance;letter-spacing:-.03em}
+h1{font-size:clamp(2rem,4.7vw,3.55rem);line-height:1.11;margin:19px 0 15px}
+.hero p{max-width:760px;font-size:1.08rem;color:#deeeef;margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+button,.action{font:inherit;font-weight:650;cursor:pointer;background:#a5e3d8;color:#10384a;border:1px solid #a5e3d8;text-decoration:none;padding:10px 17px;border-radius:6px;min-height:44px}
+button:hover,.action:hover{background:#d3f0e9;color:#12384b}
+.action{color:white;background:transparent;border-color:#95b9c3}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #cc7e21;outline-offset:3px}
+#feedback{font-weight:550;font-size:.94rem;color:white}
+.wrap{display:grid;grid-template-columns:215px minmax(0,1fr);gap:54px}
+nav{position:sticky;top:24px;align-self:start;padding:38px 0}
+nav a{display:block;color:var(--blue);text-decoration:none;font-size:.96rem;font-weight:570;border-bottom:1px solid var(--rule);padding:11px 0}
+nav a:hover{color:var(--green);text-decoration:underline}
+main{min-width:0;padding:0 0 64px}
+section{padding:37px 0 36px;border-bottom:1px solid var(--rule)}
+h2{font-size:clamp(1.75rem,3.3vw,2.38rem);line-height:1.16;margin:7px 0 18px}
+h3{font-size:1.14rem;line-height:1.35;margin:25px 0 9px;letter-spacing:-.012em}
+p{margin:6px 0 13px}a{color:var(--green);text-underline-offset:.18em;text-decoration-thickness:1px;overflow-wrap:anywhere}
+li{margin:6px 0}ul,ol{padding-left:1.4em}
+strong,b{font-weight:670}small,.small{font-size:.89rem;line-height:1.52;color:var(--muted)}
+aside{padding:15px 19px;background:var(--tint);border-left:3px solid var(--green);margin:18px 0}
+aside.warn{background:var(--sand);border-color:#ad721e}
+aside p:last-child,section>:last-child{margin-bottom:0}
+code,pre{font: .91em/1.55 Consolas,ui-monospace,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+code{background:#e8f0ee;padding:1px 3px;border-radius:3px}
+pre{margin:10px 0 16px;padding:14px 16px;background:#102f40;color:#effaf8;border-radius:6px}
+pre.brief{background:#f0f4f3;color:var(--ink);font:1rem/1.6 "Segoe UI",system-ui,sans-serif;margin:12px 0 0}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:14px 0 17px;font-size:.96rem}
+td,th{padding:12px 11px;text-align:left;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid var(--rule)}
+th{font-size:.87rem;background:var(--tint);color:var(--blue);font-weight:680}
+td:first-child{font-weight:600}
+td code{font-size:.9em}
+.routes td:first-child{width:45%}
+.route{display:block;font: .91rem/1.48 Consolas,ui-monospace,monospace;font-weight:600;overflow-wrap:anywhere;margin-bottom:4px}
+details{margin:18px 0 0;border:1px solid var(--rule);border-radius:6px;padding:10px 16px}
+summary{font-weight:650;cursor:pointer;color:var(--green);padding:3px 0}
+footer{padding-top:24px}
+@media(max-width:850px){.hero,.wrap{padding-left:24px;padding-right:24px}.wrap{display:block}nav{position:static;display:flex;flex-wrap:wrap;gap:4px 16px;padding:19px 0 0}nav .topic{display:none}nav a{font-size:.9rem;padding:7px 0}section{padding:29px 0}.hero{padding-top:27px;padding-bottom:29px}}
+@media(max-width:590px){body{font-size:16px}.hero,.wrap{padding-left:18px;padding-right:18px}.kicker{font-size:.69rem}.hero p{font-size:1rem}button,.action{padding:10px 13px;font-size:.96rem}th,td{font-size:.88rem;padding:9px 5px}table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}table.stack thead{display:none}table.stack tr{padding:13px 0;border-bottom:1px solid var(--rule)}table.stack td{padding:0 0 4px;border:0;font-size:.97rem}table.stack td:first-child{color:var(--blue)}.route{font-size:.91rem}pre{padding:12px;font-size:.83rem}aside{padding:13px 14px}h3{font-size:1.08rem}}
+@media print{body{font-size:10pt;background:white}header{color:var(--ink);background:white;border-bottom:2px solid var(--green)}.kicker,.hero p{color:var(--ink)}.hero,.wrap{display:block;padding:0;max-width:none}.hero{padding-bottom:12px}nav,.actions,details#auftrag{display:none}section{padding:18px 0}h1{font-size:27pt}h2{font-size:19pt}h3{font-size:12pt}h2,h3,.topic{break-after:avoid}aside,tr,li,pre{break-inside:avoid}th,td{padding:6px}pre{color:var(--ink);background:white;border:1px solid var(--rule)}}
+</style>
+</head>
+<body>
+<header><div class="hero">
+<div class="kicker"><span>Haus Aquamarin · Büsum</span><span>Projektstand 12. Dezember 2026</span></div>
+<h1>Direktbuchung und Schnittstellen</h1>
+<p>Für die neue Website stehen bereits eine Wohnungssuche, ein Tageskalender für Saphir und ein Kontaktdienst bereit. Die wichtigste Entscheidung ist, welcher Buchungsweg den vollständigen Reisepreis zuverlässig übernimmt.</p>
+<div class="actions"><button type="button" id="copy">Astra-Prompt kopieren</button><a class="action" href="#auftrag" id="read">Prompt lesen</a><span role="status" id="feedback"></span></div>
+</div></header>
+<div class="wrap"><nav aria-label="Inhalt"><div class="topic">Einrichtung</div>
+<a href="#start">Projekt starten</a><a href="#haus">Vorhandene Haus-API</a><a href="#smoobu">Smoobu einrichten</a><a href="#preis">Preise abgleichen</a><a href="#abschluss">Buchung und Zahlung</a><a href="#betrieb">Hosting und Extras</a><a href="#test">Freigabe prüfen</a></nav>
+<main>
+<section id="start"><div class="topic">Für Iris und Marvin</div><h2>Was ihr zum Start braucht</h2>
+<ol>
+<li><strong>Ein neues Projekt öffnen.</strong> Diese Datei hineinlegen, den Prompt oben kopieren und in Astra 6.3 einfügen. Für die erste lokale Vorschau genügen die öffentlichen Repositories und die mitgelieferten Prüffälle. Die Anleitung funktioniert auch ohne Internet. Externe Links und Live-Abfragen benötigen eine Verbindung.</li>
+<li><strong>Zugänge zuordnen.</strong> Für die Weiterverwendung der Dienste braucht ihr die zuständige Person für den IONOS-Server, den Smoobu-Hauptzugang für die Kontoprüfung sowie die geplanten Webadressen von Vorschau und Produktion. Zugangsdaten direkt im jeweiligen Anbieterportal oder geschützten Serverspeicher hinterlegen.</li>
+<li><strong>Den Saphir-Test zuerst abnehmen.</strong> Zeigt die letzte Übersicht dieselbe Reise und denselben Gesamtaufwand wie die Suche? Erst danach den gewählten Abschluss auf alle sieben Wohnungen ausweiten.</li>
+</ol>
+<aside><strong>Welche Schlüssel müssen neu beantragt werden?</strong><p>Für die lokale Vorschau keine. Bei Wiederverwendung des bestehenden Lesedienstes bleiben die Smoobu-Schlüssel auf seinem Server. Für einen neuen eigenen Serverdienst wird ein eigener Schlüssel mit Secret benötigt. Kontakt läuft über das vorhandene Postfach. Der externe Routenlink funktioniert ohne Google-Schlüssel.</p></aside>
+<p class="small">Die erfolgreiche GitHub-Pages-Veröffentlichung von Iris stammt vom 7. Dezember aus <code>work/apartments-direkt</code>, die von Marvin vom 24. Juli aus <code>main</code>. Beide Standorte antworteten am 12. Dezember mit HTTP 200. <a href="https://github.com/IrisBorck/borck-webseite-neu/tree/023783aeb18245cd52cbed738b975f2129548424">Iris · veröffentlichter Code</a> · <a href="https://github.com/Marvin2702/Borck/tree/1a84d1e605ce0b51ec0dc79555c663109cfd3980">Marvin · veröffentlichter Code</a></p>
+<details id="auftrag"><summary>Vollständiger Auftrag für Astra 6.3</summary><pre class="brief" id="brief">AUFTRAG AN ASTRA 6.3  |  HAUS AQUAMARIN, BÜSUM
+Neubau der Website für Direktbuchungen  ·  Projektbriefing vom 12.12.2026
+
+Entwickle die vollständige neue Website von Haus Aquamarin in einem eigenen, sauberen Projekt. Arbeite als verantwortlicher Produkt- und Entwicklungsleiter bis zur lokal lauffähigen, geprüften und veröffentlichungsfähigen Umsetzung. Liefere den Code, eine funktionierende Vorschau und die Prüfnachweise. Ein Konzept oder ein Startseitenentwurf allein erfüllt den Auftrag nicht.
+
+Ein Gast soll auf dem eigenen Smartphone ohne Hilfe herausfinden, welche der sieben Wohnungen zu ihm passt, was sein Aufenthalt insgesamt kostet und wie er verbindlich buchen kann. Er soll eine unpassende Reise mit möglichst wenig Aufwand ändern können. Optimiere auf bestätigte Direktbuchungen. Nutze dafür zuerst überprüfbare Aufgaben und echte Angebote. Erfinde keine Conversion-Steigerung.
+
+1  |  Arbeitsweise und Quellen
+
+Nutze aktiv alle verfügbaren geeigneten Ressourcen, spezialisierte Subagenten, Browser, Quellcode, lokale Werkzeuge und unabhängige Gegenprüfungen. Priorisiere Ergebnisqualität vor Zeit- oder Tokenersparnis. Arbeite parallel, wo Aufgaben unabhängig sind. Falls ein Werkzeug fehlt, arbeite mit einer geeigneten Alternative weiter und kennzeichne die verbleibende Prüflücke.
+
+Verteile klare Zuständigkeiten für (a) Bestandsaufnahme und Fakten zu den Wohnungen, (b) mobile Buchungsführung und visuelle Gestaltung, (c) Smoobu, Preise und Buchungssicherheit, (d) Astro, Inhalte, Mehrsprachigkeit und SEO sowie (e) unabhängige Abnahme aus Gästesicht, Barrierefreiheit und technische Qualität. Gib jedem Agenten eine überprüfbare Frage und einen eigenen Arbeitsbereich. Vereinbare vor paralleler Implementierung gemeinsame Datentypen, Preisregeln, Seitenpfade und Designvariablen. Führe die Beiträge selbst zusammen. Lass eine zweite Instanz die fertige Version ohne Kenntnis der erwarteten Klickfolge prüfen. Behebe Befunde und wiederhole die betroffenen Prüfungen.
+
+Arbeite mit diesen Primärquellen. Prüfe zu Beginn über die GitHub-Deployments, welche Commits tatsächlich veröffentlicht sind. Dokumentiere Datum, Branch und SHA. Vergleiche bei Änderungen mit den folgenden reproduzierbaren Ständen.
+
+IRIS  |  https://irisborck.github.io/borck-webseite-neu/
+https://github.com/IrisBorck/borck-webseite-neu/tree/023783aeb18245cd52cbed738b975f2129548424
+Der geprüfte Stand liegt auf work/apartments-direkt. main beschreibt eine ältere Vorschau. Untersuche besonders src/scripts/directory-search.ts, src/components/apartment/, src/data/, src/lib/, server/availability.mjs, server/calendar.mjs, server/booking/ und docs/. Die öffentliche Suche liefert echte Angebote. Der eigene Saphir-Abschluss ist ein geschützter Pilot.
+
+MARVIN  |  https://marvin2702.github.io/Borck/
+https://github.com/Marvin2702/Borck/tree/1a84d1e605ce0b51ec0dc79555c663109cfd3980
+Prüfe besonders src/content/apartments/, src/content/guides/, src/i18n/, src/components/BookingWidget.astro, public/images/, tests/, Build-Prüfungen und LAUNCH.md. Die öffentliche Smoobu-Buchungsstrecke ist Referenz für den Abschluss.
+
+BESTAND  |  https://www.nordsee-buesum-fewo.de/
+Nutze die bestehende Domain für Inhalte, bisherige URLs und die verlinkten Konditionen. Lies, falls mitgegeben, Haus-Aquamarin_API-Anleitung.html und Buchungstest-2026-12-09/Vergleich.html samt Screenshots und Traces. Die wesentlichen Testfälle stehen auch hier. Behandle alle historischen Preise als Testdaten.
+
+Erfasse pro Wohnung die belegten Eigenschaften, Bildzuordnung, Smoobu-ID, Ausstattung und Einschränkungen. Halte Widersprüche mit Quelle und Entscheidungsbedarf fest. Prüfe insbesondere Balkon und Blick bei Türkis und Topas, die Treppe bei Smaragd, Konditionen für Kinder und Hunde, Zahlung, Kurabgabe und die voneinander abweichenden Stornobedingungen. Nutze freigegebene Originale. Bei ungeklärten Punkten sichere die übrige Umsetzung ab und bündele die notwendigen Betreiberentscheidungen.
+
+2  |  Technischer Beweis vor der Ausgestaltung
+
+Architektur-Vorgabe: Nutze Astro im Server-/Hybrid-Modus (`output: 'server'` mit `prerender = true` für reine Inhaltsseiten und echten API-Endpunkten unter `/api/*` für Suche, Eurocent-Preisengine, Angebots-Token, Buchung und Kontakt).
+
+Baue zuerst einen vollständigen Weg mit Saphir, vom ersten Suchfeld bis zur letzten Übersicht vor dem verbindlichen Buchungsschritt. Beweise ihn aus der Ergebnisliste und über die Fotokarte. Teste danach dieselbe Logik mit einer zweiten Wohnung. Vergleiche sichtbare Formularwerte, Reisegruppe, Kostenpositionen, Zahlungsplan und Bedingungen am Ziel. Eine korrekte URL allein reicht als Nachweis nicht aus.
+
+Verwende ein neues Astro-Projekt mit TypeScript, einer aktuell unterstützten, kompatiblen Node-Version, Lockfile, passendem Server-Adapter und kleinen interaktiven Komponenten. Nutze Marvins Inhaltsstruktur, Bildauslieferung, Sprachrouten und Tests sowie Iris’ Suche, Kalender, Preislogik und bestehende IONOS-Dienste als Ausgangsmaterial. Übernimm geprüfte Bausteine gezielt. Führe eine zentrale Datenquelle für Wohnungen, ein gemeinsames Reiseobjekt und eine versionierte Berechnung in ganzzahligen Eurocent. Smoobu ist die Quelle für Bestand und Aufenthaltsgrundpreis. Der Server validiert das endgültige Angebot.
+
+Nutze hinter den Astro-API-Endpunkten die vorhandenen Lesedienste auf https://api.nordsee-buesum-fewo.de mit GET /availability?arrival=YYYY-MM-DD&amp;departure=YYYY-MM-DD&amp;guests=2 und GET /calendar?apartment=saphir&amp;month=YYYY-MM. Der Tageskalender ist bisher für Saphir mit zwei Personen belegt. Validiere die übrigen Preisbasen separat. Für Kontakt nutzt der Server POST /v1/contact. Prüfe die Ursprungsfreigaben der Dienste und teste die eigenen /api/*-Routen im Browser. Bei fehlender Verbindung nutze klar gekennzeichnete lokale Prüfdaten hinter derselben Schnittstelle. Implementiere nötige Serveranpassungen im neuen Projekt. Die Originalsysteme bleiben Referenzen.
+
+Prüfe die offizielle Smoobu-Buchungsmaschine zuerst. Übernimm sie als einzigen öffentlichen Abschluss, wenn der Kontotest die Reiseübergabe und korrekte Berechnung für alle sieben Wohnungen belegt. Keine inoffiziellen Parameter erraten, keine Fremdformulare manipulieren. Falls Smoobu einen Wert erst im eigenen Formular erfassen kann, frage ihn dort genau einmal ab und kennzeichne den zuvor offenen Preisbestandteil. Bei einem Konflikt mit Pflichtkosten, Zahlungsplan oder einer vollständigen Reiseübergabe entwickle stattdessen den eigenen Abschluss aus Iris’ Pilot in einer isolierten Simulation produktionsfähig weiter. Dokumentiere die Entscheidung und führe genau einen öffentlichen Buchungsweg. Die Simulation bleibt auf die Vorschau beschränkt.
+
+Für den eigenen Abschluss gelten ein serverseitiges Angebot mit Ablaufzeit und Regelversion, erneute Prüfung unmittelbar vor Buchung, ausdrückliche Bestätigung bei Änderung und eine dauerhafte eindeutige Vorgangs-ID. Verhindere Doppelbuchungen bei Doppelklick, Neuladen und konkurrierenden Anfragen. Bei Zeitüberschreitung nach Versand den Status abgleichen, bevor ein weiterer Schreibversuch möglich wird. Erst nach geprüfter Smoobu-Rückmeldung und Rücklesen eine Buchung bestätigen. Behandle Zahlung und Buchung als getrennte Zustände. Erhebe keine Kartendaten selbst. Halte schreibende Zugriffe standardmäßig gesperrt. Solange kein Abschluss freigegeben ist, zeige im öffentlichen Modus eine klar bezeichnete Anfrage oder einen verifizierten bestehenden Buchungsweg.
+
+3  |  Eine klare, persönliche Website für Büsum
+
+Entwickle eine eigenständige Gestaltung. Verbinde die prägnante Typografie und die großzügige Bildwirkung von Marvin mit der direkten Ortsangabe, den vergleichbaren Wohnungskarten und der nachvollziehbaren Preisübersicht von Iris. Nutze das originale Hauszeichen, echte Fotos von Haus, Gastgeberin und Wohnungen, warmes Weiß, dunkles Nordseeblau und einen gut lesbaren, einheitlichen Akzent für Aktionen. Bevorzuge eine markante Serifenschrift in Überschriften und eine ruhige lokal geladene Sans für Preise und Bedienung. Prüfe Lesbarkeit und Ausschnitt auf dem kleinsten Display. Verzichte auf austauschbare Hotelfotos, erfundene Ausblicke, künstliche Verknappung und dekorative Siegel.
+
+Erstelle zwei deutlich unterschiedliche mobile Entwürfe für Einstieg und Suchergebnis. Vergleiche sie mit derselben Reiseaufgabe anhand von Lesbarkeit, sichtbarem Suchzugang, verständlichem Preis und Aufwand bis zur passenden Wohnung. Entscheide begründet und setze eine konsistente Richtung für alle Seiten um. Entferne den verworfenen Entwurf anschließend sauber aus dem Codebase, sodass keine ungenutzten Komponenten oder Styles im Projekt verbleiben. Ein Agentenurteil ist eine fachliche Bewertung. Reale Nutzertests werden gesondert ausgewiesen.
+
+• Einstieg. Zeige sofort, was und wo gebucht werden kann. Beispiel für die Überschrift „Sieben Ferienwohnungen in Büsum an der Perlebucht“. Darunter ein belegter Vorteil und die primäre Aktion „Verfügbarkeit &amp; Preise“. Auf dem Smartphone ist der Suchzugang im ersten Bildschirm erreichbar. Wer noch keinen Termin hat, kann die Wohnungen direkt ansehen. Gib dem Foto Raum. Verschiebe Langzeitaufenthalte und längere Texte nach hinten.
+• Suche. Verwende Anreise, Abreise, Reisegruppe und Hunde. Erkläre die Altersgruppen und die tatsächliche Belegung. Speichere die Auswahl innerhalb des Buchungswegs auch beim Zurückgehen, Sprachwechsel, Wechsel der Wohnung oder Öffnen eines Ratgebers. Keine Namen, Kontaktdaten oder persönlichen Ermäßigungsgründe in URL oder Analyse. Stelle immer nur eine dominante Buchungsaktion dar. Eine fixierte Leiste darf weder Tastatur noch Preis, Dialoge oder fremde Schaltflächen verdecken.
+• Vergleich. Zeige ein einziges Ergebnis pro Wohnung, verfügbare und geeignete zuerst. Verwende gleich aufgebaute Karten mit echtem Foto, Schlafzimmern, Betten, Etage, Zugang, Außenbereich und Reisepreis. Hebe die für die gewählte Gruppe relevanten Unterschiede hervor. Für Gäste mit Hund sind Terrasse und Treppen informativer als ein Filter, der alle sieben Wohnungen anzeigt. Unterscheide belegt, Mindestaufenthalt, unpassende Belegung, kurzfristige Anfrage und technischen Fehler. Biete bei fehlender Verfügbarkeit eine konkret nachgeprüfte Alternative mit Preis an. Änderungen übernimmt der Gast aktiv.
+• Details. Erstelle vollständige eigene Seiten für Saphir, Rubin, Opal, Türkis, Topas, Bernstein und Smaragd. Biete eine schnelle, echte Fotogalerie mit Raumbezug, Grundriss nur bei belegter Vorlage, Besonderheiten und mögliche Einschränkungen, verfügbare Termine, Extras, Preisaufschlüsselung und Konditionen. Jede Seite ist auch als direkter Sucheinstieg nutzbar.
+• Entscheidungshilfe. Zeige vor dem Abschluss Gesamtaufwand, bereits enthaltene Posten, separat fällige Beträge, Fälligkeit der Zahlungen sowie die konkrete Stornofrist und Kostenbasis. Bei vier Nächten vergleiche auf Wunsch denselben Aufenthalt mit einer fünften Nacht. Empfehle die Verlängerung nur, wenn sie verfügbar ist und ein nachvollziehbarer Vorteil besteht.
+• Vertrauen und Planung. Zeige Iris als Gastgeberin, überprüfbare Bewertungen mit Quelle und Stand, Adresse, Fußwege, Anreise und konkrete Tipps für Familien, Hund, Regen und Strand. Binde den Reiseführer an die Wohnungswahl an. Ergänze Langzeitaufenthalte, FAQ, Kontakt, Impressum, Datenschutz, Buchungsbedingungen und eine hilfreiche Fehlerseite. Schreibe direkt und persönlich in Du-Ansprache. Verwende die vier Sprachen Deutsch, Englisch, Niederländisch und Dänisch mit vollständigen, idiomatischen Buchungswegen. Veröffentliche nur geprüfte Inhalte. Vermeide funktionslose Sprachschalter.
+
+4  |  Verbindliche Prüffälle und Grenzen
+
+Nutze die folgenden Angaben aus den Projekten als versionierte Prüffälle. Prüfe vor dem Echtbetrieb Zuschläge, Steuern, Fälligkeiten, Belegungsregeln, Storno und tatsächlich aktivierte Zahlarten mit der Betreiberin und der Anbieterkonfiguration.
+
+A. Saphir, 14.–17.12.2026, zwei voll kurabgabepflichtige Erwachsene, ein Hund, eigene Wäsche. Bei eingefrorener Testzeit 09.12.2026 gilt 330,00 € Unterkunft + 85,00 € Kurzreise + 46,00 € Hund = 461,00 €. Dazu 2 × 4 Kalendertage × 2,80 € = 22,40 € Kurabgabe. Gesamtaufwand 483,40 €. Der historische Betrag von 376,00 € ließ den Pflichtzuschlag aus. Zeige stets eindeutig, wer welchen Betrag wann einzieht. Kein Gast muss den Pflichtzuschlag selbst wählen.
+B. Teste eine, vier und fünf Nächte, null bis zwei Hunde, Familien mit Kleinkindern, Belegungsgrenzen, Saison- und Jahreswechsel, Ermäßigungen und fehlende Tarife. Die bisherige Hausregel sieht einmalig 85 € bei 1–4 Nächten vor. Ab 5 Nächten entfällt der Zuschlag. Hunde bisher 46 € für den ersten und zusätzlich 23 € für den zweiten. Prüfe, welche Posten der Anbieter bereits enthält. Berechne die Büsum-Kurabgabe für jeden abgabepflichtigen Kalendertag einschließlich An- und Abreise anhand der jeweils gültigen Satzung. Bei ungeklärtem Tarif kennzeichne den offenen Betrag. Prüfe die Buchungsgrenze am Vortag um 16 Uhr in Europe/Berlin direkt davor, exakt und danach.
+C. Reproduziere mit aufgezeichneten Beispieldaten die Suche vom 12.12.2026 für zwei Personen ab 15.03.2027. Bis 18.03. meldeten alle sieben Einträge „restriction“. Bis 20.03. ergaben sich sieben Angebote, Saphir 600 € Grundpreis. Nur für Saphir ist das Minimum von fünf Nächten hier durch den Kalender gesondert belegt. Bei neuen Live-Tests veränderliche Verfügbarkeit berücksichtigen. Verwandle ein allgemeines „restriction“ nie ohne Nachweis in eine konkrete Ursache.
+D. Prüfe alle sieben Wohnungen aus der Suche und dem redaktionellen Einstieg. Prüfe die Abfolge „kein Treffer → neuer Termin → Türkis → Abschluss“, Sprachwechsel, Zurück, Neuladen, abgelaufenes Angebot, langsame Antwort, Offline-Fall, inzwischen vergebene Wohnung und Doppelklick. Eine veraltete Antwort darf eine neuere Auswahl nicht überschreiben. Das Kontaktformular bestätigt den Versand ausschließlich nach positiver Serverantwort. Teste Versand und Buchungen zunächst mit lokalen Gegenstellen.
+
+5  |  Abnahme und Übergabe
+
+Führe Build, Typprüfung, fachliche Preis- und Schnittstellentests sowie Playwright-Tests in Chromium, WebKit und Firefox aus. Prüfe kleine und große Smartphones, Tablet und Desktop, insbesondere 390 × 844 Pixel sowie sehr schmale Ansichten ab 320 Pixel. Kontrolliere Screenshots, Fokus, Tastatur, Zoom, Dialoge, Fehlermeldungen, Touch-Ziele, Kontraste und reduzierte Bewegung nach WCAG 2.2 AA. Nutze axe und manuelle Prüfungen. Optimiere echte Bildgrößen, Ladeprioritäten und JavaScript. Zielwerte am 75. Perzentil der Felddaten sind LCP ≤ 2,5 s, INP ≤ 200 ms und CLS ≤ 0,1. Weise Labortests und verfügbare Felddaten getrennt aus.
+
+Erhalte relevante bisherige URLs über eine geprüfte Weiterleitungsliste. Prüfe Canonical, hreflang, Sitemap, strukturierte Daten und Indexierbarkeit. Halte Vorschauen auf noindex. Stelle sicher, dass Analyse, externe Karten und Videos nur nach der jeweils vorgesehenen Freigabe laden. Prüfe die Website auch ohne optionale Dienste. Zugangsdaten gehören ausschließlich in die dafür vorgesehene geschützte Umgebung.
+
+Erfasse datensparsam Suche, verfügbare Ergebnisse, Wohnungswahl, Beginn des Abschlusses und verifizierte Buchung. Als Conversion zählt der Anteil der auswertbaren Website-Sitzungen mit mindestens einer bestätigten, eindeutig zugeordneten Direktbuchung. Dedupliziere Buchungsreferenzen serverseitig. Wo die Verknüpfung fehlt, berichte Such- und Übergabeereignisse sowie bestätigte Direktbuchungen getrennt. Nutze keine Klicks als Ersatz für Buchungen.
+
+Liefere das neue Projekt mit Startbefehlen, .env.example ohne geheime Werte, lauffähiger Vorschau, getesteter Konfiguration für den späteren Betrieb, Migrations- und Rückkehrplan. Lege eine kurze Abnahme mit Screenshots, reproduzierbaren Prüfschritten, Soll/Ist-Preisen, offenen Betreiberentscheidungen und klarer Empfehlung zur Veröffentlichung vor. Beschreibe für Iris, wo sie Preise, Inhalte und Fotos pflegt.
+
+Die letzte fachliche Gegenprobe besteht aus fünf unabhängigen Testpersonen auf eigenen Smartphones. Die Aufgabe lautet „Ihr reist zu zweit mit Hund für drei Nächte nach Büsum. Findet eine passende Wohnung, nennt die Gesamtkosten und eure Stornokosten und geht bis vor die verbindliche Buchung. Findet danach eine Alternative für einen nicht buchbaren Zeitraum.“ Ziel sind fünf selbstständige, richtige Lösungen in kontrolliertem Bestand. Wenn niemand verfügbar ist, liefere das ausführbare Testskript und markiere den Test als offen.
+
+Arbeite selbstständig bis zur geprüften Vorschau. Original-Repositories, produktive Domain, Smoobu-Einstellungen, reale Reservierungen, Zahlungen und E-Mail-Versand benötigen vor einer Änderung oder Auslösung eine gesonderte Freigabe. Stelle fehlende Zugänge oder Freigaben nur dort als Blocker dar, wo sie den jeweiligen Nachweis tatsächlich verhindern.</pre></details>
+</section>
+<section id="haus"><div class="topic">Astro-Server → Haus Aquamarin</div><h2>Die drei vorhandenen Schnittstellen</h2>
+<p>Der Browser ruft die eigenen Astro-Endpunkte unter <code>/api/*</code> auf. Diese verwenden serverseitig die folgenden Dienste des Hauses. Vertrauliche Smoobu- und Mail-Zugänge bleiben auf dem Server. Die unten verlinkten GET-Beispiele lesen aktuelle Daten. Die Ergebnisse können sich täglich ändern.</p>
+<h3>Verfügbarkeit aller sieben Wohnungen</h3>
+<pre>GET https://api.nordsee-buesum-fewo.de/availability
+    ?arrival=2027-03-15&amp;departure=2027-03-20&amp;guests=2</pre>
+<p>Übergebe Anreise und Abreise als lokale Kalendertage sowie die Zahl der regulären Schlafplätze. Iris’ aktuelle Suche zählt Personen ab drei Jahren. Kleinkinder werden gesondert geführt. Altersgruppen, Hunde und Extras müssen im Reiseobjekt erhalten bleiben. Die vorhandene Lese-API erwartet nur diese drei Parameter.</p>
+<p>Prüfe <code>travel</code> gegen die Anfrage und dann <code>apartments[]</code> je Wohnung. Ein Grundpreis ist nur bei <code>status=available</code>, gültigem <code>baseCents</code> und <code>currency=EUR</code> verwertbar. Für das Beispiel ergaben sich sieben Angebote, darunter Saphir mit 60.000 Cent. Drei Nächte ergaben siebenmal <code>restriction</code>.</p>
+<p><a href="https://api.nordsee-buesum-fewo.de/availability?arrival=2027-03-15&amp;departure=2027-03-18&amp;guests=2">Drei Nächte abrufen</a> · <a href="https://api.nordsee-buesum-fewo.de/availability?arrival=2027-03-15&amp;departure=2027-03-20&amp;guests=2">Fünf Nächte abrufen</a> · <a href="https://github.com/IrisBorck/borck-webseite-neu/blob/023783aeb18245cd52cbed738b975f2129548424/server/availability.mjs">Servercode</a> · <a href="https://github.com/IrisBorck/borck-webseite-neu/blob/023783aeb18245cd52cbed738b975f2129548424/src/lib/search-party.mjs">Gästezählung</a></p>
+<h3>Tagespreise und Mindestaufenthalt</h3>
+<pre>GET https://api.nordsee-buesum-fewo.de/calendar?apartment=saphir&amp;month=2027-03</pre>
+<p><code>apartment</code> ist der interne Name, <code>month</code> hat das Format JJJJ-MM. Die Prüfung ergab für Saphir ab 15. März 120 € pro Nacht bei zwei Gästen und mindestens fünf Nächte. Im Code ist nur diese Wohnung für Tagespreise freigeschaltet. Für jede weitere Wohnung erst Bezugsbelegung, Währung und Mindestaufenthalt prüfen, dann die Konfiguration erweitern. Ein Kalenderpreis dient der Orientierung. Das konkrete Angebot kommt aus der Aufenthaltssuche.</p>
+<p><a href="https://api.nordsee-buesum-fewo.de/calendar?apartment=saphir&amp;month=2027-03">Saphir-Kalender abrufen</a> · <a href="https://github.com/IrisBorck/borck-webseite-neu/blob/023783aeb18245cd52cbed738b975f2129548424/src/data/calendar-bases.mjs">Freigaben je Wohnung</a> · <a href="https://github.com/IrisBorck/borck-webseite-neu/blob/023783aeb18245cd52cbed738b975f2129548424/server/calendar.mjs">Kalenderdienst</a></p>
+<h3>Kontakt und E-Mail</h3>
+<pre>POST https://api.nordsee-buesum-fewo.de/v1/contact
+Content-Type: application/json
+{"name":"…","email":"…","phone":"","message":"…","website":""}</pre>
+<p>Der Pfad erwartet JSON. <code>website</code> ist ein leeres Spam-Schutzfeld. Die Bestätigung im Formular setzt HTTP 200 und <code>{"accepted":true}</code> voraus. Das bedeutet Annahme durch den Mailserver. Bei Fehlern den Text im offenen Formular erhalten und Telefon sowie E-Mail anbieten. Versand lokal simulieren. Für den echten Empfangstest eine freigegebene Nachricht verwenden.</p>
+<p>Laut Projektdokumentation läuft der Versand über <code>smtp.ionos.de</code>, Port 465 mit TLS. Der Dienst liest <code>CONTACT_SMTP_PASSWORD</code> und <code>CONTACT_ORIGINS</code> serverseitig. Erst bei Wechsel des Postfachs oder Dienstes neu einrichten. <a href="https://github.com/IrisBorck/borck-webseite-neu/blob/023783aeb18245cd52cbed738b975f2129548424/docs/KONTAKTFORMULAR.md">Betriebsanleitung</a> · <a href="https://www.ionos.de/hilfe/index.php?id=2490">IONOS-Serverdaten</a> · <a href="https://mail.ionos.de/">Postfach prüfen</a></p>
+<aside class="warn"><strong>Zugriff vom Astro-Server prüfen.</strong><p>Der vorhandene Lesedienst prüft den Ursprung, der Kontaktdienst nutzt eine eigene Liste. Prüfe für Vorschau und Produktion, ob beide Dienste die Anfragen des Astro-Servers akzeptieren. Teste anschließend den vollständigen Weg vom Browser über die eigenen API-Endpunkte bis zum jeweiligen Dienst. <a href="https://github.com/IrisBorck/borck-webseite-neu/blob/023783aeb18245cd52cbed738b975f2129548424/server/http.mjs">Prüfung im Lesedienst</a></p></aside>
+</section><section id="smoobu"><div class="topic">Hausserver → Smoobu</div><h2>Smoobu sicher anbinden</h2>
+<p>Der bestehende IONOS-Lesedienst erledigt die Signierung bereits. Die folgenden Schritte gelten für einen neuen oder neu konfigurierten Dienst.</p>
+<ol><li>Im kostenpflichtigen <a href="https://login.smoobu.com/">Smoobu-Hauptkonto</a> unter <strong>Fortgeschrittene Einstellungen → API-Schlüssel → Neu erstellen</strong> ein eigenes Token je Integration anlegen. Den Zugriff auf personenbezogene Gästedaten für die Suche ausgeschaltet lassen. Der Schlüssel wirkt kontoweit. Begrenze im eigenen Dienst die erlaubten Pfade, Methoden und sieben Wohnungen.</li>
+<li>Key und einmal sichtbares Secret direkt im geschützten Serverspeicher als <code>SMOOBU_API_KEY</code> und <code>SMOOBU_API_SECRET</code> hinterlegen. Niemals in den Chat, das Repository, eine öffentliche Build-Variable oder einen Screenshot kopieren. <a href="https://support.smoobu.com/hc/de/articles/360003170740-Die-Smoobu-API-nutzen-API-Schl%C3%BCssel-erstellen-Webhooks-einrichten-und-Anfragen-signieren">Anleitung mit Kontomenü</a></li>
+<li>Die Serveruhr synchronisieren. Jede Anfrage per HMAC-SHA256 mit <code>X-API-Key</code>, <code>X-Timestamp</code>, <code>X-Nonce</code> und <code>X-Signature</code> signieren. Verwende UTC, eine neue UUID je Versuch, den exakten Body und die sortierte, RFC-3986-kodierte Query. Bei 401 Signatur und Uhr prüfen, bei 429 die angegebene Wartezeit respektieren. <a href="https://docs.smoobu.com/#hmac-authentication">Signatur mit Beispielen</a> · <a href="https://docs.smoobu.com/#rate-limit">Aufrufgrenzen</a></li>
+<li>Mit <code>/api/me</code> und <code>/api/apartments</code> den Benutzer und die IDs abgleichen. Aus dem öffentlichen Widget stammt die Konto-ID <code>40536</code>. Vor Übernahme als <code>SMOOBU_CUSTOMER_ID</code> per Kontoabfrage bestätigen. Eine bekannte Reise gegen das Buchungsformular prüfen und erst dann <code>SMOOBU_PRICE_UNIT</code> für den Adapter festlegen. Intern in Cent rechnen.</li></ol>
+<h3>Die benötigten Lesezugriffe</h3>
+<p>Alle Pfade beziehen sich auf <code>https://login.smoobu.com</code>. Die Links führen zum jeweiligen Abschnitt der technischen Dokumentation. Authentifizierte Endpunkte im Backend aufrufen.</p>
+<table class="stack routes"><colgroup><col style="width:44%"><col></colgroup><thead><tr><th>Methode und Pfad</th><th>Zweck und Prüfschritt</th></tr></thead><tbody>
+<tr><td><a class="route" href="https://docs.smoobu.com/#get-user">GET /api/me</a></td><td>Benutzer-ID mit dem erwarteten Konto abgleichen. Nur die benötigten Felder verarbeiten.</td></tr>
+<tr><td><a class="route" href="https://docs.smoobu.com/#get-apartment-ids">GET /api/apartments</a><a class="route" href="https://docs.smoobu.com/#get-apartment">GET /api/apartments/{id}</a></td><td>Wohnungsnamen und IDs beim Einrichten verifizieren. Bei Bedarf Details zu einer Wohnung lesen. Bei geänderten IDs die betroffene Zuordnung sperren.</td></tr>
+<tr><td><a class="route" href="https://docs.smoobu.com/#smoobu-availability">POST /booking/checkApartmentAvailability</a></td><td>Lesende Preisanfrage für den gesamten Zeitraum. Prüfe <code>availableApartments</code>, <code>prices</code> und <code>errorMessages</code>. Die Antwort enthält keinen bestätigten Buchungsvorgang.</td></tr>
+<tr><td><a class="route" href="https://docs.smoobu.com/#get-rates">GET /api/rates</a></td><td><code>apartments[]=133655</code>, <code>start_date</code> und <code>end_date</code> für den Kalender. Kurze Zwischenspeicherung möglich. Bei Fehlern veraltete Preise ausblenden.</td></tr>
+<tr><td><a class="route" href="https://docs.smoobu.com/#get-addons">GET /api/addons</a><a class="route" href="https://docs.smoobu.com/#get-addons">GET /api/addons/{apartmentId}</a></td><td>Bei der Einrichtung je Wohnung Pflichtstatus, Einheit, Menge, Betrag und Berechnungsart von Extras kontrollieren. Buchungsangebot gegenprüfen, damit kein Posten doppelt zählt.</td></tr>
+</tbody></table>
+<p class="small">Beispiel für den signierten POST-Body nach Bestätigung der Kunden-ID. Ein Hund wird außerhalb dieses Aufrufs im Reiseobjekt geführt.</p>
+<pre>{
+  "arrivalDate": "2027-03-15",
+  "departureDate": "2027-03-20",
+  "apartments": [133655, 133683, 133658, 133656, 133657, 133660, 133659],
+  "customerId": 40536,
+  "guests": 2
+}</pre>
+<h3>Zuordnung der sieben Wohnungen</h3>
+<p>Die Links öffnen die wohnungsbezogene Smoobu-Seite. Die IDs sind im veröffentlichten Suchverzeichnis hinterlegt. Vor Freigabe den sichtbaren Wohnungsnamen je Link abgleichen. <a href="https://github.com/IrisBorck/borck-webseite-neu/blob/023783aeb18245cd52cbed738b975f2129548424/src/data/apartment-search.mjs">Zuordnung im Code</a> · <a href="https://github.com/Marvin2702/Borck/blob/1a84d1e605ce0b51ec0dc79555c663109cfd3980/src/data/site.ts">Buchungsadresse</a></p>
+<table><thead><tr><th>Wohnung</th><th>Interner Name</th><th>Smoobu-ID</th><th>Plätze ab 3 J.</th></tr></thead><tbody><tr><td><a href="https://booking.smoobu.com/9A40536?apartmentId=133655">Saphir</a></td><td>saphir</td><td>133655</td><td>4</td></tr>
+<tr><td><a href="https://booking.smoobu.com/9A40536?apartmentId=133683">Rubin</a></td><td>rubin</td><td>133683</td><td>4</td></tr>
+<tr><td><a href="https://booking.smoobu.com/9A40536?apartmentId=133658">Opal</a></td><td>opal</td><td>133658</td><td>4</td></tr>
+<tr><td><a href="https://booking.smoobu.com/9A40536?apartmentId=133656">Türkis</a></td><td>tuerkis</td><td>133656</td><td>4</td></tr>
+<tr><td><a href="https://booking.smoobu.com/9A40536?apartmentId=133657">Topas</a></td><td>topas</td><td>133657</td><td>5</td></tr>
+<tr><td><a href="https://booking.smoobu.com/9A40536?apartmentId=133660">Bernstein</a></td><td>bernstein</td><td>133660</td><td>2</td></tr>
+<tr><td><a href="https://booking.smoobu.com/9A40536?apartmentId=133659">Smaragd</a></td><td>smaragd</td><td>133659</td><td>2</td></tr></tbody></table>
+</section>
+<section id="preis"><div class="topic">Tarife und Abnahme</div><h2>Was der Gast wirklich bezahlt</h2>
+<p>Der alte Test vom 9. Dezember zeigte für Saphir drei unterschiedliche Beträge. Die neue Website muss den Unterschied erklären und einen verpflichtenden Aufschlag automatisch berücksichtigen.</p>
+<table><colgroup><col style="width:68%"><col></colgroup><thead><tr><th>Saphir · 14.–17.12.2026 · 2 Erwachsene</th><th>Betrag</th></tr></thead><tbody>
+<tr><td>3 Nächte zu je 110 €</td><td>330,00 €</td></tr>
+<tr><td>Erster Hund</td><td>46,00 €</td></tr>
+<tr><td>Pflichtzuschlag für die Kurzreise</td><td>85,00 €</td></tr>
+<tr><td>Unterkunft einschließlich Hund und Zuschlag</td><td><strong>461,00 €</strong></td></tr>
+<tr><td>Kurabgabe für 2 Erwachsene × 4 Tage × 2,80 €</td><td>22,40 €</td></tr>
+<tr style="background:var(--tint)"><td>Gesamtaufwand für diese Testreise</td><td><strong>483,40 €</strong></td></tr></tbody></table>
+<p>Im damaligen Smoobu-Formular standen nach Auswahl eines Hundes 376 €. Erst das manuelle Hinzufügen des Zuschlags ergab 461 €. Iris zeigte 483,40 € einschließlich Kurabgabe. Das Beispiel prüft die Rechnung mit eigener Wäsche und zwei voll abgabepflichtigen Erwachsenen. Es ist kein aktuelles Preisangebot.</p>
+<ul>
+<li><strong>Kurzreise.</strong> Einmal 85 € bei einer bis vier Nächten, danach 0 € laut Projekt. Im Smoobu-Konto prüfen, ob eine verpflichtende Gebühr mit exakt gleich hohem festem Rabatt ab fünf Nächten funktioniert. Mit mehreren Saisonpreisen, Extras und Belegungen testen. Nur eine Stelle darf die Gebühr hinzufügen. <a href="https://support.smoobu.com/hc/de/articles/360013796919-Wie-gebe-ich-einen-automatischen-Rabatt-f%C3%BCr-l%C3%A4ngere-Aufenthalte">Anbieterhinweis</a> · <a href="https://github.com/IrisBorck/borck-webseite-neu/blob/023783aeb18245cd52cbed738b975f2129548424/src/data/booking-policy.mjs">Hausregeln</a></li>
+<li><strong>Zusatzleistungen.</strong> Im bisherigen Code sind für den ersten Hund 46 €, für den zweiten zusätzlich 23 €, für Bettwäsche 12 €, für das Handtuchpaket 9 €, für Babybett und Hochstuhl je 5 € hinterlegt. Einheiten, Mengen und Gültigkeit bestätigen. Bei Aktionscodes reicht ein erfolgreicher HTTP-Status zur Rabattbestätigung nicht aus. <a href="https://github.com/IrisBorck/borck-webseite-neu/blob/023783aeb18245cd52cbed738b975f2129548424/src/data/extras.mjs">Preistabelle</a> · <a href="https://support.smoobu.com/hc/de/articles/360009612120-Zusatzoptionen-und-Extras-f%C3%BCr-deine-G%C3%A4ste-anbieten">Extras in Smoobu</a> · <a href="https://github.com/IrisBorck/borck-webseite-neu/blob/023783aeb18245cd52cbed738b975f2129548424/docs/AKTIONSCODES.md">Aktionscodes</a></li>
+<li><strong>Kurabgabe.</strong> Die kommunale Satzung und die amtliche Tarifübersicht sind die Quelle. 2026 zählen An- und Abreisetag. Unter 16-Jährige sind befreit. Beachte Saisonwechsel, Ermäßigungen, Befreiungen und Höchstbeträge. Die Tabelle für 2027 vor Freigabe erneut prüfen. Eine gesonderte Gemeinde-API ist für die Berechnung entbehrlich. Den Einzug mit Iris abstimmen und gegebenenfalls separat fällige Beträge ausweisen. <a href="https://www.buesum.de/urlaub-planen/buesumer-gaestekarte">Büsum · Tarife</a> · <a href="https://www.buesum.de/fileadmin/Mediendatenbank/PDF/Dokumente/251114-Kurabgabesatzung-2026-webKA01.pdf">Satzung ab 2026</a></li>
+<li><strong>Storno und Zahlung.</strong> Im Iris-Entwurf stehen ab 29 Tagen vor Anreise 90 %, in Marvins Fassung für 29 bis 15 Tage 50 % und ab 14 Tagen 90 %. Auch die Bezugsgröße ist zu klären. Iris muss eine konsistente Fassung, die Anzahlung, Restfälligkeit und angebotenen Zahlungsarten bestätigen. Die Zustimmung im Checkout muss auf genau diese Version verweisen. <a href="https://github.com/IrisBorck/borck-webseite-neu/blob/023783aeb18245cd52cbed738b975f2129548424/src/data/legal/agb.md">Iris’ Entwurf</a> · <a href="https://github.com/Marvin2702/Borck/blob/1a84d1e605ce0b51ec0dc79555c663109cfd3980/src/data/legal.ts">Marvins Fassung</a> · <a href="https://github.com/IrisBorck/borck-webseite-neu/blob/023783aeb18245cd52cbed738b975f2129548424/src/lib/payment-plan.mjs">Zahlungsplan</a></li>
+</ul>
+</section><section id="abschluss"><div class="topic">Entscheidung vor der Veröffentlichung</div><h2>Welcher Weg führt zur Buchung?</h2>
+<h3>Erste Wahl bei erfolgreichem Kontotest · Smoobu-Formular</h3>
+<ol><li>Unter <strong>Kernfunktionen → Buchungssystem → In Webseite integrieren</strong> den offiziellen Code für alle Unterkünfte und für Saphir abrufen. Über die Vorschau die Buchungsseite mit dem Projektlink abgleichen. Nur den Code des eigenen Kontos übernehmen. <a href="https://support.smoobu.com/hc/de/articles/360010836700-Wie-baue-ich-das-Buchungssystem-in-meine-Webseite-ein">Einbauanleitung</a> · <a href="https://booking.smoobu.com/9A40536">Haus Aquamarin bei Smoobu</a></li>
+<li>Prüfe die Reise aus Suchergebnis, Wohnungsdetail und Rücknavigation bis zum letzten unverbindlichen Schritt. Die verlinkte Anleitung dokumentiert <code>?apartmentId=</code>. Für Datum, Gäste, Hunde und Extras separat nachweisen, welche Werte das Ziel übernimmt. Wenn ein Zusatz erst dort wählbar ist, die Eingabe nur einmal verlangen und den noch offenen Preis transparent machen. Bei unvollständiger Übergabe die Variante nicht freigeben.</li>
+<li>Im Konto die zugelassenen Zahlungsarten prüfen. Für Karten über Smoobu die Stripe-Verbindung im Buchungssystem einrichten und den Zahlungsweg separat abnehmen. Der Website-Code benötigt für diesen Weg keine eigenen Stripe-Schlüssel. <a href="https://support.smoobu.com/hc/de/articles/360013554600-Welche-Zahlungsmethoden-kann-ich-anbieten">Zahlungsarten</a> · <a href="https://support.smoobu.com/hc/de/articles/360006576200-Wie-richte-ich-Stripe-Zahlungen-ein">Stripe verbinden</a></li></ol>
+<aside class="warn"><strong>Prüfstatus des Abschlusses</strong><p>Die automatische Einzelabfrage des Saphir-Links traf am 12. Dezember auf eine Browserprüfung mit HTTP 403. Im aufgezeichneten Browserlauf vom 9. Dezember war Marvins eingebettetes Formular erreichbar. Der aktuelle Abschluss bleibt im interaktiven Browser zu prüfen. Iris’ <code>/pilot/direct/</code> ist eine geschützte Simulation. Der direkte Live-Schreibweg ist im geprüften Code gesperrt. <a href="https://github.com/IrisBorck/borck-webseite-neu/blob/023783aeb18245cd52cbed738b975f2129548424/server/booking/provider.mjs">Anbieteradapter</a> · <a href="https://github.com/Marvin2702/Borck/blob/1a84d1e605ce0b51ec0dc79555c663109cfd3980/src/components/BookingWidget.astro">Buchungskomponente</a></p></aside>
+<h3>Wenn die Übergabe scheitert · eigener Abschluss</h3>
+<p>Eine eigene Buchungsstrecke braucht ein dauerhaftes Vorgangsregister, einen abgesicherten Server und eine betreute Fehlerbehandlung. Nutze Iris’ Pilot als technische Referenz. Entwickle zunächst gegen einen Simulator mit eigener Testdatenbank. Die folgende Liste dokumentiert den Funktionsumfang für den späteren Betrieb. Sie ist keine Aufforderung, jetzt eine Buchung anzulegen oder zu stornieren.</p>
+<table class="stack"><colgroup><col style="width:44%"><col></colgroup><thead><tr><th>Smoobu · gleiche Basis-URL</th><th>Aufgabe und Nachweis</th></tr></thead><tbody>
+<tr><td><a class="route" href="https://docs.smoobu.com/#create-booking">POST /api/reservations</a></td><td>Erzeugt eine echte, synchronisierte Reservierung. Vorher Preis, Bestand, Pflichtfelder, eigene Referenz und Buchungskanal prüfen. <a href="https://docs.smoobu.com/#channels">Kanalübersicht</a>. Beträge in der vom Endpunkt verlangten Einheit übermitteln.</td></tr>
+<tr><td><a class="route" href="https://docs.smoobu.com/#get-booking">GET /api/reservations/{id}</a><a class="route" href="https://docs.smoobu.com/#get-bookings-api">GET /api/reservations</a></td><td>Nach Anlage die bestätigte Buchung prüfen, ggf. mit <code>includePriceElements=true</code>. Bei unklarem Versandstatus anhand der eigenen Referenz abgleichen. Keine automatische zweite Anlage. Nur die erforderlichen Daten abrufen.</td></tr>
+<tr><td><a class="route" href="https://docs.smoobu.com/#webhook-management-api">GET /api/users/webhooks</a><a class="route" href="https://docs.smoobu.com/#webhook-management-api">POST /api/users/webhooks</a></td><td>Optional bestehende Ereignisempfänger prüfen und einen eigenen HTTPS-Empfänger registrieren. Die Adresse muss zuerst implementiert werden. Ereignisse deduplizieren, den aktuellen Status bei Smoobu rückprüfen und Gästedaten aus Analyse und Protokollen heraushalten. <a href="https://docs.smoobu.com/#webhooks">Ereignisse</a></td></tr>
+<tr><td><a class="route" href="https://docs.smoobu.com/#cancel-reservation">DELETE /api/reservations/{id}</a></td><td>Storniert eine Buchung. Nur für einen freigegebenen betrieblichen Vorgang. Eine Erstattung beim Zahlungsdienst separat abgleichen. Für den ersten kontrollierten Test den Stornoweg vorher vereinbaren. <a href="https://support.smoobu.com/hc/de/articles/360021211020-Wie-mache-ich-eine-Testbuchung">Testbuchung</a></td></tr>
+</tbody></table>
+<p><strong>Optionaler eigener Karten-Checkout.</strong> Nur bei eigenem Abschluss mit Kartenzahlung einrichten. Im <a href="https://dashboard.stripe.com/">Stripe-Dashboard</a> eine Testumgebung wählen. Serverseitig mit Testschlüssel <code>POST https://api.stripe.com/v1/checkout/sessions</code> für das geprüfte Angebot aufrufen. Einen neuen eigenen HTTPS-Empfänger in Stripe registrieren, Signatur und Zahlungsstatus prüfen. Den Vorgang gegen doppelte Ereignisse absichern. Eine Weiterleitung allein bestätigt keine Zahlung. Abläufe für ausbleibende Zahlung, abgelaufene Reservierung und Rückerstattung vor Freigabe erproben. <a href="https://docs.stripe.com/api/checkout/sessions/create">Checkout-Sitzung</a> · <a href="https://docs.stripe.com/webhooks">Webhooks</a> · <a href="https://docs.stripe.com/checkout/fulfillment">Zahlungsprüfung</a></p>
+</section>
+<section id="betrieb"><div class="topic">Konfiguration</div><h2>Hosting, Karten und Erfolgsmessung</h2>
+<h3>Vorschau und spätere Domain</h3>
+<p>Astro läuft mit <code>output: 'server'</code> und einem zur Hosting-Umgebung passenden Server-Adapter. Reine Inhaltsseiten verwenden <code>prerender = true</code>. Suche, Eurocent-Preisberechnung, Angebots-Token, Buchung und Kontakt laufen über dynamische Endpunkte unter <code>/api/*</code>.</p>
+<ol><li>Im <a href="https://github.com/new">neuen GitHub-Projekt</a> die unterstützte Node-Version und ein Lockfile festlegen. Lokal <code>npm ci</code>, dann <code>npm run check</code>, <code>npm run build</code> und <code>npm run preview</code> ausführen. Die Skripte im Projekt anlegen. <a href="https://docs.astro.build/en/install-and-setup/">Astro</a></li>
+<li>Wähle eine Hosting-Umgebung mit passender Serverlaufzeit. Stelle den Server-Build und die statischen Dateien gemäß Adapter-Anleitung bereit. Prüfe in der Vorschau, ob die API-Routen Anfragen verarbeiten und die Buchungssperren bei gleichzeitigen Anfragen greifen. <a href="https://login.ionos.de/">IONOS</a></li>
+<li>Hinterlege die drei Dienstadressen als serverseitige Umgebungsvariablen im neuen Projekt. Die folgenden Namen sind ein Vorschlag. Konfiguriere Vorschau und Produktion getrennt.</li></ol>
+<pre>AVAILABILITY_URL=https://api.nordsee-buesum-fewo.de/availability
+CALENDAR_URL=https://api.nordsee-buesum-fewo.de/calendar
+CONTACT_URL=https://api.nordsee-buesum-fewo.de/v1/contact
+PUBLIC_STAGING=true</pre>
+<p>Der letzte Eintrag gilt ausschließlich für die Vorschau. In Produktion entfernen und die Indexierung gezielt prüfen. Ein eigener Serverdienst benötigt zusätzlich seine getrennte, geschützte Konfiguration. <code>DATABASE_URL</code> und <code>BOOKING_ORIGIN</code> gehören zum eigenen Buchungsdienst. Lokale Simulation und Live-Betrieb nutzen getrennte Datenbanken und Zugangsdaten. Schreibfreigaben bleiben bei Tests aus.</p>
+<h3>Welche Dienste sind optional?</h3>
+<table class="stack"><colgroup><col style="width:29%"><col></colgroup><thead><tr><th>Funktion</th><th>Einrichtung</th></tr></thead><tbody>
+<tr><td>Anfahrt</td><td>Direkt nutzbar ist der <a href="https://www.google.com/maps/dir/?api=1&amp;destination=54.1376163%2C8.8448759">Routenlink zum Haus</a>. Für ein eingebettetes Formular das vorhandene Google-Projekt <code>haus-aquamarin-routenplaner</code> prüfen, Maps Embed API aktivieren, Abrechnung prüfen und den Browserschlüssel auf diese API und die erlaubten Website-Adressen begrenzen. Als <code>PUBLIC_MAPS_EMBED_KEY</code> eintragen. Erst nach Klick laden. <a href="https://console.cloud.google.com/apis/credentials">Google Cloud</a> · <a href="https://developers.google.com/maps/documentation/embed/embedding-map">Embed-Anleitung</a> · <a href="https://github.com/IrisBorck/borck-webseite-neu/blob/023783aeb18245cd52cbed738b975f2129548424/docs/ROUTENPLANER.md">Projektstand</a></td></tr>
+<tr><td>Bewertungen und Video</td><td>Belegte freigegebene Gästestimmen mit Quellenlink und Datum nutzen. Den <a href="https://www.google.com/maps?cid=18045129901455022857">hinterlegten Google-Eintrag</a> vor Veröffentlichung prüfen. Ein selbst gepflegter Bestand und ein erst nach Klick geladener Videoplayer benötigen keine Places- oder YouTube-Data-API.</td></tr>
+<tr><td>Kontakt</td><td>Telefon, E-Mail und <a href="https://wa.me/491727952082">WhatsApp-Link</a> aus den <a href="https://github.com/IrisBorck/borck-webseite-neu/blob/023783aeb18245cd52cbed738b975f2129548424/src/data/house.mjs">Hausdaten</a> übernehmen, nachdem Iris die Angaben bestätigt hat. Dafür sind weder die WhatsApp Business API noch Web3Forms erforderlich.</td></tr>
+<tr><td>Suchmaschinen</td><td>In der <a href="https://search.google.com/search-console">Search Console</a> die Domain auswählen oder als Property hinzufügen, Inhaberschaft per DNS bestätigen und nach Freigabe die geprüfte Sitemap einreichen. Kein eigener API-Schlüssel erforderlich. <a href="https://support.google.com/webmasters/answer/9008080?hl=de">Bestätigung</a></td></tr>
+<tr><td>Conversion</td><td>Bei Einsatz von <a href="https://analytics.google.com/">GA4</a> die Mess-ID des Web-Datenstreams als <code>PUBLIC_GA4_ID</code> konfigurieren und die Einwilligung prüfen. Im Smoobu-Buchungssystem unter „Buchung erfolgreich“ ist ein Conversion-Tag möglich. Es erhält weder Buchungs-ID noch Betrag. Eine sitzungsbezogene Buchungsquote braucht einen eigenen nachgewiesenen Abgleich. <a href="https://support.google.com/analytics/answer/9304153?hl=de">GA4-Einrichtung</a> · <a href="https://support.smoobu.com/hc/de/articles/24605924325266-Webseiten-Besuche-und-Buchungen-auswerten">Smoobu-Messgrenzen</a></td></tr>
+</tbody></table>
+</section>
+<section id="test"><div class="topic">Freigabe</div><h2>Wann kann die Website online gehen?</h2>
+<ol>
+<li>Alle sieben Wohnungsseiten zeigen die richtige Wohnung, geprüfte Bilder und Preise. Die Buchungsstrecke behält die Reise auch nach Zurück, Sprachwechsel und Alternativsuche.</li>
+<li>Die berechneten Positionen stimmen centgenau mit dem Abschluss überein. Abweichende Zahlungszeitpunkte, Stornoregeln und separat eingezogene Kurabgaben sind geklärt.</li>
+<li>Die neue Webadresse darf Suche, Kalender und Formular im Browser verwenden. Ein kontrollierter Kontakttest bestätigt den Empfang. Die freigegebene Testbuchung stimmt mit Smoobu, Kalender, Bestätigung und ggf. Zahlung überein. Auch die Rückabwicklung ist geprüft.</li>
+<li>Fünf unabhängige Personen lösen die Smartphone-Aufgabe ohne Hilfe. Die technische Prüfung umfasst <a href="https://www.w3.org/TR/WCAG22/">Barrierefreiheit</a>, <a href="https://web.dev/articles/vitals?hl=de">Ladezeiten und Interaktion</a>, mobile Tastatur, Fehlerfälle, Weiterleitungen, Indexierung und Rückkehr zur vorherigen Version.</li>
+</ol>
+<aside><strong>Stand der Prüfung am 12.12.2026</strong><p>Beide Startseiten, die GitHub-Deployments, die Wohnungsabfrage für drei, fünf und sieben Nächte und der Saphir-Kalender wurden abgerufen. Die Formular- und Pilotangaben stammen aus Projektcode und Betriebsdokumentation. Offen sind Kontoabgleich, die Herkunftsfreigabe der neuen Domain, Versand, verbindliche Reservierung, Zahlung und Abnahme durch Testgäste.</p></aside>
+</section>
+<footer class="small">Haus Aquamarin · Projektunterlage für den Website-Neubau · <a href="#start">Zum Anfang</a></footer>
+</main></div>
+<script>
+const panel=document.getElementById('auftrag');
+const brief=document.getElementById('brief');
+const feedback=document.getElementById('feedback');
+document.getElementById('read').addEventListener('click',()=>{panel.open=true;});
+if(location.hash==='#auftrag')panel.open=true;
+document.getElementById('copy').addEventListener('click',async()=>{
+  try{
+    await navigator.clipboard.writeText(brief.textContent);
+    feedback.textContent='Auftrag kopiert. In Astra 6.3 einfügen.';
+  }catch{
+    panel.open=true;
+    const range=document.createRange();
+    range.selectNodeContents(brief);
+    const selection=window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    feedback.textContent='Auftrag markiert. Mit Strg+C oder ⌘C kopieren.';
+    panel.scrollIntoView();
+  }
+});
+</script>
+</body></html>
