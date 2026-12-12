@@ -1,0 +1,193 @@
+/* Font-relative queries pick up enlarged text even where viewport breakpoints do not. */
+body {
+  container: site / inline-size;
+}
+.mast .lang summary {
+  white-space: nowrap;
+}
+.mast .lang {
+  flex-shrink: 0;
+}
+#party .btn {
+  position: static;
+}
+.lang div {
+  width: max-content;
+  max-width: calc(100vw - 90px);
+}
+@media (max-height: 620px) and (max-width: 760px) {
+  #viewer {
+    height: min(64dvh, 78vw);
+  }
+}
+#calendar input {
+  max-width: 100%;
+  margin-inline: 0;
+}
+.details {
+  container: costs / inline-size;
+}
+@container costs (width < 14rem) {
+  .price-row {
+    flex-wrap: wrap;
+    gap: 0.1em;
+  }
+  .price-row b {
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+}
+@container site (width < 58rem) {
+  @media (min-width: 921px) {
+    #links {
+      display: none;
+    }
+    #links.open {
+      display: grid;
+      left: var(--gutter);
+      right: var(--gutter);
+      gap: 0.25rem;
+    }
+    #menu {
+      display: grid;
+      place-items: center;
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .bar {
+      grid-template-columns: 1fr 1fr 1.2fr;
+    }
+    .bar .btn {
+      grid-column: 1/-1;
+      margin-top: 12px;
+    }
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}
+@container site (width < 34rem) {
+  @media (min-width: 761px) {
+    .bar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .bar .field {
+      grid-column: 1/-1;
+      border-top: 1px solid var(--line);
+      margin-top: 12px;
+      padding-top: 12px;
+    }
+    .cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero .wrap {
+      padding-bottom: 144px;
+    }
+    .unit-info,
+    .unit-intro,
+    .contact,
+    .reviews,
+    footer .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+@container site (width < 19rem) {
+  .mast {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 16px;
+    padding-block: 8px;
+  }
+  .brand {
+    white-space: normal;
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  .brand span {
+    font-size: min(1.25rem, 10vw);
+  }
+  .hero .wrap {
+    padding-bottom: 128px;
+  }
+  .hero h1,
+  .heading h2,
+  .dialogtitle h2 {
+    font-size: min(1.45rem, 11vw);
+  }
+  h1,
+  h2,
+  .btn,
+  .under,
+  .counter,
+  summary {
+    hyphens: auto;
+  }
+  .bar,
+  #report:not(:empty) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bar .date-field + .date-field {
+    border: 0;
+    padding: 8px 4px 0;
+    margin-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .bar .field b {
+    display: block;
+  }
+  .bar .btn,
+  .btn {
+    padding: 0.6em 0.4em;
+    gap: 0.3em;
+  }
+  #report:not(:empty) button {
+    grid-column: auto;
+    grid-row: auto;
+    margin: 0;
+    justify-self: start;
+  }
+  #report:not(:empty),
+  #review .sum {
+    padding: 12px;
+  }
+  .sum strong {
+    font-size: 1.35rem;
+  }
+  .heading {
+    flex-wrap: wrap;
+  }
+  .switch {
+    margin-left: auto;
+  }
+  #calendar input {
+    font-size: min(1rem, 7.8vw);
+  }
+  .gallery .all {
+    max-width: calc(100% - 14px);
+  }
+  #viewer {
+    height: min(58dvh, 78vw);
+  }
+  #gallery .row:last-of-type {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  #caption {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .cards.list .card .copy {
+    display: contents;
+  }
+  .cards.list .card:has([data-price]:not(:empty)) .photo {
+    grid-row: 1;
+  }
+  .cards.list .copy :is(.facts, p) {
+    grid-column: 1 / -1;
+    hyphens: auto;
+  }
+  .cards.list h3 {
+    font-size: 1.18rem;
+  }
+}

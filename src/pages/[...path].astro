@@ -1,0 +1,129 @@
+---
+import { routes, infoPages, staging, url, site } from '../lib/routes'
+import type { Lang, Page, InfoPage } from '../lib/contract'
+import { langs } from '../lib/contract'
+import { homes } from '../data/homes'
+import { infoMeta } from '../data/info'
+import { strings } from '../lib/strings'
+import Listing from '../components/Listing.astro'
+import Detail from '../components/Detail.astro'
+import Checkout from '../components/Checkout.astro'
+import Coast from '../components/Coast.astro'
+import Host from '../components/Host.astro'
+import Nav from '../components/Nav.astro'
+import Footer from '../components/Footer.astro'
+import Contact from '../components/Contact.astro'
+import Info from '../components/Info.astro'
+import '../styles/global.css'
+import '../styles/trip.css'
+import '../styles/reflow.css'
+export const prerender = true
+export function getStaticPaths() {
+  return routes
+    .filter((r) => r.page !== '404')
+    .map(({ lang, page, path }) => ({
+      params: { path: path.slice(1, -1) || undefined },
+      props: { lang, page },
+    }))
+}
+interface Props {
+  lang: Lang
+  page: Page
+}
+const { lang, page } = Astro.props
+const unit = homes.find((u) => u.slug === page)
+const t = strings(lang)
+const info = infoPages.includes(page as InfoPage) ? (page as InfoPage) : null
+const heading = unit
+  ? unit.name + ' · ' + unit.headline[lang]
+  : info
+    ? infoMeta[info].title[lang]
+    : page === 'home'
+      ? t.intro
+      : t[page as 'contact' | 'apartments' | 'checkout']
+const title = heading + ' | Haus Aquamarin'
+const desc = unit?.description[lang] || (info ? infoMeta[info].description[lang] : t.intro + '. ' + t.sub)
+const canonical = site + url(lang, page),
+  ogImage = site + (unit?.photos[0].src || '/kueste.webp')
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': unit ? 'Apartment' : 'LodgingBusiness',
+  name: unit ? 'Haus Aquamarin · ' + unit.name : 'Haus Aquamarin',
+  url: canonical,
+  image: ogImage,
+  description: desc,
+  telephone: '+491727952082',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Große Tiefe 31',
+    postalCode: '25761',
+    addressLocality: 'Büsum',
+    addressCountry: 'DE',
+  },
+  ...(unit
+    ? {
+        numberOfBedrooms: unit.bedrooms,
+        floorSize: { '@type': 'QuantitativeValue', value: unit.area, unitCode: 'MTK' },
+        occupancy: { '@type': 'QuantitativeValue', maxValue: unit.capacity },
+      }
+    : { petsAllowed: true }),
+}
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={desc} />
+    <meta
+      name="robots"
+      content={staging || ['404', 'checkout'].includes(page) ? 'noindex,nofollow' : 'index,follow'}
+    />
+    <link rel="canonical" href={canonical} />
+    {langs.map((l) => (
+      <link rel="alternate" hreflang={l} href={site + url(l, page)} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={site + url('de', page)} />
+    <link rel="icon" href="/favicon.png" />
+    <meta name="theme-color" content="#112f41" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={ogImage} />
+    {(unit || page === 'home') && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')}
+      ></script>
+    )}
+  </head>
+  <body>
+    <Nav {lang} {page} />
+    <main id="main">
+      {page === 'home' && <Coast {lang} />}
+      {(page === 'home' || page === 'apartments') && <Listing {lang} home={page === 'home'} />}
+      {page === 'home' && <Host {lang} />}
+      {unit && <Detail {lang} unit={unit} />}
+      {page === 'checkout' && <Checkout {lang} />}
+      {page === 'contact' && <Contact {lang} />}
+      {info && <Info {lang} page={info} />}
+    </main>
+    <Footer {lang} />
+    {!info && page !== '404' && (
+      <script
+        is:inline
+        type="application/json"
+        id="translations"
+        set:html={JSON.stringify(t).replaceAll('<', '\\u003c')}
+      ></script>
+    )}
+    <script>
+      document
+        .querySelectorAll<HTMLElement>('[data-dismiss]')
+        .forEach((b) => (b.onclick = () => b.closest('dialog')?.close()))
+    </script>
+  </body>
+</html>

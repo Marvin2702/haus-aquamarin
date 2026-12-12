@@ -1,0 +1,203 @@
+---
+import { url, staging } from '../lib/routes'
+import type { Lang } from '../lib/contract'
+import { strings } from '../lib/strings'
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = strings(lang)
+---
+
+<section class="wrap checkout">
+  <p class="eyebrow">{staging ? t.sim : t.inquire}</p>
+  <h1>{t.checkout}</h1>
+  <a class="back" href={url(lang, 'apartments')}>
+    ← {t.change}
+  </a>
+  {staging ? (
+    <div id="review" aria-live="polite"></div>
+  ) : (
+    <a class="btn" href={url(lang, 'contact')}>
+      {t.inquire}
+    </a>
+  )}
+</section>
+<script>
+  import { units, type Booking, type Quote } from '../lib/contract'
+  import { url } from '../lib/routes'
+  import {
+    t,
+    lang,
+    read,
+    save,
+    range,
+    party,
+    button,
+    link,
+    post,
+    el,
+    event,
+    get,
+    sum,
+    lines,
+  } from '../lib/browser'
+  const root = get('#review')
+  const selected = read<Pick<Quote, 'slug' | 'trip' | 'price' | 'source'>>('selection')
+  function current() {
+    const s = read<Quote>('selection')
+    return (
+      !!s &&
+      !!selected &&
+      !!selected.price &&
+      s.slug === selected.slug &&
+      JSON.stringify(s.trip) === JSON.stringify(selected.trip) &&
+      JSON.stringify(s.trip) === JSON.stringify(read('trip'))
+    )
+  }
+  function empty() {
+    root.replaceChildren(link(t.view, url(lang, 'apartments'), 'btn'))
+  }
+  function issue(msg: string) {
+    root.replaceChildren(
+      el('p', msg, 'notice'),
+      button(t.retry, () => void load()),
+    )
+  }
+  function draw(q: Quote, note = '') {
+    const x = q.trip
+    root.replaceChildren(
+      el('h2', units[q.slug].name),
+      el('p', range(x)),
+      el('p', party(x)),
+      el('p', t[q.source], 'fine'),
+    )
+    if (note) root.append(el('p', note, 'notice'))
+    root.append(
+      sum(q.price),
+      lines(q.price, x, true),
+      link(t.terms + ' · ' + q.price.version, url(lang, 'terms')),
+    )
+    const state = el('p', '', 'notice')
+    state.setAttribute('role', 'status')
+    const id = 'aq-order-' + q.id
+    const prior = read<string>(id)
+    if (prior === 'simulated') {
+      root.append(el('p', t.simulated + ' ' + q.id, 'notice'))
+      return
+    }
+    const form = document.createElement('form')
+    const ok = document.createElement('input')
+    ok.type = 'checkbox'
+    ok.required = true
+    const label = el('label', t.consent)
+    label.prepend(ok)
+    const submit = button(t.book, () => {}, 'btn')
+    submit.type = 'submit'
+    const expiry = el(
+      'p',
+      t.expiry + ' ' + new Date(q.expires).toLocaleTimeString(lang) + ' · ' + t.sim,
+      'fine',
+    )
+    form.append(expiry, label, submit)
+    root.append(form, state)
+    let busy = false
+    async function send() {
+      if (busy) return
+      if (!current()) {
+        empty()
+        return
+      }
+      busy = true
+      ok.disabled = submit.disabled = true
+      save(id, 'pending')
+      state.textContent = t.checking
+      let status: Booking['status'] = 'pending',
+        next: Quote | undefined
+      try {
+        const b = await post<Booking>('booking', { token: q.token, accepted: true })
+        if (b.id === q.id && b.payment === 'unpaid') {
+          status = b.status
+          next = b.quote
+        }
+      } catch {}
+      busy = false
+      if (status === 'changed' && next) {
+        save('offer', next)
+        draw(next, t.changed)
+        root.scrollIntoView()
+        return
+      }
+      state.textContent = t[status]
+      save(id, status)
+      if (status === 'pending') {
+        state.append(button(t.retry, () => void send()))
+        return
+      }
+      form.remove()
+      if (status === 'simulated') state.append(' ' + q.id)
+      else state.append(button(t.retry, () => void load()))
+    }
+    if (prior === 'pending') {
+      ok.checked = true
+      ok.disabled = submit.disabled = true
+      state.append(
+        t.pending,
+        button(t.retry, () => void send()),
+      )
+    }
+    form.onsubmit = (e) => {
+      e.preventDefault()
+      if (ok.checked) void send()
+    }
+    if (
+      prior === 'expired' ||
+      prior === 'unavailable' ||
+      prior === 'error' ||
+      (!prior && Date.parse(q.expires) <= Date.now())
+    ) {
+      form.remove()
+      state.append(
+        prior === 'unavailable' ? t.unavailable : prior === 'error' ? t.error : t.expired,
+        button(t.retry, () => void load()),
+      )
+    }
+  }
+  async function load() {
+    if (!selected || !current()) {
+      empty()
+      return
+    }
+    root.textContent = t.checking
+    try {
+      const { slug, trip } = selected
+      const q = await post<Quote>('quote', { slug, trip })
+      save('offer', q)
+      draw(
+        q,
+        q.source !== selected.source || JSON.stringify(q.price) !== JSON.stringify(selected.price)
+          ? t.changed
+          : '',
+      )
+    } catch (e) {
+      issue(e instanceof Error && e.message === '409' ? t.unavailable : t.error)
+    }
+  }
+  if (root) {
+    const prev = read<Quote>('offer')
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted && !current()) empty()
+    })
+    if (!selected || !current()) empty()
+    else if (
+      prev &&
+      prev.slug === selected.slug &&
+      JSON.stringify(selected.trip) === JSON.stringify(prev.trip)
+    )
+      draw(prev)
+    else {
+      event('checkout')
+      void load()
+    }
+  }
+</script>

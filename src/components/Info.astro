@@ -1,0 +1,190 @@
+---
+import { homes } from '../data/homes'
+import { country, infoLabels as labels, infoMeta, sections, walks, walkTitle, walkNote } from '../data/info'
+import { url, staging } from '../lib/routes'
+import type { InfoPage, Lang, Slug } from '../lib/contract'
+import { VERSION } from '../server/pricing'
+import Icon from './Icon.astro'
+import '../styles/info.css'
+
+interface Props {
+  lang: Lang
+  page: InfoPage
+}
+const { lang, page } = Astro.props
+const meta = infoMeta[page]
+const items = sections[page]
+const guide = page === 'guide'
+const faq = page === 'faq'
+const arrival = page === 'arrival'
+const longstay = page === 'longstay'
+const legal = ['legal', 'privacy', 'terms'].includes(page)
+const choice: Partial<Record<Slug, string>> = { opal: 'opal-balcony-view', saphir: 'saphir-bunk-room' }
+const apartmentPhoto = (slug: Slug) => {
+  const photos = homes.find((h) => h.slug === slug)?.photos
+  return photos?.find((p) => p.src.endsWith('/' + choice[slug] + '.webp')) ?? photos?.[0]
+}
+const lounge = homes.find((h) => h.slug === 'saphir')?.photos[0]
+---
+
+<article class:list={['wrap', 'ha-info', 'ha-info-' + page, { 'ha-info-narrow': legal || faq }]}>
+  <div class:list={['ha-info-top', { 'ha-info-split': arrival || longstay }]}>
+    <div>
+      <p class="eyebrow">{guide ? labels.guide[lang] : 'Haus Aquamarin'} · Büsum</p>
+      <h1>{meta.title[lang]}</h1>
+      {page !== 'legal' && <p class="ha-info-intro">{meta.description[lang]}</p>}
+      {legal && (
+        <p class="ha-info-date">
+          {staging && page !== 'legal' && <span>{labels.notice[lang]} · </span>}
+          {labels.version[lang]}
+          {page === 'terms' && ' · ' + VERSION}
+        </p>
+      )}
+      {guide && (
+        <nav class="ha-info-nav" aria-label={labels.index[lang]}>
+          {items.map((item) => (
+            <a href={'#' + item.id}>{item.short?.[lang]}</a>
+          ))}
+        </nav>
+      )}
+    </div>
+    {arrival && (
+      <img
+        class="ha-info-side"
+        src="/haus.webp"
+        width="1080"
+        height="728"
+        alt={labels.arrival[lang]}
+        fetchpriority="high"
+      />
+    )}
+    {longstay && lounge && (
+      <img
+        class="ha-info-side"
+        src={lounge.small}
+        width={lounge.width}
+        height={lounge.height}
+        srcset={lounge.small + ' 720w, ' + lounge.src + ' ' + lounge.width + 'w'}
+        sizes="(max-width: 760px) 92vw, (max-width: 1400px) 43vw, 600px"
+        alt={'Saphir · ' + lounge.alt[lang]}
+        fetchpriority="high"
+      />
+    )}
+  </div>
+  {guide && (
+    <img
+      class="ha-info-landscape"
+      src="/kueste-klein.webp"
+      width="2048"
+      height="659"
+      alt={labels.image[lang]}
+      srcset="/kueste-klein.webp 960w, /kueste.webp 2048w"
+      sizes="(max-width: 1400px) 92vw, 1280px"
+      fetchpriority="high"
+    />
+  )}
+  <div class="ha-info-list">
+    {items.map((item, index) => {
+      const Tag = faq ? 'details' : 'section'
+      const home = item.home && homes.find((h) => h.slug === item.home?.slug)
+      const photo = home && apartmentPhoto(home.slug)
+      return (
+        <Tag id={item.id} class:list={['ha-info-row', { 'ha-info-withroom': home }]}>
+          {faq ? (
+            <summary>
+              {item.title[lang]}
+              <Icon name="down" />
+            </summary>
+          ) : (
+            <h2>
+              {guide && (
+                <span aria-hidden="true" class="ha-info-number">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+              )}
+              {item.title[lang]}
+            </h2>
+          )}
+          <div class="ha-info-text">
+            {item.paragraphs.map((p) => (
+              <p>{p[lang]}</p>
+            ))}
+            {item.showContact && (
+              <address>
+                Iris Borck-Martin
+                <br />
+                Rehdamm 2, 25746 Heide, {country[lang]}
+                <br />
+                {labels.phone[lang]} <a href="tel:+494812040">+49 481 2040</a>
+                <br />
+                {labels.mobile[lang]} <a href="tel:+491727952082">+49 172 7952082</a>
+                <br />
+                <a href="mailto:iris_borck@mac.com">iris_borck@mac.com</a>
+              </address>
+            )}
+            {item.links?.map((link) => (
+              <a
+                class="ha-info-link"
+                rel="noreferrer"
+                href={'page' in link ? url(lang, link.page) : link.href}
+              >
+                <span>{link.label[lang]}</span>
+                <Icon name="right" size={18} />
+              </a>
+            ))}
+          </div>
+          {home && photo && item.home && (
+            <a class="ha-info-stay" href={url(lang, home.slug)}>
+              <img
+                src={photo.small}
+                alt={photo.alt[lang]}
+                width={photo.width}
+                height={photo.height}
+                loading="lazy"
+                decoding="async"
+              />
+              <span>
+                <strong>
+                  {home.name}
+                  <Icon name="right" size={20} />
+                </strong>
+                <span>{item.home.reason[lang]}</span>
+              </span>
+            </a>
+          )}
+        </Tag>
+      )
+    })}
+  </div>
+  {arrival && (
+    <section class="ha-info-walks">
+      <div>
+        <h2>{walkTitle[lang]}</h2>
+        <p>{walkNote[lang]}</p>
+      </div>
+      <dl>
+        {walks.map(([destination, distance, minutes]) => (
+          <div>
+            <dt>{destination[lang]}</dt>
+            <dd>
+              {distance} · {minutes} min
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )}
+  {page !== 'privacy' && page !== 'legal' && (
+    <div class="ha-info-action">
+      {guide || arrival ? (
+        <a class="btn" href={url(lang, 'apartments')}>
+          {labels.homes[lang]} <Icon name="right" />
+        </a>
+      ) : (
+        <a class="btn" href={url(lang, 'contact')}>
+          {longstay ? labels.longstay[lang] : labels.contact[lang]} <Icon name="right" />
+        </a>
+      )}
+    </div>
+  )}
+</article>

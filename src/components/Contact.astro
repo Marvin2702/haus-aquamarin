@@ -1,0 +1,181 @@
+---
+import { url, staging } from '../lib/routes'
+import type { Lang } from '../lib/contract'
+import { strings } from '../lib/strings'
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = strings(lang)
+const ready = staging || import.meta.env.PUBLIC_CONTACT_FORM === 'true'
+const direct = {
+  de: 'Für eine unverbindliche Anfrage ruf mich an oder schicke mir deine Reisedaten per E-Mail.',
+  en: 'Call or email me your travel details for a no-obligation enquiry.',
+  nl: 'Bel me of mail je reisgegevens voor een vrijblijvende aanvraag.',
+  da: 'Ring til mig eller send dine rejsedatoer på mail for en uforpligtende forespørgsel.',
+}[lang]
+const [title, name, phone, message, submit, preview, done, fail, phoneText, test] = {
+  de: [
+    'Frag Iris',
+    'Dein Name',
+    'Telefon (optional)',
+    'Deine Nachricht',
+    'Anfrage senden',
+    'Formular testen',
+    'Deine Nachricht wurde zum Versand angenommen.',
+    'Versand nicht bestätigt. Dein Text bleibt hier. Bitte nutze Telefon oder E-Mail.',
+    'Ruf mich an oder schreib mir, wenn du Hilfe bei der Auswahl brauchst.',
+    'Test erfolgreich. Es wurde keine E-Mail verschickt.',
+  ],
+  en: [
+    'Ask Iris',
+    'Your name',
+    'Phone (optional)',
+    'Your message',
+    'Send enquiry',
+    'Test form',
+    'Your message was accepted for delivery.',
+    'Delivery unconfirmed. Your text is still here. Please call or email.',
+    'If you need help choosing, call me or send me a message.',
+    'Test successful. No email was sent.',
+  ],
+  nl: [
+    'Vraag het Iris',
+    'Je naam',
+    'Telefoon (optioneel)',
+    'Je bericht',
+    'Aanvraag versturen',
+    'Formulier testen',
+    'Je bericht is geaccepteerd voor verzending.',
+    'Verzending niet bevestigd. Je tekst blijft staan. Bel of mail me.',
+    'Bel of schrijf me als je hulp nodig hebt bij het kiezen.',
+    'Test geslaagd. Er is geen e-mail verzonden.',
+  ],
+  da: [
+    'Spørg Iris',
+    'Dit navn',
+    'Telefon (valgfrit)',
+    'Din besked',
+    'Send forespørgsel',
+    'Test formular',
+    'Din besked er modtaget til afsendelse.',
+    'Afsendelsen er ikke bekræftet. Teksten er bevaret. Ring eller skriv en mail.',
+    'Ring eller skriv, hvis du har brug for hjælp til at vælge.',
+    'Testen lykkedes. Der blev ikke sendt en mail.',
+  ],
+}[lang]
+---
+
+<div class="wrap contact">
+  <section>
+    <p class="eyebrow">{t.contact}</p>
+    <h1>{title}</h1>
+    <p>{phoneText}</p>
+    <img src="/iris.webp" alt="Iris & Mia" width="270" height="270" />
+    <p>
+      Iris Borck-Martin
+      <br />
+      Große Tiefe 31 · 25761 Büsum
+    </p>
+    <a href="tel:+491727952082">+49 172 7952082</a> ·{' '}
+    <a href="https://wa.me/491727952082" rel="noreferrer">
+      WhatsApp ↗
+    </a>
+    <br />
+    <a href="mailto:iris_borck@mac.com">iris_borck@mac.com</a>
+  </section>
+  {ready ? (
+    <form id="contact" method="post" data-test={test} data-done={done} data-fail={fail}>
+      <label>
+        {name}
+        <input name="name" required autocomplete="name" maxlength="100" />
+      </label>
+      <label>
+        E-Mail
+        <input type="email" name="email" required autocomplete="email" maxlength="254" />
+      </label>
+      <label>
+        {phone}
+        <input type="tel" name="phone" autocomplete="tel" maxlength="40" />
+      </label>
+      <input name="website" type="hidden" value="" />
+      <label>
+        {message}
+        <textarea name="message" rows="6" required maxlength="4000"></textarea>
+      </label>
+      <a href={url(lang, 'privacy')}>{t.privacy}</a>
+      {staging && (
+        <p class="fine">
+          {t.sim} · {test.split('.')[1]?.trim()}
+        </p>
+      )}
+      <button type="submit" class="btn">
+        {staging ? preview : submit}
+      </button>
+      <p role="status"></p>
+    </form>
+  ) : (
+    <section id="inquiry">
+      <h2>{t.inquire}</h2>
+      <p>{direct}</p>
+      <p id="itinerary"></p>
+      <a href="mailto:iris_borck@mac.com" class="btn">
+        iris_borck@mac.com
+      </a>
+    </section>
+  )}
+</div>
+<script>
+  import { units, type Quote } from '../lib/contract'
+  import { url } from '../lib/routes'
+  import { lang, get, read, range, t } from '../lib/browser'
+  const anchors: Record<string, 'legal' | 'terms' | 'privacy'> = {
+    impressum: 'legal',
+    agbundbuchungsbedingungen: 'terms',
+    agb: 'terms',
+    datenschutzerklaerung: 'privacy',
+  }
+  const prev = location.hash.slice(1).toLowerCase()
+  if (Object.hasOwn(anchors, prev)) location.replace(url(lang, anchors[prev]))
+  const form = get<HTMLFormElement>('#contact')
+  const selection = read<Quote>('selection')
+  if (selection && JSON.stringify(selection.trip) === JSON.stringify(read('trip'))) {
+    const r = selection.trip
+    const choices = (
+      ['adults', 'teens', 'children', 'infants', 'dogs', 'linen', 'towels', 'cot', 'chair'] as const
+    )
+      .filter((k) => r[k])
+      .map((k) => r[k] + ' × ' + (k === 'dogs' && r[k] === 1 ? t.dog : t[k]))
+      .join(' · ')
+    const text = units[selection.slug].name + ' · ' + range(r) + '\n' + choices + '\n'
+    if (form) get<HTMLTextAreaElement>('textarea', form).value = text
+    else get('#itinerary').textContent = text
+  }
+  if (form) {
+    const button = get<HTMLButtonElement>('button', form),
+      status = get('[role=status]', form)
+    form.onsubmit = async (e) => {
+      e.preventDefault()
+      if (button.disabled) return
+      button.disabled = true
+      status.textContent = '…'
+      try {
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+          signal: AbortSignal.timeout(18000),
+        })
+        if (response.status !== 200) throw Error()
+        const data = await response.json()
+        if (data.accepted !== true) throw Error()
+        status.textContent = (data.simulated ? form.dataset.test : form.dataset.done)!
+        if (!data.simulated) form.reset()
+      } catch {
+        status.textContent = form.dataset.fail!
+      } finally {
+        button.disabled = false
+      }
+    }
+  }
+</script>

@@ -1,0 +1,84 @@
+---
+import { langs, type Lang, type Page } from '../lib/contract'
+import { url } from '../lib/routes'
+import { strings } from '../lib/strings'
+import Icon from './Icon.astro'
+interface Props {
+  lang: Lang
+  page: Page
+}
+const { lang, page } = Astro.props
+const t = strings(lang)
+const languages = { de: 'Deutsch', en: 'English', da: 'Dansk', nl: 'Nederlands' }
+---
+
+<a class="skip" href="#main">
+  {t.skip}
+</a>
+<header>
+  <div class="wrap mast">
+    <a href={url(lang)} class="brand">
+      <img src="/logo.webp" width="64" height="64" alt="" />
+      <span>
+        Haus Aquamarin
+        <small>
+          Büsum <i>•</i> Nordsee
+        </small>
+      </span>
+    </a>
+    <nav id="links" aria-label={t.nav}>
+      {(['apartments', 'guide', 'arrival', 'faq', 'contact'] as const).map((k) => (
+        <a href={url(lang, k)} aria-current={page === k ? 'page' : undefined}>
+          {k === 'faq' ? 'FAQ' : t[k]}
+        </a>
+      ))}
+    </nav>
+    <details class="lang">
+      <summary aria-label={lang.toUpperCase() + ' · ' + t.lang + ' · ' + languages[lang]}>
+        <Icon name="globe" size={19} />
+        {lang.toUpperCase()}
+        <Icon name="down" size={15} />
+      </summary>
+      <div>
+        {langs.map((l) => (
+          <a lang={l} href={url(l, page)} aria-current={l === lang ? 'true' : undefined}>
+            {languages[l]}
+          </a>
+        ))}
+      </div>
+    </details>
+    <button id="menu" aria-label={t.nav} aria-expanded="false" aria-controls="links">
+      <Icon name="menu" size={25} />
+    </button>
+  </div>
+</header>
+<script>
+  const menu = document.querySelector('#menu')!,
+    nav = document.getElementById('links')!,
+    lang = document.querySelector<HTMLDetailsElement>('.lang')!
+  function toggle(show: boolean) {
+    menu.setAttribute('aria-expanded', String(show))
+    nav.classList.toggle('open', show)
+  }
+  menu.addEventListener('click', () => {
+    toggle(menu.getAttribute('aria-expanded') !== 'true')
+    if (nav.classList.contains('open')) nav.querySelector('a')?.focus()
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (lang.open) {
+        lang.open = false
+        lang.querySelector('summary')?.focus()
+      }
+      if (nav.classList.contains('open')) {
+        toggle(false)
+        ;(menu as HTMLElement).focus()
+      }
+    }
+  })
+  for (const ev of ['click', 'focusin'])
+    document.addEventListener(ev, (e) => {
+      if (!lang.contains(e.target as Node)) lang.open = false
+      if (!menu.contains(e.target as Node) && !nav.contains(e.target as Node)) toggle(false)
+    })
+</script>

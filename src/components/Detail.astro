@@ -1,0 +1,156 @@
+---
+import { url } from '../lib/routes'
+import { strings } from '../lib/strings'
+import type { Home, Lang } from '../lib/contract'
+import Icon from './Icon.astro'
+import Search from './Search.astro'
+interface Props {
+  lang: Lang
+  unit: Home
+}
+const { lang, unit: u } = Astro.props
+const t = strings(lang)
+---
+
+<article class="wrap unit" data-slug={u.slug}>
+  <a class="back" href={url(lang, 'apartments')}>
+    <Icon name="left" size={17} />
+    {t.apartments}
+  </a>
+  <div class="row">
+    <h1>{u.name}</h1>
+    <a class="under" href="#reise-preis">
+      {t.search} ↓
+    </a>
+  </div>
+  <p class="facts">
+    ≈ {u.area} m² · {u.capacity} {t.guests} ·{' '}
+    {u.bedrooms ? u.bedrooms + ' ' + (u.bedrooms === 1 ? t.room : t.rooms) : 'Studio'} · {u.floor[lang]}
+  </p>
+  <div class="gallery">
+    {u.photos.slice(0, 3).map((photo, j) => (
+      <button type="button" data-picture={j} aria-label={photo.alt[lang]}>
+        <img
+          src={j ? photo.small : photo.src}
+          srcset={photo.small + ' 720w, ' + photo.src + ' ' + photo.width + 'w'}
+          sizes={j ? '33vw' : '(max-width:760px) 100vw, 65vw'}
+          width={photo.width}
+          height={photo.height}
+          alt={photo.alt[lang]}
+          fetchpriority={j ? 'auto' : 'high'}
+        />
+      </button>
+    ))}
+    <button class="all" type="button" data-picture="0">
+      <Icon name="grid" size={17} />
+      {t.photos} ({u.photos.length})
+    </button>
+  </div>
+  <dialog id="gallery" aria-label={t.photos}>
+    <div class="row">
+      <span id="frame" aria-live="polite"></span>
+      <button class="round" data-dismiss aria-label={t.close}>
+        <Icon name="close" />
+      </button>
+    </div>
+    <img alt="" id="viewer" />
+    <div class="row">
+      <button id="prev" class="round" aria-label={t.prev}>
+        <Icon name="left" />
+      </button>
+      <span id="caption"></span>
+      <button class="round" id="next" aria-label={t.next}>
+        <Icon name="right" />
+      </button>
+    </div>
+    <ol hidden>
+      {u.photos.map((p) => (
+        <li data-src={p.src}>{p.alt[lang]}</li>
+      ))}
+    </ol>
+  </dialog>
+  <div class="unit-intro">
+    <div>
+      <h2>{u.headline[lang]}</h2>
+      <p>{u.description[lang]}</p>
+    </div>
+    <ul>
+      <li>{u.beds[lang]}</li>
+      <li>{u.outdoor[lang]}</li>
+      <li>{u.access[lang]}</li>
+    </ul>
+  </div>
+  <div id="reise-preis">
+    <h2>{t.search}</h2>
+    <Search lang={lang} slug={u.slug} />
+    <div data-price></div>
+    {u.slug === 'saphir' && (
+      <details id="calendar">
+        <summary>{t.calendar}</summary>
+        <p>{t.rates}</p>
+        <label>
+          {t.month} <input type="month" />
+        </label>
+        <div role="status"></div>
+      </details>
+    )}
+  </div>
+  <div class="unit-info">
+    <section>
+      <h2>{t.amenities}</h2>
+      <ul>
+        {u.amenities.map((a) => (
+          <li>{a[lang]}</li>
+        ))}
+      </ul>
+    </section>
+    <section>
+      <h2>{t.notes}</h2>
+      <ul>
+        {u.notes.map((a) => (
+          <li>{a[lang]}</li>
+        ))}
+      </ul>
+      <button class="under" id="options">
+        {t.extras}
+      </button>{' '}
+      · <a href={url(lang, 'terms')}>{t.terms}</a>
+    </section>
+  </div>
+</article>
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('#gallery')!
+  const photos = Array.from(dlg.querySelectorAll('li'))
+  const viewer = dlg.querySelector('img')!
+  let at = 0
+  function show(i: number) {
+    at = (i + photos.length) % photos.length
+    viewer.alt = photos[at].textContent || ''
+    viewer.src = photos[at].dataset.src!
+    dlg.querySelector('#caption')!.textContent = viewer.alt
+    dlg.querySelector('#frame')!.textContent = at + 1 + ' / ' + photos.length
+  }
+  document.querySelectorAll<HTMLElement>('[data-picture]').forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        show(Number(btn.dataset.picture))
+        dlg.showModal()
+      }),
+  )
+  dlg.querySelector<HTMLButtonElement>('#prev')!.onclick = () => show(at - 1)
+  dlg.querySelector<HTMLButtonElement>('#next')!.onclick = () => show(at + 1)
+  dlg.onkeydown = (e) => {
+    if (e.key === 'ArrowLeft') show(at - 1)
+    if (e.key === 'ArrowRight') show(at + 1)
+  }
+  let x = 0
+  viewer.ontouchstart = (e) => (x = e.touches[0].clientX)
+  viewer.ontouchend = (e) => {
+    const d = x - e.changedTouches[0].clientX
+    if (Math.abs(d) > 55) show(at + Math.sign(d))
+  }
+  document.querySelector<HTMLButtonElement>('#options')!.onclick = () => {
+    document.querySelector<HTMLButtonElement>('#group')!.click()
+    document.querySelector<HTMLDetailsElement>('.extra')!.open = true
+  }
+</script>

@@ -1,0 +1,122 @@
+---
+import Icon from './Icon.astro'
+import { strings } from '../lib/strings'
+import type { Lang, Slug } from '../lib/contract'
+import { limits as max, extrasCents } from '../lib/contract'
+interface Props {
+  lang: Lang
+  slug?: Slug
+}
+const { lang, slug } = Astro.props
+const t = strings(lang)
+const group = ['adults', 'teens', 'children', 'infants', 'dogs'] as const
+const extras = ['linen', 'towels', 'cot', 'chair'] as const
+const discounts = ['reduced', 'exempt'] as const
+---
+
+<form id="search" class="finder" data-unit={slug} method="dialog">
+  <div class="bar" id={slug ? 'buchen-' + slug : 'reise'}>
+    {(['arrival', 'departure'] as const).map((key) => (
+      <label class="date-field">
+        <Icon name="calendar" size={24} />
+        <span>
+          <b>{key === 'arrival' ? t.arrivalDate : t.departure}</b>
+          <span data-date={key}>{t.pick}</span>
+        </span>
+        <input aria-label={key === 'arrival' ? t.arrivalDate : t.departure} type="date" name={key} required />
+      </label>
+    ))}
+    <button class="field" id="group" type="button" aria-haspopup="dialog">
+      <Icon name="users" size={25} />
+      <span>
+        <b>{t.people}</b>
+        <span data-guests>2 {t.guests}</span>
+      </span>
+      <Icon name="down" size={16} />
+    </button>
+    <button class="btn" type="submit">
+      <Icon name="search" />
+      {t.search}
+    </button>
+  </div>
+  <dialog id="party" aria-labelledby="people-title">
+    <div class="dialogtitle">
+      <h2 id="people-title">{t.group}</h2>
+      <button class="round" type="button" data-dismiss aria-label={t.close}>
+        <Icon name="close" />
+      </button>
+    </div>
+    <p>{t.occupancy}</p>
+    {group.map((key) => (
+      <label class="counter">
+        {t[key]}
+        <select name={key}>
+          {Array.from({ length: max[key] + 1 }, (_, i) =>
+            key === 'adults' && i === 0 ? null : (
+              <option selected={i === (key === 'adults' ? 2 : 0)} value={i}>
+                {i}
+              </option>
+            ),
+          )}
+        </select>
+      </label>
+    ))}
+    <p class="dog-fees">
+      {t.dogFees
+        .replace('{a}', extrasCents.firstDog / 100 + ' €')
+        .replace('{b}', extrasCents.secondDog / 100 + ' €')}
+    </p>
+    <details class="extra">
+      <summary>{t.extras}</summary>
+      <p>{t.own}</p>
+      {extras.map((key) => (
+        <label class="counter">
+          {t[key]} · {extrasCents[key] / 100} €
+          <select name={key}>
+            {Array.from({ length: max[key] + 1 }, (_, i) => (
+              <option value={i}>{i}</option>
+            ))}
+          </select>
+        </label>
+      ))}
+    </details>
+    <details class="extra">
+      <summary>{t.discounts}</summary>
+      <p>
+        {t.discountHelp}{' '}
+        <a
+          href="https://www.buesum.de/urlaub-planen/buesumer-gaestekarte"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t.rules} ↗
+        </a>
+      </p>
+      {discounts.map((key) => (
+        <label class="counter">
+          {t[key]}
+          <select name={key}>
+            {Array.from({ length: max[key] + 1 }, (_, i) => (
+              <option value={i}>{i}</option>
+            ))}
+          </select>
+        </label>
+      ))}
+    </details>
+    <p id="party-warning" role="alert"></p>
+    <button id="apply" type="button" class="btn">
+      {t.apply}
+    </button>
+  </dialog>
+  <p role="alert" data-invalid></p>
+</form>
+<div id="results" tabindex="-1">
+  <div id="report" role="status"></div>
+  <div id="alternatives"></div>
+</div>
+<noscript>
+  <a href={lang === 'de' ? '/kontakt/' : '/' + lang + '/kontakt/'}>{t.inquire}</a>
+</noscript>
+<script>
+  import '../lib/search'
+</script>

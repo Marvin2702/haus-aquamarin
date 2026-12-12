@@ -1,0 +1,75 @@
+---
+import { homes } from '../data/homes'
+import { url } from '../lib/routes'
+import type { Lang } from '../lib/contract'
+import { strings } from '../lib/strings'
+import Icon from './Icon.astro'
+import Search from './Search.astro'
+interface Props {
+  lang: Lang
+  home: boolean
+}
+const { lang, home } = Astro.props
+const t = strings(lang)
+---
+
+<div class:list={['wrap', 'directory', { front: home }]}>
+  {!home && <h1>{t.comparison}</h1>}
+  <Search lang={lang} />
+  <section id="wohnungen">
+    <div class="row heading">
+      <div>
+        <h2>{t.heading}</h2>
+      </div>
+      <div class="switch">
+        {(['grid', 'list'] as const).map((k) => (
+          <button
+            type="button"
+            aria-label={t[k]}
+            data-layout={k}
+            aria-pressed={k === 'grid' ? 'true' : 'false'}
+          >
+            <Icon name={k} />
+          </button>
+        ))}
+      </div>
+    </div>
+    <div class="cards">
+      {homes.map(
+        ({ name, slug, capacity, area, bedrooms, floor, beds, outdoor, access, photos: [photo] }) => (
+          <article class="card" data-slug={slug}>
+            <a class="photo" href={url(lang, slug)} aria-label={name}>
+              <img
+                src={photo.small}
+                alt={photo.alt[lang]}
+                loading="lazy"
+                width={photo.width}
+                height={photo.height}
+              />
+            </a>
+            <div class="copy">
+              <h3>
+                <a href={url(lang, slug)}>
+                  {name}
+                  <Icon name="right" />
+                </a>
+              </h3>
+              <div class="facts">
+                ≈ {area} m² <span>·</span> {capacity} {t.guests} <span>·</span>{' '}
+                {bedrooms ? bedrooms + ' ' + (bedrooms === 1 ? t.room : t.rooms) : 'Studio'}
+              </div>
+              <p>
+                {floor[lang]} · {access[lang]}
+                <br />
+                {beds[lang]}
+                <br />
+                <span class="outdoor">{outdoor[lang]}</span>
+              </p>
+              <div data-price></div>
+            </div>
+          </article>
+        ),
+      )}
+    </div>
+  </section>
+</div>

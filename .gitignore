@@ -1,0 +1,11 @@
+node_modules/
+.astro/
+dist/
+.work/
+playwright-report/
+test-results/
+.env*
+!.env.example
+*.sqlite*
+*.log
+.data/

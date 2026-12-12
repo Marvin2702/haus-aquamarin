@@ -1,0 +1,8 @@
+.work
+dist
+node_modules
+.astro
+public
+test-results
+package-lock.json
+Haus-Aquamarin_API-Anleitung.html

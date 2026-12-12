@@ -1,0 +1,68 @@
+---
+import type { Lang } from '../lib/contract'
+import { url, staging } from '../lib/routes'
+import { strings } from '../lib/strings'
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = strings(lang)
+const metric = {
+  de: 'Nutzungsstatistik für diesen Tab erlauben',
+  en: 'Allow usage statistics in this tab',
+  nl: 'Gebruiksstatistieken toestaan voor dit tabblad',
+  da: 'Tillad statistik i denne fane',
+}[lang]
+---
+
+<footer>
+  <div class="wrap">
+    <div>
+      <strong>Haus Aquamarin</strong>
+      <p>
+        Große Tiefe 31
+        <br />
+        25761 Büsum
+      </p>
+      <a href="tel:+491727952082">+49 172 7952082</a>
+    </div>
+    <div>
+      {(['apartments', 'guide', 'longstay', 'arrival', 'faq', 'contact'] as const).map((k) => (
+        <a href={url(lang, k)}>{t[k]}</a>
+      ))}
+    </div>
+    <div>
+      {(['terms', 'legal', 'privacy'] as const).map((k) => (
+        <a href={url(lang, k)}>{t[k]}</a>
+      ))}
+      <label>
+        <input id="statistics" type="checkbox" />
+        {metric}
+      </label>
+    </div>
+    <small>© Haus Aquamarin · Iris Borck-Martin {staging ? ' · ' + t.sim : ''}</small>
+  </div>
+</footer>
+<script>
+  const consent = document.getElementById('statistics') as HTMLInputElement
+  try {
+    consent.checked = !!JSON.parse(sessionStorage.getItem('aq:metrics') || 'null')
+  } catch {}
+  consent.onchange = () => {
+    try {
+      if (!consent.checked) {
+        sessionStorage.removeItem('aq:metrics')
+        return
+      }
+      const session = crypto.randomUUID()
+      sessionStorage.setItem('aq:metrics', JSON.stringify(session))
+      void fetch('/api/events', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ session, action: 'session' }),
+      }).catch(() => {})
+    } catch {
+      consent.checked = false
+    }
+  }
+</script>

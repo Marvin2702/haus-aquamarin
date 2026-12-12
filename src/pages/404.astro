@@ -1,0 +1,45 @@
+---
+import Footer from '../components/Footer.astro'
+import Nav from '../components/Nav.astro'
+import { langs } from '../lib/contract'
+import { url } from '../lib/routes'
+import { strings } from '../lib/strings'
+import '../styles/global.css'
+import '../styles/trip.css'
+import '../styles/reflow.css'
+const lang = langs.find((l) => Astro.url.pathname.startsWith('/' + l + '/')) || 'de'
+const t = strings(lang)
+const missing = {
+  de: 'Diese Seite gibt es nicht.',
+  en: 'Page not found.',
+  nl: 'Pagina niet gevonden.',
+  da: 'Siden blev ikke fundet.',
+}
+Astro.response.status = 404
+---
+
+<!doctype html>
+<html {lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 | Haus Aquamarin</title>
+    <meta name="robots" content="noindex,nofollow" />
+  </head>
+  <body>
+    <Nav {lang} page="404" />
+    <main id="main">
+      <section class="wrap checkout">
+        <p class="eyebrow">404</p>
+        <h1>{missing[lang]}</h1>
+        <a class="btn" href={url(lang, 'apartments')}>
+          {t.view}
+        </a>{' '}
+        <a class="back" href={url(lang, 'contact')}>
+          {t.contact}
+        </a>
+      </section>
+    </main>
+    <Footer {lang} />
+  </body>
+</html>

@@ -1,0 +1,72 @@
+---
+import { strings } from '../lib/strings'
+import { homes } from '../data/homes'
+import type { Lang } from '../lib/contract'
+import Icon from './Icon.astro'
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = strings(lang)
+const pic = homes[0].photos[0]
+---
+
+<section class="hero">
+  <img
+    id="panorama"
+    src="/kueste.webp"
+    srcset="/kueste-klein.webp 960w, /kueste.webp 2048w"
+    sizes="(max-width:760px) 1400px, 100vw"
+    width="2048"
+    height="659"
+    fetchpriority="high"
+    alt="Büsum · Familienlagune Perlebucht"
+  />
+  <div class="wrap">
+    <div class="headline">
+      <p class="eyebrow">
+        <Icon name="waves" size={27} />
+        {t.location}
+      </p>
+      <h1>
+        {t.title} <em>{t.place}</em>
+      </h1>
+      <p>{t.sub}</p>
+      <a href="#wohnungen">
+        {t.view}
+        <Icon name="down" size={18} />
+      </a>
+    </div>
+    <div class="slides" data-photo={pic.src} data-title={pic.alt[lang]}>
+      <span aria-live="polite" class="slide-count">
+        01 <i></i> 03
+      </span>
+      <button id="heroPrev" class="round" aria-label={t.prev}>
+        <Icon name="left" />
+      </button>
+      <button id="heroNext" class="round" aria-label={t.next}>
+        <Icon name="right" />
+      </button>
+    </div>
+  </div>
+</section>
+<script>
+  const img = document.getElementById('panorama') as HTMLImageElement
+  const slides = document.querySelector<HTMLElement>('.slides')!
+  const photos = [
+    [img.src, img.alt],
+    ['/haus.webp', 'Haus Aquamarin'],
+    [slides.dataset.photo!, slides.dataset.title!],
+  ]
+  let index = 0
+  function slide(dir: number) {
+    index = (index + dir + 3) % 3
+    img.removeAttribute('srcset')
+    img.src = photos[index][0]
+    img.alt = photos[index][1]
+    slides.querySelector('.slide-count')!.firstChild!.textContent = '0' + (index + 1) + ' '
+    img.classList.toggle('house', index !== 0)
+  }
+  document.getElementById('heroPrev')!.onclick = () => slide(-1)
+  document.getElementById('heroNext')!.onclick = () => slide(1)
+</script>
