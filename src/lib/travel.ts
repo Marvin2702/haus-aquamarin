@@ -1,4 +1,4 @@
-import { travelMap, type Destination } from './travelMap'
+import { travelIcon, travelMap, type Destination } from './travelMap'
 import type { Trip } from './contract'
 
 type View = 'map' | 'list' | 'trip'
@@ -11,8 +11,12 @@ export function startTravel(root: HTMLElement) {
     name: card.querySelector('h3')!.textContent!,
     lat: Number(card.dataset.lat),
     lon: Number(card.dataset.lon),
+    theme: card.dataset.theme!,
+    distance: card.querySelector('[data-distance]')!.textContent!,
     regional: card.dataset.tags!.split(' ').includes('region'),
   }))
+  for (const card of cards)
+    card.querySelector('.travel-icon')!.append(travelIcon(card.dataset.place!, card.dataset.theme!))
   const store = root.dataset.store
   const known = (key: string) => destinations.some((p) => p.id === key)
   const tabs = all('[data-tab]')
@@ -119,7 +123,74 @@ export function startTravel(root: HTMLElement) {
     }
   }
   const map = travelMap(root, destinations, select)
+  const step = (dir: number) => {
+    const shown = cards.filter((c) => !c.hidden)
+    const current = shown.findIndex((c) => c.dataset.place === active)
+    const i =
+      current === -1 ? (dir < 0 ? shown.length - 1 : 0) : (current + dir + shown.length) % shown.length
+    select(shown[i].dataset.place!, dir)
+  }
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  const behavior = () => (motion.matches ? ('instant' as const) : ('smooth' as const))
+  const filterStrip = get('[data-filter-strip]')
+  const handles = all('[data-nudge]')
+  function refreshFilters() {
+    const remaining = filterStrip.scrollWidth - filterStrip.clientWidth
+    handles[0].hidden = filterStrip.scrollLeft < 2
+    handles[1].hidden = remaining - filterStrip.scrollLeft < 2
+  }
+  function positionTab() {
+    const tab = get('#view-' + view)
+    const indicator = get('[data-indicator]')
+    indicator.style.width = tab.offsetWidth + 'px'
+    indicator.style.height = tab.offsetHeight + 'px'
+    indicator.style.transform = 'translate(' + tab.offsetLeft + 'px,' + tab.offsetTop + 'px)'
+  }
+  const observer = new ResizeObserver(() => {
+    refreshFilters()
+    positionTab()
+  })
+  observer.observe(get('.travel-tabs'))
+  observer.observe(filterStrip)
+  for (const tab of tabs) observer.observe(tab)
+  filterStrip.addEventListener('scroll', refreshFilters, { passive: true })
+  const detail = get('[data-active]')
+  let swipe: { x: number; y: number } | null = null
+  detail.addEventListener(
+    'touchstart',
+    (e) => {
+      const touch = e.touches[0]
+      swipe =
+        e.touches.length === 1 && !(e.target as Element).closest('button,a')
+          ? { x: touch.clientX, y: touch.clientY }
+          : null
+    },
+    { passive: true },
+  )
+  detail.addEventListener('touchcancel', () => {
+    swipe = null
+  })
+  detail.addEventListener(
+    'touchend',
+    (e) => {
+      if (!swipe) return
+      const finger = e.changedTouches[0]
+      const dx = finger.clientX - swipe.x,
+        dy = finger.clientY - swipe.y
+      swipe = null
+      if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1)
+    },
+    { passive: true },
+  )
+
   function display() {
+    const shown = cards.filter((c) => !c.hidden)
+    const currentIndex = shown.findIndex((c) => c.dataset.place === active)
+    get('[data-position]').textContent =
+      currentIndex < 0
+        ? 'Haus Aquamarin'
+        : get('[data-map]').dataset.countText + ' · ' + (currentIndex + 1) + ' / ' + shown.length
+    for (const arrow of all('[data-step]')) arrow.hidden = shown.length < 2
     const output = get('[data-active]')
     output.replaceChildren()
     if (active === 'haus') {
@@ -155,10 +226,12 @@ export function startTravel(root: HTMLElement) {
       get('#' + item.getAttribute('aria-controls')).hidden = !on
     }
     get('[data-filters]').hidden = view === 'trip'
+    positionTab()
+    refreshFilters()
     if (view === 'trip') refreshTrip()
     if (view === 'map') map.draw()
   }
-  function filter(tag: string, focus = false) {
+  function filter(tag: string, focus = false, animate = false) {
     category = tag
     for (const item of filters) item.setAttribute('aria-pressed', String(tag === item.dataset.filter))
     const ids = new Set<string>()
@@ -168,17 +241,28 @@ export function startTravel(root: HTMLElement) {
     }
     get('[data-list-count]').textContent = String(ids.size)
     if (!focus || (!ids.has(active) && active !== 'haus')) active = [...ids][0]!
-    map.view(ids, active, focus)
+    map.view(ids, active, focus, animate)
     display()
   }
-  function select(id: string) {
-    const fromTrip = view === 'trip'
+  function select(id: string, dir = 0) {
+    const from = view
     active = id
-    switchView('map')
-    filter(fromTrip ? 'all' : category, true)
+    if (from !== 'map') switchView('map')
+    filter(from === 'trip' ? 'all' : category, true, true)
     remember()
-    get('[data-active]').focus({ preventScroll: true })
-    get('[data-map]').scrollIntoView({ block: 'start' })
+    const frame = get('[data-map]')
+    const bounds = frame.getBoundingClientRect()
+    if (!dir) get('[data-active]').focus({ preventScroll: true })
+    if (from !== 'map' || bounds.top < -40 || bounds.bottom > innerHeight - 65)
+      frame.scrollIntoView({ block: 'start', behavior: behavior() })
+    if (!motion.matches)
+      detail.animate(
+        [
+          { opacity: 0.55, transform: dir ? 'translateX(' + dir * 16 + 'px)' : 'translateY(5px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 225, easing: 'ease-out' },
+      )
   }
   function openTab(tab: View, focus = false) {
     switchView(tab)
@@ -198,11 +282,29 @@ export function startTravel(root: HTMLElement) {
   }
   root.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button')
-    if (!b) return
+    if (!b) {
+      const target = e.target as Element
+      if (target.closest('a') || window.getSelection()?.toString() || view === 'map') return
+      const card = target.closest<HTMLElement>('[data-place]')
+      if (card?.dataset.place) select(card.dataset.place)
+      return
+    }
     const data = b.dataset
+    if (data.step) step(Number(data.step))
+    if (data.nudge)
+      filterStrip.scrollBy({
+        left: Number(data.nudge) * filterStrip.clientWidth * 0.68,
+        behavior: behavior(),
+      })
     if (data.tab) openTab(data.tab as View)
     if (data.filter) {
-      filter(data.filter)
+      filter(data.filter, false, true)
+      const x = b.getBoundingClientRect().left - filterStrip.getBoundingClientRect().left
+      if (x < 42 || x + b.offsetWidth > filterStrip.clientWidth - 42)
+        filterStrip.scrollBy({
+          left: x + (b.offsetWidth - filterStrip.clientWidth) / 2,
+          behavior: behavior(),
+        })
       remember()
     }
     if (data.save) toggleSaved(data.save)
@@ -210,6 +312,7 @@ export function startTravel(root: HTMLElement) {
     if (b.hasAttribute('data-browse')) openTab('list', true)
   })
   for (const button of all('[data-controls],[data-show],[data-save],[data-download]')) button.hidden = false
+  root.classList.add('ready')
   recover()
   const hash = location.hash.slice(1)
   const id = hash.startsWith('karte-') ? hash.slice(6) : ''

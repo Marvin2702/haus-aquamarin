@@ -1,4 +1,5 @@
-import { units, type Result, type Search, type Slug, type Trip, type Source } from './contract'
+import { installDatePicker } from './date-picker'
+import { limits, units, type Result, type Search, type Slug, type Trip, type Source } from './contract'
 import { url, staging, pages, direct } from './routes'
 import {
   t,
@@ -34,6 +35,8 @@ for (const key of ['infants', 'dogs'] as const) {
   number.setAttribute('aria-label', t[key])
   fieldSelect.after(number)
   function expand(value: string) {
+    number.id = fieldSelect.id
+    fieldSelect.removeAttribute('id')
     fieldSelect.removeAttribute('name')
     fieldSelect.disabled = fieldSelect.hidden = true
     number.name = key
@@ -111,12 +114,38 @@ function persist(r: Trip) {
 function valid(r: Trip) {
   return r.reduced + r.exempt <= r.adults + r.teens && r.linen <= r.adults + r.teens + r.children
 }
+const stepButtons = Array.from(dlg.querySelectorAll<HTMLButtonElement>('[data-step]'))
+function updateCounters() {
+  for (const button of stepButtons) {
+    const key = button.dataset.countKey as keyof typeof limits
+    const value = Number(field(key).value)
+    button.disabled =
+      Number(button.dataset.step) < 0 ? value <= (key === 'adults' ? 1 : 0) : value >= limits[key]
+  }
+}
+for (const btn of stepButtons) {
+  const key = btn.dataset.countKey as keyof typeof limits
+  btn.onclick = () => {
+    const entry = field(key)
+    const value = Number(entry.value) + Number(btn.dataset.step)
+    if (value < (key === 'adults' ? 1 : 0) || value > limits[key]) return
+    const more = entry instanceof HTMLSelectElement && value === 6 && (key === 'infants' || key === 'dogs')
+    entry.value = more ? 'more' : String(value)
+    entry.dispatchEvent(new Event('change', { bubbles: true }))
+    if (more) btn.focus({ preventScroll: true })
+    get('[data-party-count]', dlg).textContent = t[key] + ' · ' + value
+  }
+}
+dlg.addEventListener('change', updateCounters)
+dlg.addEventListener('input', updateCounters)
 let before: Trip
 get('#group').onclick = () => {
   clearTimeout(automatic)
   before = values()
   dlg.returnValue = ''
+  updateCounters()
   dlg.showModal()
+  get('.party-options', dlg).scrollTop = 0
 }
 dlg.onclose = () => {
   if (dlg.returnValue !== 'ok') {
@@ -152,14 +181,15 @@ for (const input of [from, to]) {
     persist(values())
     schedule()
   }
-  input.parentElement!.onclick = () => {
-    try {
-      input.showPicker()
-    } catch {
-      input.focus()
-    }
-  }
 }
+installDatePicker(form, from, to, today, (arrival, departure) => {
+  reset()
+  from.value = arrival
+  to.value = departure
+  sync()
+  persist(values())
+  if (arrival && departure) void run(false, true)
+})
 form.onsubmit = (e) => {
   e.preventDefault()
   if (dlg.open) {

@@ -8,9 +8,6 @@ body {
 .mast .lang {
   flex-shrink: 0;
 }
-#party .btn {
-  position: static;
-}
 .lang div {
   width: max-content;
   max-width: calc(100vw - 90px);
@@ -54,13 +51,6 @@ body {
       min-width: 44px;
       min-height: 44px;
     }
-    .bar {
-      grid-template-columns: 1fr 1fr 1.2fr;
-    }
-    .bar .btn {
-      grid-column: 1/-1;
-      margin-top: 12px;
-    }
     .cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -68,15 +58,6 @@ body {
 }
 @container site (width < 34rem) {
   @media (min-width: 761px) {
-    .bar {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .bar .field {
-      grid-column: 1/-1;
-      border-top: 1px solid var(--line);
-      margin-top: 12px;
-      padding-top: 12px;
-    }
     .cards {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -123,20 +104,9 @@ body {
   summary {
     hyphens: auto;
   }
-  .bar,
   #report:not(:empty) {
     grid-template-columns: minmax(0, 1fr);
   }
-  .bar .date-field + .date-field {
-    border: 0;
-    padding: 8px 4px 0;
-    margin-top: 8px;
-    border-top: 1px solid var(--line);
-  }
-  .bar .field b {
-    display: block;
-  }
-  .bar .btn,
   .btn {
     padding: 0.6em 0.4em;
     gap: 0.3em;

@@ -643,13 +643,6 @@ footer small {
   .slides {
     bottom: 59px;
   }
-  .bar .field b {
-    display: inline;
-    margin-right: 6px;
-  }
-  .bar .field {
-    font-size: 0.83rem;
-  }
   .slides .round {
     width: 40px;
     height: 40px;
@@ -686,36 +679,6 @@ footer small {
     font-size: 9vw;
   }
 }
-.bar .date-field:focus-within span[data-date] {
-  visibility: hidden;
-}
-.bar .date-field input:focus {
-  top: auto;
-  bottom: 0;
-  left: 0;
-  opacity: 1;
-  height: 52%;
-  border: 0;
-  outline: none;
-  box-shadow: none;
-  background: white;
-  text-align: center;
-  min-width: 0;
-  font: 650 0.96rem var(--sans);
-  color: var(--ink);
-  padding: 0 3px;
-}
-.date-field input:focus::-webkit-calendar-picker-indicator {
-  position: static;
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  margin-left: 2px;
-  padding: 0;
-}
-.date-field:focus-within svg {
-  visibility: hidden;
-}
 @media (max-height: 720px) {
   #party {
     padding: 14px 18px;
@@ -728,30 +691,8 @@ footer small {
     margin: 5px 0;
     font-size: 0.88rem;
   }
-  #party .btn {
-    position: sticky;
-    bottom: -1px;
-    box-shadow: 0 12px 0 var(--paper);
-  }
-  #party select,
-  #party summary {
-    scroll-margin-bottom: 70px;
-  }
 }
 @media (max-width: 760px) {
-  .bar .date-field input:focus {
-    font-size: 0.87rem;
-  }
-  .bar .date-field:focus-within {
-    padding-left: 0;
-    gap: 0;
-  }
-  .bar .date-field:focus-within svg {
-    display: none;
-  }
-  .bar .date-field:focus-within b {
-    padding-inline-start: 5px;
-  }
   #results:has(#report:not(:empty)) + #wohnungen .heading {
     margin: 1rem 0;
   }

@@ -1,4 +1,5 @@
 ---
+import '../styles/date-picker.css'
 import Icon from './Icon.astro'
 import { strings } from '../lib/strings'
 import { pages, url } from '../lib/routes'
@@ -10,6 +11,13 @@ interface Props {
 }
 const { lang, slug } = Astro.props
 const t = strings(lang)
+const stepLabels = {
+  de: ['Weniger', 'Mehr'],
+  en: ['Decrease', 'Increase'],
+  nl: ['Minder', 'Meer'],
+  da: ['Færre', 'Flere'],
+}[lang]
+const clearDates = { de: 'Daten löschen', en: 'Clear dates', nl: 'Datums wissen', da: 'Ryd datoer' }[lang]
 const group = ['adults', 'teens', 'children', 'infants', 'dogs'] as const
 const extras = ['linen', 'towels', 'cot', 'chair'] as const
 const discounts = ['reduced', 'exempt'] as const
@@ -18,14 +26,23 @@ const discounts = ['reduced', 'exempt'] as const
 <form id="search" class="finder" data-unit={slug} method="dialog">
   <div class="bar" id={slug ? 'buchen-' + slug : 'reise'}>
     {(['arrival', 'departure'] as const).map((key) => (
-      <label class="date-field">
-        <Icon name="calendar" size={24} />
-        <span>
-          <b>{key === 'arrival' ? t.arrivalDate : t.departure}</b>
-          <span data-date={key}>{t.pick}</span>
-        </span>
+      <div class="date-field">
+        <button
+          type="button"
+          class="date-trigger"
+          data-open-date={key}
+          aria-haspopup="dialog"
+          aria-controls="date-picker"
+          aria-expanded="false"
+        >
+          <Icon name="calendar" size={22} />
+          <span>
+            <b>{key === 'arrival' ? t.arrivalDate : t.departure}</b>
+            <span data-date={key}>{t.pick}</span>
+          </span>
+        </button>
         <input aria-label={key === 'arrival' ? t.arrivalDate : t.departure} type="date" name={key} required />
-      </label>
+      </div>
     ))}
     <button class="field" id="group" type="button" aria-haspopup="dialog">
       <Icon name="users" size={25} />
@@ -35,11 +52,62 @@ const discounts = ['reduced', 'exempt'] as const
       </span>
       <Icon name="down" size={16} />
     </button>
-    <button class="btn" type="submit">
-      <Icon name="search" />
-      {pages ? (slug ? t.inquire : t.comparison) : t.search}
-    </button>
+    <div class="search-actions">
+      <button class="btn" type="submit">
+        <Icon name="search" />
+        {pages ? (slug ? t.inquire : t.comparison) : t.search}
+      </button>
+      {pages && (
+        <p class="house-booking">
+          <a href="https://www.nordsee-buesum-fewo.de/">
+            {
+              {
+                de: 'Live-Preise & Buchung',
+                en: 'Live prices & booking',
+                nl: 'Actuele prijzen & boeken',
+                da: 'Aktuelle priser og booking',
+              }[lang]
+            }{' '}
+            ↗
+          </a>
+        </p>
+      )}
+    </div>
   </div>
+  <dialog id="date-picker" aria-labelledby="range-title">
+    <div class="range-head">
+      <h2 id="range-title" aria-live="polite"></h2>
+      <button type="button" data-dismiss class="round" aria-label={t.close}>
+        <Icon name="close" />
+      </button>
+    </div>
+    <div class="range-pair">
+      <button type="button" data-edit-date="arrival">
+        <b>{t.arrivalDate}</b>
+        <span></span>
+      </button>
+      <Icon name="right" size={19} />
+      <button type="button" data-edit-date="departure">
+        <b>{t.departure}</b>
+        <span></span>
+      </button>
+    </div>
+    <div class="month-stage">
+      <button class="round" type="button" data-month-prev aria-label={t.prev}>
+        <Icon name="left" />
+      </button>
+      <div class="range-months" data-months></div>
+      <button class="round" type="button" data-month-next aria-label={t.next}>
+        <Icon name="right" />
+      </button>
+    </div>
+    <div class="range-foot">
+      <button type="button" class="under" data-clear-dates>
+        {clearDates}
+      </button>
+      <span data-range-info aria-live="polite"></span>
+    </div>
+  </dialog>
   <dialog id="party" aria-labelledby="people-title">
     <div class="dialogtitle">
       <h2 id="people-title">{t.group}</h2>
@@ -47,66 +115,89 @@ const discounts = ['reduced', 'exempt'] as const
         <Icon name="close" />
       </button>
     </div>
-    <p>{t.occupancy}</p>
-    {group.map((key) => (
-      <label class="counter">
-        {t[key]}
-        <select name={key}>
-          {Array.from(
-            { length: Math.min(max[key], key === 'infants' || key === 'dogs' ? 5 : max[key]) + 1 },
-            (_, i) =>
-              key === 'adults' && i === 0 ? null : (
-                <option selected={i === (key === 'adults' ? 2 : 0)} value={i}>
-                  {i}
-                </option>
-              ),
-          )}
-          {(key === 'infants' || key === 'dogs') && <option value="more">6+</option>}
-        </select>
-      </label>
-    ))}
-    <p class="dog-fees">
-      {t.dogFees
-        .replace('{a}', extrasCents.firstDog / 100 + ' €')
-        .replace('{b}', extrasCents.secondDog / 100 + ' €')}
-    </p>
-    <details class="extra">
-      <summary>{t.extras}</summary>
-      <p>{t.own}</p>
-      {extras.map((key) => (
-        <label class="counter">
-          {t[key]} · {extrasCents[key] / 100} €
-          <select name={key}>
-            {Array.from({ length: max[key] + 1 }, (_, i) => (
-              <option value={i}>{i}</option>
-            ))}
-          </select>
-        </label>
+    <div class="party-options">
+      <p>{t.occupancy}</p>
+      {group.map((key) => (
+        <div class="counter party-row">
+          <label for={'group-' + key}>{t[key]}</label>
+          <div class="step-controls">
+            <button
+              type="button"
+              class="adjust"
+              data-count-key={key}
+              data-step="-1"
+              aria-label={t[key] + ' · ' + stepLabels[0]}
+            >
+              −
+            </button>
+            <select id={'group-' + key} name={key}>
+              {Array.from(
+                { length: Math.min(max[key], key === 'infants' || key === 'dogs' ? 5 : max[key]) + 1 },
+                (_, i) =>
+                  key === 'adults' && i === 0 ? null : (
+                    <option selected={i === (key === 'adults' ? 2 : 0)} value={i}>
+                      {i}
+                    </option>
+                  ),
+              )}
+              {(key === 'infants' || key === 'dogs') && <option value="more">6+</option>}
+            </select>
+            <button
+              type="button"
+              class="adjust"
+              data-count-key={key}
+              data-step="1"
+              aria-label={t[key] + ' · ' + stepLabels[1]}
+            >
+              +
+            </button>
+          </div>
+        </div>
       ))}
-    </details>
-    <details class="extra">
-      <summary>{t.discounts}</summary>
-      <p>
-        {t.discountHelp}{' '}
-        <a
-          href="https://www.buesum.de/urlaub-planen/buesumer-gaestekarte"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {t.rules} ↗
-        </a>
+      <span class="party-count" data-party-count aria-live="polite" aria-atomic="true"></span>
+      <p class="dog-fees">
+        {t.dogFees
+          .replace('{a}', extrasCents.firstDog / 100 + ' €')
+          .replace('{b}', extrasCents.secondDog / 100 + ' €')}
       </p>
-      {discounts.map((key) => (
-        <label class="counter">
-          {t[key]}
-          <select name={key}>
-            {Array.from({ length: max[key] + 1 }, (_, i) => (
-              <option value={i}>{i}</option>
-            ))}
-          </select>
-        </label>
-      ))}
-    </details>
+      <details class="extra">
+        <summary>{t.extras}</summary>
+        <p>{t.own}</p>
+        {extras.map((key) => (
+          <label class="counter">
+            {t[key]} · {extrasCents[key] / 100} €
+            <select name={key}>
+              {Array.from({ length: max[key] + 1 }, (_, i) => (
+                <option value={i}>{i}</option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </details>
+      <details class="extra">
+        <summary>{t.discounts}</summary>
+        <p>
+          {t.discountHelp}{' '}
+          <a
+            href="https://www.buesum.de/urlaub-planen/buesumer-gaestekarte"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t.rules} ↗
+          </a>
+        </p>
+        {discounts.map((key) => (
+          <label class="counter">
+            {t[key]}
+            <select name={key}>
+              {Array.from({ length: max[key] + 1 }, (_, i) => (
+                <option value={i}>{i}</option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </details>
+    </div>
     <p id="party-warning" role="alert"></p>
     <button id="apply" type="button" class="btn">
       {t.apply}
@@ -114,21 +205,6 @@ const discounts = ['reduced', 'exempt'] as const
   </dialog>
   <p role="alert" data-invalid></p>
 </form>
-{pages && (
-  <p class="house-booking">
-    <a href="https://www.nordsee-buesum-fewo.de/">
-      {
-        {
-          de: 'Live-Preise und Buchung auf der Hausseite',
-          en: 'Live prices and booking on the property website',
-          nl: 'Actuele prijzen en boeken op de website van het huis',
-          da: 'Aktuelle priser og booking på husets hjemmeside',
-        }[lang]
-      }{' '}
-      ↗
-    </a>
-  </p>
-)}
 <div id="results" tabindex="-1">
   <div id="report" role="status"></div>
   <div id="alternatives"></div>

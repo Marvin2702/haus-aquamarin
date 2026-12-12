@@ -4,53 +4,53 @@
   "setup": "Local fixture server. Cold browser contexts. No network or CPU throttling. Initial LCP and CLS, longest recorded interaction during the initial search. 0 ms denotes no Event Timing entry >=16 ms. No field data.",
   "runs": [
     {
-      "lcpMs": 204,
-      "cls": 0.016169259046994674,
-      "longestRecordedEventMs": 24,
-      "encodedBytes": {
-        "js": 12504,
-        "images": 431320,
-        "total": 820851
-      }
-    },
-    {
       "lcpMs": 200,
-      "cls": 0.016169259046994674,
+      "cls": 0.014831114331795452,
       "longestRecordedEventMs": 24,
       "encodedBytes": {
-        "js": 12504,
+        "js": 20148,
         "images": 431320,
-        "total": 820851
+        "total": 844200
       }
     },
     {
-      "lcpMs": 200,
-      "cls": 0.016169259046994674,
-      "longestRecordedEventMs": 24,
-      "encodedBytes": {
-        "js": 12504,
-        "images": 431320,
-        "total": 820851
-      }
-    },
-    {
-      "lcpMs": 192,
-      "cls": 0.016169259046994674,
-      "longestRecordedEventMs": 24,
-      "encodedBytes": {
-        "js": 12504,
-        "images": 431320,
-        "total": 820851
-      }
-    },
-    {
-      "lcpMs": 216,
-      "cls": 0.016169259046994674,
+      "lcpMs": 148,
+      "cls": 0.01695973873554485,
       "longestRecordedEventMs": 32,
       "encodedBytes": {
-        "js": 12504,
+        "js": 20148,
         "images": 431320,
-        "total": 820851
+        "total": 844200
+      }
+    },
+    {
+      "lcpMs": 136,
+      "cls": 0.01695973873554485,
+      "longestRecordedEventMs": 24,
+      "encodedBytes": {
+        "js": 20148,
+        "images": 431320,
+        "total": 844200
+      }
+    },
+    {
+      "lcpMs": 140,
+      "cls": 0.01695973873554485,
+      "longestRecordedEventMs": 24,
+      "encodedBytes": {
+        "js": 20148,
+        "images": 431320,
+        "total": 844200
+      }
+    },
+    {
+      "lcpMs": 136,
+      "cls": 0.01695973873554485,
+      "longestRecordedEventMs": 16,
+      "encodedBytes": {
+        "js": 20148,
+        "images": 431320,
+        "total": 844200
       }
     }
   ]

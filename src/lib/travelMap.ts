@@ -10,6 +10,8 @@ export interface Destination {
   lat: number
   lon: number
   regional: boolean
+  theme: string
+  distance: string
 }
 interface Point {
   x: number
@@ -52,10 +54,52 @@ function cluster(points: Position[], current: string) {
   return result
 }
 
+type Camera = { x: number; y: number; factor: number }
+const mapIcons = {
+  haus: 'M3 11 12 3l9 8v10h-6v-7H9v7H3zM16 6V3h3v6',
+  strand:
+    'M21 13A9 9 0 0 0 3 6l18 7ZM8 8c2-3 5-5 7-5-3 1-3 5-3 7M14.7 2l-.4 1.5M11 9l-4 11M2 21c7-3 14-2 20 0',
+  wasser: 'M12 2v13M5 12V6h14v6M6 17l-3-5 9-3 9 3-3 5M3 20q2 2 4.5 0t4.5 0 4.5 0 4.5 0',
+  familie:
+    'M14 20v-1a6 6 0 0 0-12 0v1M8 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16 6a3 3 0 0 1 0 6m5 8v-1a5 5 0 0 0-5-5',
+  regen: 'M7 15a5 5 0 1 1 1-10 6 6 0 0 1 11 3 3.5 3.5 0 0 1-1 7ZM9 18l-1 3M14 18l-1 3M19 18l-1 3',
+  region: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM17 7l-3 7-7 3 3-7Z',
+  hund: 'M7 15c2-1 2-5 5-5s3 4 5 5c4 3 1 7-2 6l-3-1-3 1c-3 1-6-3-2-6ZM5 10a1.6 2.2 0 1 1-3 0 1.6 2.2 0 1 1 3 0ZM10 5a1.6 2.4 0 1 1-3 0 1.6 2.4 0 1 1 3 0ZM17 5a1.6 2.4 0 1 1-3 0 1.6 2.4 0 1 1 3 0ZM22 10a1.6 2.2 0 1 1-3 0 1.6 2.2 0 1 1 3 0Z',
+  bike: 'M10 16a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm12 0a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM6 16l4-8h5l-4 8H6M18 16 15 4h3M8 6h3',
+  golf: 'M7 18V2l11 4-11 5M4 16c-6 3 1 6 7 6s13-5 0-6M16 13h.1',
+  wave: 'M2 7q2 2 5 0t5 0 5 0 5 0M2 12q2 2 5 0t5 0 5 0 5 0M2 17q2 2 5 0t5 0 5 0 5 0',
+  museum: 'M2 9h20L12 3Zm3 3v6m4.5-6v6m5-6v6m4.5-6v6M3 21h18',
+  restaurant: 'M9 10V3M3 3v7q3 3 6 0M6 3v18M19 21V3c-3 0-5 7-5 10h5',
+  sun: 'M5 15a7 7 0 0 1 14 0M2 16h20M6 20h12M12 2v2M3 6l2 2M21 6l-2 2',
+}
+const special: Record<string, keyof typeof mapIcons> = {
+  haus: 'haus',
+  rad: 'bike',
+  golf: 'golf',
+  museum: 'museum',
+  landesmuseum: 'museum',
+  fischbroetchen: 'restaurant',
+  wassersport: 'wave',
+  meerzeit: 'wave',
+  sauna: 'wave',
+  abend: 'sun',
+}
+export function travelIcon(id: string, theme: string) {
+  const ns = 'http://www.w3.org/2000/svg'
+  const icon = document.createElementNS(ns, 'svg'),
+    path = document.createElementNS(ns, 'path')
+  icon.setAttribute('viewBox', '0 0 24 24')
+  icon.setAttribute('aria-hidden', 'true')
+  icon.setAttribute('class', 'travel-glyph')
+  path.setAttribute('d', mapIcons[special[id] ?? (theme as keyof typeof mapIcons)] ?? mapIcons.region)
+  icon.append(path)
+  return icon
+}
+
 export function travelMap(root: HTMLElement, places: Destination[], pick: (id: string) => void) {
   const get = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s)!
-  const canvas = get('[data-canvas]')
-  const svg = get<SVGSVGElement>('[data-base]')
+  const canvas = get('[data-canvas]'),
+    svg = get<SVGSVGElement>('[data-base]')
   const pins = get('[data-pins]'),
     labels = get('[data-labels]'),
     scale = get('[data-scale]')
@@ -69,41 +113,63 @@ export function travelMap(root: HTMLElement, places: Destination[], pick: (id: s
     lat: data.originLatitude,
     lon: data.originLongitude,
     regional: false,
+    theme: 'haus',
+    distance: 'Große Tiefe 31',
   }
   const destinations = [base, ...places]
-  const project = ({ lat, lon }: Destination) => ({
-    x: (lon - data.originLongitude) * data.metresPerDegreeLongitude,
-    y: (data.originLatitude - lat) * data.metresPerDegreeLatitude,
-  })
+  const projected = new Map(
+    destinations.map((p) => [
+      p.id,
+      {
+        x: (p.lon - data.originLongitude) * data.metresPerDegreeLongitude,
+        y: (data.originLatitude - p.lat) * data.metresPerDegreeLatitude,
+      },
+    ]),
+  )
+  const project = (p: Destination) => projected.get(p.id)!
   let active = '',
     visible = [...destinations],
-    centre = { ...townCentre },
-    factor = 1
-  let width = 0,
-    height = 0,
+    width = 0,
+    height = 0
+  let camera: Camera = { ...townCentre, factor: 1 },
     mode: 'town' | 'fit' | 'free' = 'town'
-  const pad = 34
-  const localScale = () => Math.min((width - 2 * pad) / 2450, (height - 2 * pad) / 1770)
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const plot = () => ({ x: width / 2, y: height / 2 + 26 })
+  const availableWidth = () => Math.max(1, width - 62)
+  const availableHeight = () => Math.max(1, height - 130)
+  const localScale = () => Math.min(availableWidth() / 2450, availableHeight() / 1770)
   const editScale = (step: number) =>
-    clamp(step, Math.max(0.002, Math.min((width - 2 * pad) / 15100, (height - 2 * pad) / 23100)), 1.6)
+    clamp(step, Math.max(0.002, Math.min(availableWidth() / 15100, availableHeight() / 23100)), 1.6)
   const screen = (p: Point) => ({
-    x: (p.x - centre.x) * factor + width / 2,
-    y: (p.y - centre.y) * factor + height / 2,
+    x: (p.x - camera.x) * camera.factor + plot().x,
+    y: (p.y - camera.y) * camera.factor + plot().y,
+  })
+  const world = (p: Point, c = camera) => ({
+    x: c.x + (p.x - plot().x) / c.factor,
+    y: c.y + (p.y - plot().y) / c.factor,
+  })
+  const limit = (v: Camera) => ({
+    x: clamp(v.x, -900, 15200),
+    y: clamp(v.y, -7800, 15400),
+    factor: editScale(v.factor),
   })
   const locate = (el: HTMLElement, p: Point) => {
     el.style.left = p.x + 'px'
     el.style.top = p.y + 'px'
   }
-  function fitPoints() {
-    const x = visible.map((p) => project(p).x)
-    const y = visible.map((p) => project(p).y)
-    centre = { x: (Math.min(...x) + Math.max(...x)) / 2, y: (Math.min(...y) + Math.max(...y)) / 2 }
-    factor = editScale(
-      Math.min(
-        (width - 2 * pad) / Math.max(950, Math.max(...x) - Math.min(...x)),
-        (height - 2 * pad) / Math.max(800, Math.max(...y) - Math.min(...y)),
+  function target() {
+    if (mode === 'free') return camera
+    if (mode === 'town') return { ...townCentre, factor: localScale() }
+    const x = visible.map((p) => project(p).x),
+      y = visible.map((p) => project(p).y)
+    return {
+      x: (Math.min(...x) + Math.max(...x)) / 2,
+      y: (Math.min(...y) + Math.max(...y)) / 2,
+      factor: Math.min(
+        availableWidth() / Math.max(950, Math.max(...x) - Math.min(...x)),
+        availableHeight() / Math.max(800, Math.max(...y) - Math.min(...y)),
       ),
-    )
+    }
   }
   function groupChoice(items: Destination[]) {
     const menu = get('[data-options]')
@@ -112,7 +178,12 @@ export function travelMap(root: HTMLElement, places: Destination[], pick: (id: s
       const option = document.createElement('button')
       option.type = 'button'
       option.dataset.option = item.id
-      option.textContent = item.name
+      const copy = document.createElement('span'),
+        dist = document.createElement('small')
+      copy.textContent = item.name
+      dist.textContent = item.distance
+      copy.append(dist)
+      option.append(travelIcon(item.id, item.theme), copy)
       option.onclick = () => {
         popup.close()
         pick(item.id)
@@ -124,77 +195,100 @@ export function travelMap(root: HTMLElement, places: Destination[], pick: (id: s
     popup.scrollTop = 0
   }
   get('[data-close]').onclick = () => popup.close()
-  function draw() {
-    if (!canvas.clientWidth || !canvas.clientHeight) return
-    width = canvas.clientWidth
-    height = canvas.clientHeight
-    if (mode === 'town') {
-      centre = { ...townCentre }
-      factor = localScale()
+  popup.addEventListener('click', (e) => {
+    const rect = popup.getBoundingClientRect()
+    if (
+      e.target === popup &&
+      (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom)
+    )
+      popup.close()
+  })
+  const markerCache = new Map<string, HTMLButtonElement>()
+  function mapButton(items: Destination[]) {
+    const id = items.map((p) => p.id).join('-')
+    const known = markerCache.get(id)
+    if (known) return known
+    const marker = document.createElement('button')
+    marker.type = 'button'
+    marker.className = 'travel-pin'
+    marker.dataset.pin = items[0].id
+    const hasHome = items.some((i) => i.id === home)
+    const title =
+      items.length === 1
+        ? items[0].name
+        : pins.dataset.group + ' · ' + items.length + ' · ' + items.map((i) => i.name).join(', ')
+    marker.title = title
+    marker.setAttribute('aria-label', title)
+    if (hasHome) marker.classList.add('travel-house')
+    if (items.length === 1 || hasHome) marker.append(travelIcon(items[0].id, items[0].theme))
+    if (items.length === 1) marker.onclick = () => pick(items[0].id)
+    else {
+      marker.dataset.cluster = String(items.length)
+      marker.setAttribute('aria-haspopup', 'dialog')
+      const badge = document.createElement('span')
+      badge.textContent = String(items.length)
+      marker.append(badge)
+      marker.onclick = () => groupChoice(items)
     }
-    if (mode === 'fit') fitPoints()
-    centre.x = clamp(centre.x, -900, 15200)
-    centre.y = clamp(centre.y, -7800, 15400)
-    const w = width / factor,
-      h = height / factor
-    svg.setAttribute('viewBox', [centre.x - w / 2, centre.y - h / 2, w, h].join(' '))
+    markerCache.set(id, marker)
+    return marker
+  }
+  function paint(inMotion = false) {
+    const { factor } = camera
+    const corner = world({ x: 0, y: 0 })
+    svg.setAttribute('viewBox', [corner.x, corner.y, width / factor, height / factor].join(' '))
     svg.classList.toggle('travel-far', factor < 0.064)
     const metres = [5000, 2000, 1000, 500, 200, 100, 50, 20, 10].find((m) => m * factor < width * 0.28) ?? 10
     scale.style.width = Math.round(metres * factor) + 'px'
-    scale.textContent = metres >= 1000 ? metres / 1000 + ' km' : metres + ' m'
+    const scaleLabel = metres >= 1000 ? metres / 1000 + ' km' : metres + ' m'
+    if (scale.textContent !== scaleLabel) scale.textContent = scaleLabel
     plus.disabled = factor >= editScale(Infinity)
     minus.disabled = factor <= editScale(0)
-    const projected = visible.map((place) => ({ place, ...screen(project(place)) }))
-    const groups = cluster(
-      projected.filter((p) => p.x >= 23 && p.y >= 23 && p.x <= width - 23 && p.y <= height - 23),
+    get('[data-town]').setAttribute('aria-pressed', String(mode === 'town'))
+    get('[data-fit]').setAttribute('aria-pressed', String(mode === 'fit'))
+    const points = visible.map((place) => ({ place, ...screen(project(place)) }))
+    const clusters = cluster(
+      points.filter((p) => p.x >= 23 && p.y >= 24 && p.x <= width - 23 && p.y <= height - 23),
       active,
     )
     const previous = pins.contains(document.activeElement)
       ? (document.activeElement as HTMLElement).dataset.pin
       : null
-    pins.replaceChildren()
-    const obstacles = groups.map((g) => ({ x: g.x, y: g.y, width: space, height: space }))
-    obstacles.push(
-      { x: width - 18, y: 23, width: 30, height: 48 },
-      {
-        x: scale.offsetWidth / 2 + 14,
-        y: height - 18,
-        width: Math.max(50, scale.offsetWidth) + 10,
-        height: 32,
-      },
+    const current = new Set<HTMLButtonElement>()
+    const cWidth = controlsWidth
+    const topControls = { x: 10 + cWidth / 2, y: 32, width: cWidth + 14, height: 58 }
+    const zoomControls = { x: width - 54, y: 32, width: 102, height: 58 }
+    const overlaps = (r: typeof topControls, p: Point, w: number, h: number) =>
+      Math.abs(r.x - p.x) < (r.width + w) / 2 && Math.abs(r.y - p.y) < (r.height + h) / 2
+    const groups = clusters.filter(
+      (g) => !overlaps(topControls, g, 44, 44) && !overlaps(zoomControls, g, 44, 44),
     )
+    const obstacles = groups.map((g) => ({ x: g.x, y: g.y, width: space, height: space }))
     for (const g of groups) {
-      const marker = document.createElement('button')
-      const chosen = g.items.some((i) => i.id === active)
-      const hasHome = g.items.some((i) => i.id === home)
-      const title =
-        g.items.length === 1
-          ? g.items[0].name
-          : pins.dataset.group + ' · ' + g.items.length + ' · ' + g.items.map((i) => i.name).join(', ')
-      marker.type = 'button'
-      marker.className = 'travel-pin'
-      marker.dataset.pin = g.items[0].id
-      marker.title = title
-      marker.setAttribute('aria-label', title)
-      if (chosen) marker.setAttribute('aria-current', 'location')
-      if (hasHome) marker.classList.add('travel-house')
-      if (g.items.length === 1) {
-        marker.onclick = () => pick(g.items[0].id)
-      } else {
-        marker.dataset.cluster = String(g.items.length)
-        marker.setAttribute('aria-haspopup', 'dialog')
-        const badge = document.createElement('span')
-        badge.textContent = String(g.items.length)
-        marker.append(badge)
-        marker.onclick = () => groupChoice(g.items)
-      }
+      const marker = mapButton(g.items)
+      if (g.items.some((p) => p.id === active)) marker.setAttribute('aria-current', 'location')
+      else marker.removeAttribute('aria-current')
       locate(marker, g)
-      pins.append(marker)
+      if (!marker.isConnected) pins.append(marker)
+      current.add(marker)
     }
-    if (previous)
+    for (const marker of Array.from(pins.children))
+      if (!current.has(marker as HTMLButtonElement)) marker.remove()
+    if (previous && !pins.contains(document.activeElement))
       (pins.querySelector<HTMLElement>('[data-pin="' + previous + '"]') ?? canvas).focus({
         preventScroll: true,
       })
+    if (inMotion) {
+      labels.hidden = true
+      return
+    }
+    labels.hidden = false
+    obstacles.push(topControls, zoomControls, {
+      x: scale.offsetWidth / 2 + 14,
+      y: height - 18,
+      width: Math.max(50, scale.offsetWidth) + 10,
+      height: 32,
+    })
     labels.replaceChildren()
     const caption = (label: string, rect: Point, kind: string, offsets = [0]) => {
       const el = document.createElement('span')
@@ -246,60 +340,188 @@ export function travelMap(root: HTMLElement, places: Destination[], pick: (id: s
       }
     }
   }
-  function zoom(multiplier: number) {
+  let controlsWidth = 0
+  let frame = 0,
+    motionTarget: Camera | null = null
+  function stop() {
+    cancelAnimationFrame(frame)
+    motionTarget = null
+    frame = 0
+  }
+  function move(next: Camera, animate = true) {
+    stop()
+    const end = limit(next)
+    const start = camera
+    const gap = Math.hypot(end.x - start.x, end.y - start.y) * Math.min(end.factor, start.factor)
+    const ratio = end.factor / start.factor
+    if (!animate || reduced.matches || document.hidden || (gap < 0.5 && Math.abs(1 - ratio) < 0.001)) {
+      camera = end
+      paint()
+      return
+    }
+    motionTarget = end
+    const since = performance.now()
+    const duration = clamp(215 + gap * 0.36 + Math.abs(Math.log(ratio)) * 60, 210, 520)
+    const tick = (time: number) => {
+      const elapsed = clamp((time - since) / duration, 0, 1)
+      if (elapsed >= 1 || document.hidden) {
+        camera = end
+        stop()
+        paint()
+        return
+      }
+      const k = elapsed * elapsed * (3 - 2 * elapsed)
+      // Interpolate the midpoint in projected space so close-ups pan continuously into regional views.
+      const factor = start.factor * ratio ** k
+      const offset = ratio === 1 ? k : (1 - 1 / ratio ** k) / (1 - 1 / ratio)
+      camera = { x: start.x + (end.x - start.x) * offset, y: start.y + (end.y - start.y) * offset, factor }
+      paint(true)
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+  }
+  function draw() {
+    if (!canvas.clientWidth || !canvas.clientHeight) return
+    width = canvas.clientWidth
+    height = canvas.clientHeight
+    controlsWidth = get('.travel-modes').offsetWidth
+    move(target(), false)
+  }
+  function zoom(multiplier: number, anchor = plot()) {
     mode = 'free'
-    factor = editScale(factor * multiplier)
-    draw()
+    const from = motionTarget ?? camera
+    const fixed = world(anchor, from)
+    const factor = editScale(from.factor * multiplier)
+    move({ x: fixed.x - (anchor.x - plot().x) / factor, y: fixed.y - (anchor.y - plot().y) / factor, factor })
   }
   plus.onclick = () => zoom(1.7)
   minus.onclick = () => zoom(1 / 1.7)
   get('[data-fit]').onclick = () => {
     mode = 'fit'
-    draw()
+    move(target())
   }
   get('[data-town]').onclick = () => {
     mode = 'town'
-    draw()
+    move(target())
   }
   canvas.onkeydown = (e) => {
     if (e.ctrlKey || e.altKey || e.metaKey) return
-    if (e.key === '+' || e.key === '-' || e.key === '=') {
+    if (['+', '-', '='].includes(e.key)) {
       e.preventDefault()
       zoom(e.key === '-' ? 1 / 1.7 : 1.7)
     } else if (e.key.startsWith('Arrow')) {
       e.preventDefault()
       mode = 'free'
-      if (e.key === 'ArrowRight') centre.x += (width * 0.23) / factor
-      if (e.key === 'ArrowLeft') centre.x -= (width * 0.23) / factor
-      if (e.key === 'ArrowDown') centre.y += (height * 0.23) / factor
-      if (e.key === 'ArrowUp') centre.y -= (height * 0.23) / factor
-      draw()
+      const next = { ...(motionTarget ?? camera) }
+      const shift = 0.22 / next.factor
+      if (e.key === 'ArrowRight') next.x += width * shift
+      if (e.key === 'ArrowLeft') next.x -= width * shift
+      if (e.key === 'ArrowDown') next.y += height * shift
+      if (e.key === 'ArrowUp') next.y -= height * shift
+      move(next)
     }
   }
-  let drag: { id: number; x: number; y: number; start: Point } | null = null
+  const cursor = (e: MouseEvent) => {
+    const rect = canvas.getBoundingClientRect()
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top }
+  }
+  canvas.ondblclick = (e) => {
+    if (!(e.target as Element).closest('button')) zoom(e.shiftKey ? 1 / 1.7 : 1.7, cursor(e))
+  }
+  // Preserve page scrolling and browser zoom. Trackpad zoom is opt-in with a focused canvas.
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      if (e.ctrlKey || e.metaKey || !canvas.matches(':focus') || !e.deltaY) return
+      e.preventDefault()
+      zoom(Math.exp(clamp(-e.deltaY * (e.deltaMode === 0 ? 0.004 : 0.05), -0.45, 0.45)), cursor(e))
+    },
+    { passive: false },
+  )
+  const touches = new Map<number, Point>()
+  type Gesture = { start: Camera; centre: Point; distance: number }
+  let gesture: Gesture | null = null
+  let dragged = false
+  function touchState() {
+    const [a, b] = Array.from(touches.values())
+    return b
+      ? {
+          centre: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+          distance: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)),
+        }
+      : { centre: a, distance: 1 }
+  }
   canvas.onpointerdown = (e) => {
-    if (!e.isPrimary || e.button !== 0 || (e.target as Element).closest('button')) return
-    canvas.setPointerCapture(e.pointerId)
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: centre }
+    if (e.button !== 0 || touches.size >= 2) return
+    if (!touches.size) dragged = false
+    touches.set(e.pointerId, cursor(e))
+    gesture = { start: camera, ...touchState() }
   }
-  let motion = 0
   canvas.onpointermove = (e) => {
-    if (drag?.id !== e.pointerId) return
-    mode = 'free'
-    centre = {
-      x: drag.start.x + (drag.x - e.clientX) / factor,
-      y: drag.start.y + (drag.y - e.clientY) / factor,
+    if (!gesture || !touches.has(e.pointerId)) return
+    if (e.buttons === 0 && e.pointerType === 'mouse') {
+      endGesture(e)
+      return
     }
-    if (!motion)
-      motion = requestAnimationFrame(() => {
-        motion = 0
-        draw()
+    touches.set(e.pointerId, cursor(e))
+    const now = touchState()
+    if (
+      !dragged &&
+      touches.size === 1 &&
+      Math.hypot(now.centre.x - gesture.centre.x, now.centre.y - gesture.centre.y) < 4
+    )
+      return
+    if (!dragged) {
+      stop()
+      dragged = true
+      for (const id of touches.keys()) canvas.setPointerCapture(id)
+    }
+    mode = 'free'
+    const from = world(gesture.centre, gesture.start)
+    const factor = editScale((gesture.start.factor * now.distance) / gesture.distance)
+    camera = limit({
+      x: from.x - (now.centre.x - plot().x) / factor,
+      y: from.y - (now.centre.y - plot().y) / factor,
+      factor,
+    })
+    if (!frame)
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        paint(true)
       })
   }
-  canvas.onlostpointercapture = () => {
-    drag = null
+  function endGesture(e: PointerEvent) {
+    if (!touches.delete(e.pointerId)) return
+    gesture = touches.size ? { start: camera, ...touchState() } : null
+    if (!gesture && dragged) {
+      stop()
+      paint()
+      window.setTimeout(() => {
+        if (!touches.size) dragged = false
+      }, 0)
+    }
   }
+  canvas.onpointerup = canvas.onpointercancel = endGesture
+  canvas.onlostpointercapture = (e) => {
+    if (e.target === canvas) endGesture(e)
+  }
+  canvas.onpointerleave = (e) => {
+    if (!canvas.hasPointerCapture(e.pointerId)) endGesture(e)
+  }
+  canvas.addEventListener(
+    'click',
+    (e) => {
+      if (dragged && e.detail) {
+        e.preventDefault()
+        e.stopPropagation()
+      }
+    },
+    true,
+  )
   new ResizeObserver(draw).observe(canvas)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && motionTarget) move(motionTarget, false)
+  })
   get('[data-download]').onclick = () => {
     const paths = Object.fromEntries(
       [...svg.querySelectorAll('path')].map((p) => [p.dataset.layer, p.getAttribute('d')]),
@@ -312,17 +534,15 @@ export function travelMap(root: HTMLElement, places: Destination[], pick: (id: s
     window.setTimeout(() => URL.revokeObjectURL(anchor.href), 10000)
   }
   return {
-    view(ids: Set<string>, id: string, focus: boolean) {
+    view(ids: Set<string>, id: string, focus: boolean, animate: boolean) {
       visible = destinations.filter((p) => ids.has(p.id) || p.id === home)
       active = id
       const selected = visible.find((p) => p.id === id)!
-      const filtered = ids.size !== places.length
-      mode = focus ? 'free' : filtered ? 'fit' : 'town'
-      if (focus) {
-        centre = project(selected)
-        factor = selected.regional ? 0.045 : Math.max(localScale() * 1.7, 0.28)
-      }
-      draw()
+      mode = focus ? 'free' : ids.size !== places.length ? 'fit' : 'town'
+      if (!canvas.clientWidth) return
+      const factor = selected.regional ? 0.045 : Math.max(localScale() * 1.7, 0.28)
+      const next = focus ? { ...project(selected), factor } : target()
+      move(next, animate)
     },
     draw,
   }

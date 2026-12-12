@@ -5,6 +5,7 @@ Stand 12. Dezember 2026. Über **Büsum entdecken** im Menü oder auf der [Reise
 ## Für Iris
 
 - Wähle zum Beispiel **Mit Hund**. Am Hundestrand Nord steht die geschätzte Gehzeit ab Haus Aquamarin. Unter dem Tipp findest du eine passende Wohnung. Die Suche prüft den Zeitraum erst auf der Wohnungsseite. Ein Wohnungstipp sagt keine Verfügbarkeit zu.
+- Wische in der Themenleiste oder nutze die Pfeile, um weitere Kategorien zu sehen. Mit zwei Fingern kannst du die Karte vergrößern. Wische über den Text eines Ausflugs oder wähle den nächsten Pfeil, um zum nächsten Ziel zu wechseln.
 - Wähle eine Zahl auf der Karte, um alle Ziele an diesem Punkt zu sehen. Mit **Übersicht** siehst du die ganze Auswahl, mit **Büsum** den Ortskern. Über **Liste** kannst du jedes Ziel direkt auf der Karte öffnen. Anbieterlinks öffnen eine neue Seite.
 - **Merken** legt das Ziel in **Meine Reise** ab. Dort siehst du auch die ausgewählten Reisedaten, Gäste, Hunde und Extras. Die Daten bleiben im selben Browser-Tab, auch nach einem Sprachwechsel. Über **Entfernen** löschst du einen Tipp. Die Merkliste löst keine Buchung oder Anfrage aus.
 - **Wege ab Haus** führt zu 16 Gehwegen und sechs Fahrtstrecken. Eine Karte mit Maßstab dient zur Orientierung. Für Touren und Schiffe gilt der bestätigte Treffpunkt des Anbieters. Prüfe Termine beim jeweiligen Veranstalter.
