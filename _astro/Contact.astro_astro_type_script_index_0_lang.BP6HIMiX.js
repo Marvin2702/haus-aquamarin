@@ -1,0 +1,3 @@
+import{i as e,t}from"./routes.CemWxwzu.js";import{a as n,m as r,p as i,s as a,v as o}from"./browser.BxjTRzbM.js";var s={impressum:`legal`,agbundbuchungsbedingungen:`terms`,agb:`terms`,datenschutzerklaerung:`privacy`},c=location.hash.slice(1).toLowerCase();Object.hasOwn(s,c)&&location.replace(t(a,s[c]));var l=n(`#contact`),u=r(`selection`);if(u&&JSON.stringify(u.trip)===JSON.stringify(r(`trip`))){let t=u.trip,r=[`adults`,`teens`,`children`,`infants`,`dogs`,`linen`,`towels`,`cot`,`chair`].filter(e=>t[e]).map(e=>t[e]+` × `+(e===`dogs`&&t[e]===1?o.dog:o[e])).join(` · `),a=e[u.slug].name+` · `+i(t)+`
+`+r+`
+`;l?n(`textarea`,l).value=a:n(`#itinerary`).textContent=a}
