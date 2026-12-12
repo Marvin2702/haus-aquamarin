@@ -237,8 +237,11 @@ test('contact enquiry includes age groups and extras, never private tax reasons'
   await page.click('#apply')
   await travel(page, '2026-12-09', '2026-12-12')
   await page.click(card('rubin') + ' [data-price] a')
-  const message = await page.locator('textarea').inputValue()
-  expect(message).toContain('Rubin')
+  // The text area is in the HTML before the contact module restores the trip.
+  await expect(page).toHaveURL('/kontakt/')
+  const field = page.locator('#contact textarea[name=message]')
+  await expect(field).toHaveValue(/^Rubin · /)
+  const message = await field.inputValue()
   for (const label of ['Kinder', 'Kleinkinder', 'Hund', '2 × Bettwäsche']) expect(message).toContain(label)
   expect(message).not.toContain('Befreit')
   expect(new URL(page.url()).search).toBe('')
