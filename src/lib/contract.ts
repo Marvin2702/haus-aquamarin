@@ -32,7 +32,7 @@ export interface Home {
   photos: Photo[]
 }
 export type InfoPage = 'about' | 'guide' | 'arrival' | 'longstay' | 'faq' | 'legal' | 'privacy' | 'terms'
-export type Page = InfoPage | 'home' | 'apartments' | 'contact' | 'checkout' | '404' | Slug
+export type Page = InfoPage | 'home' | 'apartments' | 'comparison' | 'contact' | 'checkout' | '404' | Slug
 export interface Trip {
   arrival: string
   departure: string

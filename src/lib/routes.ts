@@ -2,6 +2,7 @@ import { langs, units, type Lang, type Page, type InfoPage } from './contract'
 export const paths: Record<Exclude<Page, keyof typeof units>, string> = {
   home: '',
   apartments: 'wohnungen',
+  comparison: 'vergleich',
   checkout: 'buchung',
   contact: 'kontakt',
   guide: 'reisefuehrer',

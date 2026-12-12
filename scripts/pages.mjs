@@ -41,7 +41,7 @@ const files = readdirSync(root, { recursive: true, withFileTypes: true })
       .replaceAll('\\', '/'),
   )
 const htmlFiles = files.filter((p) => p.endsWith('.html'))
-if (htmlFiles.length !== 77 || !htmlFiles.includes('404.html')) throw Error('Expected 76 pages and 404.html')
+if (htmlFiles.length !== 81 || !htmlFiles.includes('404.html')) throw Error('Expected 80 pages and 404.html')
 for (const file of files) {
   if (
     !/^(?:_astro\/[\w.-]+\.(?:js|css|woff2)|[\w/-]+\.html|(?:photos\/)?[\w-]+\.webp|favicon\.png|robots\.txt|sitemap\.xml)$/.test(

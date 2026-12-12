@@ -1,6 +1,16 @@
 # Haus Aquamarin · Technische Abnahme am 12. Dezember 2026
 
-**Freigegeben für die geteilte Ansicht. Die Hausdomain bleibt beim bisherigen Auftritt.** Die öffentlichen Kontrollen und der geschützte Anbieterabschluss sind getrennt. [Kompakte Startentscheidung](Startfreigabe.md) · [GitHub-Vorschau](https://marvin2702.github.io/haus-aquamarin/) · [Statischer Stand](https://github.com/Marvin2702/haus-aquamarin/commit/530b15c219d646a2d887d944c514cba0a400ec7b)
+**Freigegeben für die geteilte Ansicht. Die Hausdomain bleibt beim bisherigen Auftritt.** Die öffentlichen Kontrollen und der geschützte Anbieterabschluss sind getrennt. [Kompakte Startentscheidung](Startfreigabe.md) · [GitHub-Vorschau](https://marvin2702.github.io/haus-aquamarin/) · [Statischer Stand](https://github.com/Marvin2702/haus-aquamarin/commit/8fabe1ba948d1b2aa83844071b84f9e9cb593c5a)
+
+## Nachtrag zur Wohnungssuche
+
+„Verfügbarkeit prüfen“ öffnet den Kalender beim fehlenden Datum und führt bei vollständiger Reise zu den Ergebnissen. [Wohnungen vergleichen](https://marvin2702.github.io/haus-aquamarin/vergleich/) ist ein eigener Menüpunkt. Der Vergleich sortiert auf Wunsch nach Preis, Fläche oder Schlafplätzen. Die GitHub-Ansicht zeigt datierte Richtpreise. Nur der Server kann die Verfügbarkeit abrufen.
+
+Die Gäste können Erdgeschoss mit Terrasse, Balkon, zwei Schlafzimmer, Einzelbetten und Meerblick auswählen. Die Auswahl bleibt in diesem Tab beim Seitenwechsel erhalten. Treffer stehen zuerst. Die übrigen Wohnungen bleiben mit Begründung sichtbar. Bei der Auswahl von fünf regulären Schlafplätzen passt nur Topas. Ein Netzfehler zählt nicht als Belegung. Ein belegter Zeitraum oder eine zu kurze Reise schließt die Wohnung nur bei entsprechender Datenlage aus.
+
+Der lokale statische Export bestand 192 Vergleiche der Reihenfolge und Graustufen in allen vier Sprachen. Je Ansicht sind 24 Kombinationen möglich, da sich Erdgeschoss mit Terrasse und Balkon gegenseitig ausschließen. Die [Filtertests](../tests/filters.spec.ts) und [Vergleichstests](../tests/comparison.spec.ts) prüfen außerdem Gästezahl, alternative Termine, Fehlerfälle und den Weg zur Wohnung. Die erweiterte Layoutprüfung bestand 1.104 Fälle. Der Serverexport enthält jetzt 80 reguläre Seiten und 76 Sitemap-Einträge. Der statische Export enthält 81 HTML-Dateien einschließlich Fehlerseite.
+
+Die folgenden Belege und Bildschirmfotos dokumentieren die [vorherige Abnahme](https://github.com/Marvin2702/haus-aquamarin/commit/530b15c219d646a2d887d944c514cba0a400ec7b).
 
 ## Das hat sich für Gäste geändert
 

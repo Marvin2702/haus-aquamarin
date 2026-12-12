@@ -33,6 +33,12 @@ export async function snapshotCalendar(slug: Slug, month: string) {
 function rate(slug: Slug, date: string) {
   return data.months[date.slice(0, 7)]?.[slug]?.[Number(date.slice(8)) - 1]
 }
+// A published minimum may rule a stay out. It can never confirm availability.
+export function shortOfMinimum(slug: Slug, trip: Trip) {
+  if (guests(trip) !== 2 || !validDate(trip.arrival) || !validDate(trip.departure)) return
+  const minimum = rate(slug, trip.arrival)?.[1]
+  if (minimum && duration(trip) < minimum) return minimum
+}
 // Advertise only a rate that was present over a complete stay with no short-stay charge.
 export function startingRate(slug: Slug, now: Date) {
   let best = Infinity

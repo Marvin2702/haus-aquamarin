@@ -58,7 +58,7 @@ const copy = {
   occupancy:
     'Ab 3 Jahren braucht jeder Gast einen regulären Schlafplatz. Für die Kleinsten schauen wir gemeinsam, wo sie schlafen können. Melde dich dafür bitte bei mir.|Everyone aged 3 or over needs a regular bed. If you’re bringing a little one, get in touch so we can work out where they’ll sleep.|Vanaf 3 jaar heeft elke gast een gewone slaapplaats nodig. Reis je met een kleintje? Neem even contact met me op, dan kijken we samen waar je kindje kan slapen.|Alle fra 3 år skal have en almindelig soveplads. Rejser du med et lille barn, så skriv til mig, så vi kan finde en soveplads sammen.',
   apply: 'Übernehmen|Apply|Toepassen|Anvend',
-  search: 'Verfügbarkeit & Preise|Availability & prices|Beschikbaarheid en prijzen|Ledighed og priser',
+  search: 'Verfügbarkeit prüfen|Check availability|Beschikbaarheid controleren|Tjek ledighed',
   extras: 'Wäsche & Extras|Linen & extras|Linnengoed en extra’s|Linned og tilvalg',
   own: 'Bring deine eigene Wäsche mit oder wähle Sets für den Aufenthalt.|Bring your own linen and towels or add sets for your stay.|Neem zelf beddengoed en handdoeken mee of kies sets voor je verblijf.|Medbring selv sengelinned og håndklæder, eller vælg sæt til opholdet.',
   bring:

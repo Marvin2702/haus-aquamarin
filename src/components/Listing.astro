@@ -1,10 +1,12 @@
 ---
 import { homes } from '../data/homes'
-import { rateCopy, startingRate, priceStamp } from '../lib/rates'
+import { rateCopy, priceStamp } from '../lib/rates'
+import { directoryRates, features } from '../lib/directory'
 import { url, pages } from '../lib/routes'
 import type { Lang } from '../lib/contract'
 import { strings } from '../lib/strings'
 import Icon from './Icon.astro'
+import HomeFilters from './HomeFilters.astro'
 import '../styles/tiles.css'
 interface Props {
   lang: Lang
@@ -13,30 +15,17 @@ interface Props {
 const { lang, home } = Astro.props
 const t = strings(lang)
 const labels = rateCopy(lang)
-const now = new Date()
-const prices = new Map(homes.map(({ slug }) => [slug, startingRate(slug, now)]))
-const fmt = new Intl.NumberFormat(lang === 'en' ? 'en-IE' : lang, {
-  style: 'currency',
-  currency: 'EUR',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
-})
-// The two ground-floor family apartments share the same size, layout and view.
-const features = {
-  saphir: {
-    de: 'Induktionskochfeld',
-    en: 'Induction hob',
-    nl: 'Inductiekookplaat',
-    da: 'Induktionskogeplade',
-  },
-  rubin: { de: 'Regendusche', en: 'Rain shower', nl: 'Regendouche', da: 'Regnbruser' },
-}
+const rate = directoryRates(lang)
 ---
 
 <div class:list={['wrap', 'directory', { front: home }]}>
   <section id="wohnungen">
     <div class="row heading">
-      <div>{home ? <h2>{t.heading}</h2> : <h1>{t.comparison}</h1>}</div>
+      <div>{home ? <h2>{t.heading}</h2> : <h1>{t.heading}</h1>}</div>
+      <a class="comparison-link" href={url(lang, 'comparison')}>
+        <Icon name="compare" size={19} />
+        {t.comparison}
+      </a>
       <div class="switch">
         {(['grid', 'list'] as const).map((k) => (
           <button
@@ -53,6 +42,7 @@ const features = {
     <p class="rate-notes" id="price-basis">
       {labels.terms} {labels.stamp} {priceStamp(lang)}.
     </p>
+    <HomeFilters {lang} />
     <div class="cards apartment-tiles">
       {homes.map(({ name, slug, capacity, area, bedrooms, floor, beds, outdoor, access, photos }) => (
         <article class="card apartment-tile" data-slug={slug} aria-labelledby={'unit-' + slug}>
@@ -132,11 +122,7 @@ const features = {
               </a>
             </div>
             <div data-start-rate aria-describedby="price-basis">
-              <strong>
-                {prices.get(slug)
-                  ? labels.from + ' ' + fmt.format(Number(prices.get(slug)) / 100)
-                  : t.request}
-              </strong>
+              <strong>{rate(slug).text}</strong>
               <span>{labels.basis}</span>
             </div>
             <div data-summary></div>
@@ -153,6 +139,7 @@ const features = {
               </li>
             </ul>
             <div class="tile-features">
+              <span class="mismatch-reason" hidden></span>
               <p class="outdoor" data-floor={floor[lang]}>
                 {outdoor[lang]}
               </p>

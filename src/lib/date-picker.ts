@@ -352,11 +352,6 @@ export function installDatePicker(
     if (panel.open) locate()
   })
   get<HTMLButtonElement>('[type=submit]', form).addEventListener('click', (e) => {
-    if (form.hasAttribute('data-compare') && !from.value && !to.value) {
-      e.preventDefault()
-      form.dispatchEvent(new Event('compare'))
-      return
-    }
     if (from.validity.valid && to.validity.valid) return
     e.preventDefault()
     open(from.validity.valid ? 'departure' : 'arrival')

@@ -33,6 +33,6 @@ for (const path of readdirSync(client, { recursive: true }).filter((p) => p.ends
   if(html.includes('id="google-reviews"')) headers[0].value=headers[0].value.replace("img-src 'self' data:", "img-src 'self' data: https://*.googleusercontent.com")
   headersMap.push({ pathname, headers })
 }
-if (headersMap.length !== 76) throw Error('Unexpected page count ' + headersMap.length)
+if (headersMap.length !== 80) throw Error('Unexpected page count ' + headersMap.length)
 writeFileSync(file, JSON.stringify(headersMap))
 console.log('Static header profiles:', headersMap.length, staging ? 'preview' : 'public')

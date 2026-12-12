@@ -1,0 +1,102 @@
+import { expect, test, type Page } from '@playwright/test'
+import { units } from '../src/lib/contract'
+
+const submit = (page: Page) => page.locator('#search [type=submit]')
+const rows = (page: Page) => page.locator('[data-compare-unit]')
+const row = (page: Page, slug: string) => page.locator('[data-compare-unit="' + slug + '"]')
+
+test('Checking availability opens missing dates and returns cards without opening the comparison', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const search = submit(page)
+  await expect(search).toHaveAccessibleName('Verfügbarkeit prüfen')
+  await search.press('Enter')
+  const picker = page.locator('#date-picker')
+  await expect(picker).toBeVisible()
+  await expect(picker).toHaveAccessibleName('Anreise wählen')
+  await page.keyboard.press('Escape')
+  await page.fill('[name=arrival]', '2026-12-14')
+  await search.click()
+  await expect(picker).toHaveAccessibleName('Abreise wählen')
+  await page.keyboard.press('Escape')
+  await page.fill('[name=departure]', '2026-12-17')
+  await search.click()
+  await expect(page.locator('[data-slug=saphir] .sum strong')).toContainText('437,40')
+  await expect(rows(page)).toHaveCount(0)
+  await expect(page).toHaveURL('/')
+})
+
+test('Comparison has its own mobile navigation, URL and seven links even without travel dates', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/wohnungen/')
+  await expect(page.locator('h1')).toHaveText('Alle 7 Wohnungen')
+  await page.locator('#menu').click()
+  const link = page.locator('#links').getByRole('link', { name: 'Wohnungen vergleichen', exact: true })
+  await expect(link).toHaveAttribute('href', '/vergleich/')
+  await link.click()
+  await expect(page).toHaveURL('/vergleich/')
+  await expect(page.locator('#links [aria-current=page]')).toHaveText('Wohnungen vergleichen')
+  await expect(page.locator('h1')).toHaveText('Wohnungen vergleichen')
+  await expect(submit(page)).toHaveAccessibleName('Verfügbarkeit prüfen')
+  await expect(page.locator('#date-picker')).toBeHidden()
+  await expect(rows(page)).toHaveCount(7)
+  for (const [slug, unit] of Object.entries(units)) {
+    const apartment = row(page, slug)
+    await expect(apartment).toContainText(unit.name)
+    await expect(apartment).toHaveAttribute('href', '/wohnungen/' + slug + '/')
+    await expect(apartment.locator('.compare-price')).toHaveText(/\S/)
+  }
+  const sort = page.locator('#sort-comparison')
+  await sort.selectOption('area')
+  await expect(rows(page).first()).toHaveAttribute('data-compare-unit', 'topas')
+  await expect(rows(page).last()).toHaveAttribute('data-compare-unit', 'smaragd')
+  await sort.selectOption('guests')
+  const sizes = await rows(page).evaluateAll((links) =>
+    links.map((link) => Number.parseInt(link.querySelector('.compare-space b')!.textContent!, 10)),
+  )
+  expect(sizes).toEqual([5, 4, 4, 4, 4, 2, 2])
+  await sort.selectOption('default')
+  await expect(rows(page).first()).toHaveAttribute('data-compare-unit', 'saphir')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('Comparison uses the stay, extras and actual search results through detail and back', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  await page.fill('[name=arrival]', '2026-12-14')
+  await page.fill('[name=departure]', '2026-12-17')
+  await page.click('#group')
+  await page.selectOption('[name=dogs]', '1')
+  await page.click('[data-party-extras] summary')
+  await page.selectOption('[name=linen]', '2')
+  await page.click('#apply')
+  await expect(page.locator('[data-slug=saphir] .sum strong')).toContainText('507,40')
+  await page.locator('#links a[href="/vergleich/"]').click()
+  const price = row(page, 'saphir').locator('.compare-price')
+  await expect(price).toContainText('507,40')
+  await expect(row(page, 'bernstein')).toContainText('Mindestaufenthalt')
+  await expect(rows(page)).toHaveCount(7)
+  await page.selectOption('#sort-comparison', 'price')
+  await expect(rows(page).first()).toHaveAttribute('data-compare-unit', 'smaragd')
+  await row(page, 'saphir').press('Enter')
+  await expect(page).toHaveURL('/wohnungen/saphir/')
+  await expect(submit(page)).toHaveAccessibleName('Verfügbarkeit prüfen')
+  await expect(page.locator('[name=dogs]')).toHaveValue('1')
+  await expect(page.locator('[name=linen]')).toHaveValue('2')
+  await expect(page.locator('[data-price] .sum strong')).toContainText('507,40')
+  await page.goBack()
+  await expect(price).toContainText('507,40')
+  await page.click('#group')
+  await page.selectOption('[name=dogs]', '0')
+  await page.click('#apply')
+  await expect(price).toContainText('461,40')
+  await page.fill('[name=arrival]', '2026-12-18')
+  await expect(page.locator('[name=departure]')).toHaveValue('')
+  await expect(price).not.toContainText('461,40')
+  await expect(rows(page)).toHaveCount(7)
+})

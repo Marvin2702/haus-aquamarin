@@ -7,6 +7,7 @@ import { infoMeta } from '../data/info'
 import { strings } from '../lib/strings'
 import Search from '../components/Search.astro'
 import Listing from '../components/Listing.astro'
+import Comparison from '../components/Comparison.astro'
 import Detail from '../components/Detail.astro'
 import Checkout from '../components/Checkout.astro'
 import Coast from '../components/Coast.astro'
@@ -36,33 +37,38 @@ const { lang, page } = Astro.props
 const unit = homes.find((u) => u.slug === page)
 const t = strings(lang)
 const info = infoPages.includes(page as InfoPage) ? (page as InfoPage) : null
+const directory = page === 'apartments' || page === 'comparison'
 const heading = unit
   ? unit.name + ' · ' + unit.headline[lang]
   : info
     ? infoMeta[info].title[lang]
     : page === 'home'
       ? t.intro
-      : t[page as 'contact' | 'apartments' | 'checkout']
+      : t[page as 'contact' | 'apartments' | 'comparison' | 'checkout']
 const localized = {
   de: [
     'Ferienwohnung',
     'Sieben Ferienwohnungen in Büsum vergleichen. Schau dir Bilder, Betten, Etagen und Preise an. Hunde sind bei mir willkommen.',
     'Frag Iris direkt nach deiner Ferienwohnung in Büsum. Hier findest du meine Telefonnummer, E-Mail und die Adresse vom Haus Aquamarin.',
+    'Welche meiner sieben Ferienwohnungen in Büsum passt zu dir? Vergleiche Preise, Größe, Etage, Betten und Außenbereich auf einen Blick.',
   ],
   en: [
     'Holiday apartment',
     'Compare seven apartments in Büsum by photos, beds, floor and prices. Your dog is welcome here.',
     'Contact Iris about your holiday apartment in Büsum. Find my phone number, email and address at Haus Aquamarin.',
+    'Which of my seven apartments in Büsum suits you best? Compare prices, size, floor, beds and outdoor space at a glance.',
   ],
   nl: [
     'Vakantieappartement',
     'Vergelijk zeven appartementen in Büsum op foto’s, bedden, verdieping en prijzen. Je hond is welkom.',
     'Vraag Iris naar je vakantieappartement in Büsum. Hier vind je mijn telefoonnummer, e-mailadres en het adres van Haus Aquamarin.',
+    'Welk van mijn zeven appartementen in Büsum past bij je? Vergelijk prijzen, grootte, verdieping, bedden en buitenruimte in één oogopslag.',
   ],
   da: [
     'Ferielejlighed',
     'Sammenlign syv ferielejligheder i Büsum efter billeder, senge, etage og priser. Din hund er velkommen her.',
     'Spørg Iris om din feriebolig i Büsum. Find mit telefonnummer, min e-mail og adressen på Haus Aquamarin.',
+    'Hvilken af mine syv ferielejligheder i Büsum passer til dig? Sammenlign priser, størrelse, etage, senge og udeplads.',
   ],
 }[lang]
 const title =
@@ -76,7 +82,9 @@ const desc = unit
       ? localized[1]
       : page === 'contact'
         ? localized[2]
-        : t.sub
+        : page === 'comparison'
+          ? localized[3]
+          : t.sub
 const canonical = site + url(lang, page)
 const ogImage =
   site +
@@ -149,14 +157,14 @@ const schema = unit
             ? 'AboutPage'
             : page === 'contact'
               ? 'ContactPage'
-              : page === 'apartments'
+              : directory
                 ? 'CollectionPage'
                 : 'WebPage',
         about: { '@id': propertyId },
         mainEntity:
           page === 'about'
             ? host
-            : page === 'apartments'
+            : directory
               ? {
                   '@type': 'ItemList',
                   numberOfItems: homes.length,
@@ -210,7 +218,7 @@ const schema = unit
   <body>
     <Nav {lang} {page} />
     <main id="main">
-      {(page === 'home' || page === 'apartments') && (
+      {(page === 'home' || directory) && (
         <div class="booking-strip">
           <div class="wrap">
             <Search {lang} />
@@ -218,6 +226,7 @@ const schema = unit
         </div>
       )}
       {page === 'home' && <Coast {lang} />}
+      {page === 'comparison' && <Comparison {lang} />}
       {(page === 'home' || page === 'apartments') && <Listing {lang} home={page === 'home'} />}
       {page === 'home' && <Host {lang} />}
       {unit && <Detail {lang} unit={unit} />}

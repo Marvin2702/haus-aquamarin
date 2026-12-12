@@ -112,6 +112,8 @@ try {
         await p.goto(origin + prefix + path)
         await p.evaluate(() => document.fonts.ready)
       }
+      await go('vergleich/')
+      await inspect(p, 'comparison', lang)
       await go('')
       await inspect(p, 'home', lang)
       await p.click('#group')

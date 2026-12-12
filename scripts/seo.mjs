@@ -37,6 +37,7 @@ const units = {
 const paths = [
   '',
   'wohnungen',
+  'vergleich',
   'kontakt',
   'reisefuehrer',
   'ueber-mich',
@@ -245,7 +246,7 @@ try {
               schema.mainEntity.name.includes('Iris'),
             url + ' host',
           )
-        if (path === 'wohnungen')
+        if (path === 'wohnungen' || path === 'vergleich')
           check(
             schema.mainEntity?.itemListElement?.length === Object.keys(units).length,
             url + ' incomplete apartments',

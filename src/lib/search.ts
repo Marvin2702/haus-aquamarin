@@ -1,5 +1,6 @@
 import { installNightCalendar } from './nightly'
-import { estimate, rateCopy, priceStamp } from './rates'
+import { installHomeOptions } from './home-options'
+import { estimate, rateCopy, priceStamp, shortOfMinimum } from './rates'
 import { installDatePicker } from './date-picker'
 import { limits, units, type Result, type Search, type Slug, type Trip, type Source } from './contract'
 import { url, staging, pages, direct } from './routes'
@@ -60,6 +61,11 @@ const results = get('#results'),
   report = get('#report'),
   alt = get('#alternatives')
 const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-slug]'))
+const alternatives: Array<() => boolean> = []
+const homeOptions = installHomeOptions(() => {
+  if (alternatives.length && !alternatives.some((show) => show())) alt.replaceChildren(el('p', t.noAlt))
+})
+const updateHomes = homeOptions?.update
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date())
 const from = field('arrival'),
   to = field('departure')
@@ -75,6 +81,7 @@ let seq = 0,
   controller: AbortController | undefined
 function sync() {
   const r = values()
+  if (!report.textContent) updateHomes?.(r)
   get('[data-guests]').textContent = group(r)
   for (const k of ['arrival', 'departure'] as const)
     get('[data-date=' + k + ']').textContent = r[k] ? date(r[k]) : t.pick
@@ -97,6 +104,7 @@ function reset() {
   ++seq
   controller?.abort()
   report.replaceChildren()
+  alternatives.length = 0
   alt.replaceChildren()
   get('[data-invalid]').textContent = ''
   for (const node of cards) {
@@ -164,8 +172,8 @@ get('#apply').onclick = () => {
     return
   }
   dlg.close('ok')
-  sync()
   reset()
+  sync()
   persist(r)
   if (slug && r.arrival && r.departure && form.checkValidity()) void run(true)
   else schedule()
@@ -230,30 +238,38 @@ async function suggest(r: Trip, id: number, source: Source, only?: Result) {
       const res = await post<Search>('search', { trip: next }, controller?.signal)
       if (seq !== id) return
       if (res.source !== source) continue
-      const match = res.results.find(
+      const candidates = res.results.filter(
         (x) => (!target || target === x.slug) && x.status === 'available' && x.price,
       )
-      if (!match?.price) continue
-      const p = match.price,
-        old = only?.price?.total
-      let label = t.alternate
-      if (old != null && p.total !== null && p.total < old) label = t.cheaper + ' · −' + money(old - p.total)
-      else if (old != null && p.total !== null && p.total > old) label += ' · +' + money(p.total - old)
-      let change = offset
-        ? (offset < 0 ? t.earlier : t.later).replace('{n}', String(Math.abs(offset)))
-        : t.sameCheckIn
-      const newYearsEve = r.arrival.slice(0, 4) + '-12-31'
-      if (r.departure > newYearsEve && next.departure < newYearsEve) change += ' · ' + t.beforeNY
-      const item = el('div', '', 'suggest')
-      item.append(
-        el('strong', label),
-        el('span', change, 'fine'),
-        el('span', units[match.slug].name + ' · ' + range(next)),
-        sum(p),
-        button(t.accept, () => choose(next), 'btn'),
-      )
-      out.replaceChildren(item)
-      return
+      if (!candidates.length) continue
+      // Reuse already checked dates if a guest changes the filters.
+      const show = () => {
+        const match = candidates.find((x) => target || !homeOptions || homeOptions.matches(x.slug))
+        if (!match?.price) return false
+        const p = match.price,
+          old = only?.price?.total
+        let label = t.alternate
+        if (old != null && p.total !== null && p.total < old)
+          label = t.cheaper + ' · −' + money(old - p.total)
+        else if (old != null && p.total !== null && p.total > old) label += ' · +' + money(p.total - old)
+        let change = offset
+          ? (offset < 0 ? t.earlier : t.later).replace('{n}', String(Math.abs(offset)))
+          : t.sameCheckIn
+        const newYearsEve = r.arrival.slice(0, 4) + '-12-31'
+        if (r.departure > newYearsEve && next.departure < newYearsEve) change += ' · ' + t.beforeNY
+        const item = el('div', '', 'suggest')
+        item.append(
+          el('strong', label),
+          el('span', change, 'fine'),
+          el('span', units[match.slug].name + ' · ' + range(next)),
+          sum(p),
+          button(t.accept, () => choose(next), 'btn'),
+        )
+        out.replaceChildren(item)
+        return true
+      }
+      if (!target) alternatives.push(show)
+      if (show()) return
     } catch {
       failed = true
     }
@@ -325,84 +341,28 @@ function extrasLink() {
   trigger.dataset.openExtras = ''
   return trigger
 }
-function compareOverview(r: Trip, hasDates: boolean) {
-  if (slug || !pages) return
-  const panel = el('section', '', 'compare-table')
-  panel.setAttribute('aria-label', t.comparison)
-  const heading = el('div', '', 'compare-title')
-  heading.append(el('h2', t.comparison), link(t.view, '#wohnungen'))
-  panel.append(heading)
-  const groupSize = r.adults + r.teens + r.children
-  if (!cards.some((card) => units[card.dataset.slug as Slug].capacity >= groupSize)) return
-  for (const node of cards) {
-    const key = node.dataset.slug as Slug
-    const u = units[key]
-    if (u.capacity < groupSize) continue
-    const quote = hasDates ? estimate(key, r) : null
-    const row = button(
-      '',
-      () => {
-        node.tabIndex = -1
-        node.focus({ preventScroll: true })
-        node.scrollIntoView({
-          block: 'start',
-          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-        })
-      },
-      'compare-row',
-    )
-    row.dataset.compareUnit = key
-    const img = document.createElement('img')
-    img.src = get<HTMLImageElement>('.photo img', node).src
-    img.alt = ''
-    img.width = 66
-    img.height = 50
-    const name = el('span')
-    const facts = Array.from(node.querySelectorAll('.facts li'), (n) =>
-      n.textContent?.trim().replace(/\s+/g, ' '),
-    )
-    const floor = get('.tile-features .outdoor', node).dataset.floor
-    name.append(el('strong', u.name), el('small', [facts[0], facts[1], floor].filter(Boolean).join(' · ')))
-    const price = el('span', '', 'compare-price')
-    const amount = quote
-      ? money(quote.total ?? quote.stay)
-      : hasDates
-        ? t.request
-        : get('[data-start-rate] strong', node).textContent!
-    price.append(el('strong', amount))
-    if (quote) price.append(el('small', quote.total == null ? t.plus : t.incl))
-    else if (!hasDates) price.append(el('small', labels.basis))
-    const arrow = el('span', '↓', 'compare-arrow')
-    arrow.setAttribute('aria-hidden', 'true')
-    row.append(img, name, price, arrow)
-    panel.append(row)
-  }
-  panel.append(
-    el(
-      'small',
-      (hasDates ? labels.estimate + ' · ' : labels.terms + ' ') + labels.stamp + ' ' + priceStamp(lang),
-    ),
-  )
-  alt.replaceChildren(panel)
-}
-function showEnquiries(r: Trip, hasDates = true) {
+function showEnquiries(r: Trip) {
   const fits = (node: HTMLElement) =>
     units[node.dataset.slug as Slug].capacity >= r.adults + r.teens + r.children
-  const matching = cards.filter(fits)
+  const all = Object.values(units)
+  const matching = slug
+    ? cards.filter(fits)
+    : all.filter((u) => u.capacity >= r.adults + r.teens + r.children)
   const summary = el(
     'strong',
-    slug ? units[slug].name : labels.show + ' · ' + matching.length + ' / ' + cards.length,
+    slug ? units[slug].name : labels.show + ' · ' + matching.length + ' / ' + all.length,
   )
   summary.dataset.compared = ''
+  if (!slug) summary.dataset.overall = summary.textContent!
   report.replaceChildren(
     summary,
-    el('span', hasDates ? range(r) + ' · ' + group(r) : group(r)),
-    button(hasDates ? labels.change : labels.dates, changeDates),
+    el('span', range(r) + ' · ' + group(r)),
+    button(labels.change, changeDates),
     el('span', matching.length ? labels.ask : t.capacity, 'fine'),
   )
-  if (slug) report.append(link(t.comparison, url(lang, 'apartments') + '#results'))
-  for (const node of [...matching, ...cards.filter((n) => !fits(n))]) {
-    if (!slug) node.parentElement!.append(node)
+  if (slug) report.append(link(t.comparison, url(lang, 'comparison')))
+  updateHomes?.(r, 'estimate')
+  for (const node of cards) {
     const key = node.dataset.slug as Slug
     const box = get('[data-price]', node)
     if (!fits(node)) {
@@ -413,7 +373,6 @@ function showEnquiries(r: Trip, hasDates = true) {
       )
       continue
     }
-    if (!hasDates) continue
     node.dataset.status = 'request'
     const price = estimate(key, r)
     if (price) {
@@ -428,7 +387,18 @@ function showEnquiries(r: Trip, hasDates = true) {
         el('p', labels.stamp + ' ' + priceStamp(lang), 'fine'),
       )
       box.append(details)
-    } else box.append(el('p', labels.noQuote, 'fine'))
+    } else {
+      const minimum = shortOfMinimum(key, r)
+      if (minimum) {
+        node.dataset.status = 'minimum'
+        box.append(
+          el('p', t.minimum + ' · ' + minimum + ' ' + t.nights, 'notice'),
+          button(labels.change, changeDates),
+        )
+        continue
+      }
+      box.append(el('p', labels.noQuote, 'fine'))
+    }
     const request = link(labels.book, url(lang, 'contact'), 'btn')
     request.setAttribute('aria-label', labels.book + ' · ' + units[key].name)
     request.onclick = (e) => {
@@ -440,14 +410,6 @@ function showEnquiries(r: Trip, hasDates = true) {
     box.append(extrasLink(), request, el('small', labels.draft, 'rate-disclaimer'))
   }
 }
-form.addEventListener('compare', () => {
-  reset()
-  const r = values()
-  persist(r)
-  showEnquiries(r, false)
-  compareOverview(r, false)
-  focusResults()
-})
 async function run(interactive: boolean, userAction = interactive) {
   reset()
   const r = values()
@@ -461,10 +423,7 @@ async function run(interactive: boolean, userAction = interactive) {
   document.body.classList.toggle('with-dogs', r.dogs > 0)
   if (pages) {
     showEnquiries(r)
-    if (interactive) {
-      compareOverview(r, true)
-      focusResults()
-    }
+    if (interactive) focusResults()
     return
   }
   controller = new AbortController()
@@ -472,6 +431,7 @@ async function run(interactive: boolean, userAction = interactive) {
     if (id === seq) controller?.abort()
   }, 25000)
   report.textContent = t.checking
+  updateHomes?.(r, 'pending')
   if (userAction) event('search')
   try {
     const { source, results: records } = await post<Search>('search', { trip: r }, controller.signal)
@@ -479,7 +439,6 @@ async function run(interactive: boolean, userAction = interactive) {
     const shown = records.filter((x) => !slug || slug === x.slug)
     const available = shown.filter((x) => x.status === 'available' && x.price)
     const fail = shown.some((x) => x.status === 'error')
-    const order = (x: Result) => (x.status === 'available' ? 0 : 1)
     const title = slug
       ? units[slug].name +
         ' · ' +
@@ -490,17 +449,19 @@ async function run(interactive: boolean, userAction = interactive) {
         : fail
           ? t.error
           : t.none
+    const heading = el('strong', title)
+    if (!slug) heading.dataset.overall = title
     report.replaceChildren(
-      el('strong', title),
+      heading,
       el('span', range(r) + ' · ' + group(r)),
       ...(direct && source === 'live' ? [] : [el('span', t[source], 'fine')]),
       button(t.change, changeDates),
     )
-    if (slug && !available.length) report.append(link(t.comparison, url(lang, 'apartments') + '#results'))
-    for (const x of shown.sort((a, b) => order(a) - order(b))) {
+    updateHomes?.(r, shown)
+    if (slug && !available.length) report.append(link(t.comparison, url(lang, 'comparison')))
+    for (const x of shown) {
       const node = cards.find((n) => n.dataset.slug === x.slug)
       if (!node) continue
-      if (!slug) node.parentElement!.append(node)
       card(node, x, r, id, source)
     }
     if (available.length) {
@@ -510,11 +471,13 @@ async function run(interactive: boolean, userAction = interactive) {
       await suggest(r, id, source)
     }
   } catch (e) {
-    if (id === seq)
+    if (id === seq) {
+      updateHomes?.(r, 'error')
       report.replaceChildren(
         el('strong', e instanceof Error && e.message === '400' ? t.invalid : t.error),
         button(t.retry, () => void run(true)),
       )
+    }
   } finally {
     clearTimeout(timer)
   }

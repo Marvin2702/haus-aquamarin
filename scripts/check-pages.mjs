@@ -20,10 +20,10 @@ const units = {
   smaragd: 'Smaragd',
 }
 const languages = {
-  de: [320, 'Erwachsene', 'Hund', 'Bettwäsche'],
-  en: [390, 'Adults', 'Dog', 'Bed linen'],
-  nl: [430, 'Volwassenen', 'Hond', 'Beddengoed'],
-  da: [390, 'Voksne', 'Hund', 'Sengelinned'],
+  de: [320, 'Erwachsene', 'Hund', 'Bettwäsche', 'Verfügbarkeit prüfen', 'Wohnungen vergleichen'],
+  en: [390, 'Adults', 'Dog', 'Bed linen', 'Check availability', 'Compare apartments'],
+  nl: [430, 'Volwassenen', 'Hond', 'Beddengoed', 'Beschikbaarheid controleren', 'Vergelijk appartementen'],
+  da: [390, 'Voksne', 'Hund', 'Sengelinned', 'Tjek ledighed', 'Sammenlign lejligheder'],
 }
 const cache = new Map()
 async function publicFile(address) {
@@ -149,6 +149,42 @@ async function run(browser, lang, width) {
   const start = base + (lang === 'de' ? '' : lang + '/')
   const press = async (locator) => (touch ? locator.tap() : locator.click())
   const tile = (slug) => page.locator('.apartment-tile[data-slug="' + slug + '"]')
+  const search = page.locator('#search [type=submit]')
+  const [, , , , searchLabel, compareLabel] = languages[lang]
+  const rows = page.locator('[data-compare-unit]')
+  const compare = async (withDates) => {
+    const rates = new Map()
+    for (const slug of Object.keys(units)) {
+      const rate = tile(slug).locator(withDates ? '[data-estimate] strong' : '[data-start-rate] strong')
+      if (await rate.count()) rates.set(slug, (await rate.innerText()).trim())
+    }
+    if (!withDates && (await page.locator('#menu').isVisible())) await press(page.locator('#menu'))
+    const menuLink = page.locator('#links a[href$="/vergleich/"]')
+    const link = withDates ? page.locator('#wohnungen a[href$="/vergleich/"]') : menuLink
+    assert.equal((await link.innerText()).trim(), compareLabel)
+    await press(link)
+    await page.waitForURL(start + 'vergleich/')
+    assert.equal(await menuLink.getAttribute('aria-current'), 'page')
+    assert.equal((await page.locator('h1').innerText()).trim(), compareLabel)
+    assert.equal((await search.innerText()).trim(), searchLabel)
+    if (withDates) {
+      await page.locator('#report:not(:empty)').waitFor()
+      await checkTravel(page)
+      for (const [key, value] of Object.entries(trip))
+        assert.equal(await page.inputValue('[name=' + key + ']'), String(value))
+    }
+    await checkPage(page, lang)
+    assert.equal(await rows.count(), 7)
+    for (const [slug, name] of Object.entries(units)) {
+      const row = page.locator('[data-compare-unit="' + slug + '"]')
+      assert((await row.innerText()).includes(name))
+      assert.equal(new URL(await row.getAttribute('href'), start).href, start + 'wohnungen/' + slug + '/')
+      const price = (await row.locator('.compare-price').innerText()).trim()
+      assert(price, 'Missing price or request status for ' + slug)
+      if (rates.has(slug))
+        assert(price.replace(/\s/g, '').includes(rates.get(slug).replace(/\s/g, '')), slug + ': ' + price)
+    }
+  }
   const contact = start + 'kontakt/'
   const dates = await page.evaluate(
     ({ lang, trip }) => {
@@ -200,11 +236,14 @@ async function run(browser, lang, width) {
       await press(card.locator('.tile-prev'))
       assert.equal(await photo(image), original)
     }
-    await press(page.locator('#search [type=submit]'))
-    await page.locator('#report [data-compared]').waitFor()
-    assert.equal(await page.locator('[data-compare-unit]').count(), 7)
-    assert(await page.locator('#report').evaluate((e) => e.getBoundingClientRect().top < innerHeight))
-    assert.equal(await page.locator('#date-picker[open]').count(), 0)
+    assert.equal((await search.innerText()).trim(), searchLabel)
+    await press(search)
+    await page.locator('#date-picker[open]').waitFor()
+    assert.equal(await rows.count(), 0)
+    await press(page.locator('#date-picker [data-dismiss]'))
+    await compare(false)
+    await page.goBack()
+    await page.waitForURL(start)
     await page.locator('[name=arrival]').fill(trip.arrival)
     await page.locator('[name=departure]').fill(trip.departure)
     await press(page.locator('#group'))
@@ -217,17 +256,27 @@ async function run(browser, lang, width) {
     )
     await page.selectOption('[name=linen]', '2')
     await press(page.locator('#apply'))
-    await press(page.locator('#search [type=submit]'))
-    await page.locator('#report [data-compared]').waitFor()
-    assert.equal(await page.locator('[data-compare-unit]').count(), 7)
+    await press(search)
+    await page.locator('#report:not(:empty)').waitFor()
+    assert.equal(await rows.count(), 0)
     assert(await page.locator('#report').evaluate((e) => e.getBoundingClientRect().top < innerHeight))
     await checkPage(page, lang)
     await checkTravel(page)
     assert.equal(await page.locator('.apartment-tile [data-price] a.btn').count(), 7)
+    await compare(true)
+    await press(page.locator('[data-compare-unit=rubin]'))
+    await page.waitForURL(start + 'wohnungen/rubin/')
+    await page.locator('[data-price] a.btn').waitFor()
+    await checkTravel(page)
+    await page.goBack()
+    await page.waitForURL(start + 'vergleich/')
+    await page.goBack()
+    await page.waitForURL(start)
     // Verify a photo entry and the detail gallery without following any outbound booking link.
     await press(tile('saphir').locator('a.photo'))
     await page.waitForURL(start + 'wohnungen/saphir/')
     await page.locator('[data-price] a.btn').waitFor()
+    assert.equal((await search.innerText()).trim(), searchLabel)
     await checkPage(page, lang)
     for (const [key, value] of Object.entries(trip))
       assert.equal(await page.inputValue('[name=' + key + ']'), String(value))
@@ -277,7 +326,12 @@ async function run(browser, lang, width) {
       }
     }
     assert.deepEqual(errors, [])
-    console.log(remote ? 'Public' : 'Local', start, width, 'OK · 7 apartments, guide and enquiry drafts')
+    console.log(
+      remote ? 'Public' : 'Local',
+      start,
+      width,
+      'OK · 7 apartments, comparison, guide and enquiry drafts',
+    )
   } catch (error) {
     console.error(page.url(), width, errors)
     throw error

@@ -36,8 +36,8 @@ const paths = readdirSync(root + '/dist/client', { recursive: true })
 const html = paths
   .filter((p) => p.endsWith('index.html'))
   .map((p) => readFileSync(root + '/dist/client/' + p, 'utf8'))
-assert.equal(html.length, 76)
-assert.equal(html.filter((h) => h.includes('content="index,follow"')).length, 72)
+assert.equal(html.length, 80)
+assert.equal(html.filter((h) => h.includes('content="index,follow"')).length, 76)
 assert(!paths.some((p) => /pages-demo|sqlite|\.env|\.map$/.test(p)))
 for (const h of html) {
   assert(!/id="demo-stay"|class="pages-note"|id="review"|id="contact"|marvin2702\.github\.io/.test(h))
@@ -228,8 +228,8 @@ try {
     JSON.stringify(
       {
         system: 'local production build, requests intercepted, no provider write',
-        pages: 76,
-        indexable: 72,
+        pages: 80,
+        indexable: 76,
         directUI: direct,
         apartments: Object.keys(units),
         paths: langs.length * Object.keys(units).length,

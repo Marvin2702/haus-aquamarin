@@ -164,8 +164,10 @@ header {
   align-items: center;
 }
 .mast {
+  position: relative;
+  container: mast / inline-size;
   min-height: 82px;
-  gap: clamp(16px, 2.1vw, 36px);
+  gap: clamp(14px, 5vw - 2.5rem, 36px);
 }
 .brand {
   gap: 0.7rem;
@@ -227,8 +229,7 @@ header {
 .lang summary::-webkit-details-marker {
   display: none;
 }
-.lang div,
-#links.open {
+.lang div {
   position: absolute;
   right: 0;
   top: 100%;
@@ -431,33 +432,11 @@ header {
   :root {
     --gutter: 4vw;
   }
-  .mast {
-    gap: 18px;
-  }
-  #links {
-    gap: 0.85rem;
-  }
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 920px) {
-  #links {
-    display: none;
-  }
-  #links.open {
-    display: grid;
-    gap: 0;
-    left: var(--gutter);
-    right: var(--gutter);
-  }
-  #menu {
-    display: grid;
-    place-items: center;
-    min-width: 44px;
-    min-height: 44px;
-    margin-right: -10px;
-  }
   .mast {
     min-height: 75px;
   }
