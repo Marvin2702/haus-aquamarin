@@ -1,6 +1,8 @@
 name: Website checks
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -23,6 +25,8 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit firefox
+      - run: npm run build:pages
+      - run: node scripts/check-pages.mjs
       - run: npm run e2e
       - run: |
           npm run fixture &

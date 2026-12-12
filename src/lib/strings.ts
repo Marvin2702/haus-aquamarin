@@ -1,4 +1,13 @@
 import type { Lang } from './contract'
+import { policy } from './policy'
+
+const { shortStayMaxNights, cancellation, tax } = policy
+const feeDays = cancellation.freeDaysBeforeArrival - 1
+const percent = cancellation.latePercent
+const age = tax.minimumAge
+const transfer = {
+  'bank-transfer': 'Überweisung an Iris|Bank transfer to Iris|Overboeking naar Iris|Bankoverførsel til Iris',
+}[policy.payment.method]
 const copy = {
   earlier: '{n} Tage früher|{n} days earlier|{n} dagen eerder|{n} dage tidligere',
   later: '{n} Tage später|{n} days later|{n} dagen later|{n} dage senere',
@@ -53,8 +62,7 @@ const copy = {
   own: 'Bring deine eigene Wäsche mit oder wähle Sets für den Aufenthalt.|Bring your own linen and towels or add sets for your stay.|Neem zelf beddengoed en handdoeken mee of kies sets voor je verblijf.|Medbring selv sengelinned og håndklæder, eller vælg sæt til opholdet.',
   bring:
     'Du bringst Bettwäsche und Handtücher mit.|Bring your own bed linen and towels.|Je neemt zelf beddengoed en handdoeken mee.|Du medbringer selv sengelinned og håndklæder.',
-  dogFees:
-    'Für den ersten Hund zahlst du {a}, für den zweiten zusätzlich {b} pro Aufenthalt.|The first dog costs {a} per stay. A second dog costs an extra {b}.|De eerste hond kost {a} per verblijf. Voor de tweede betaal je {b} extra.|Den første hund koster {a} pr. ophold. For den anden betaler du yderligere {b}.',
+  dogFees: `Für den ersten Hund zahlst du {a} pro Aufenthalt, für jeden weiteren {b} zusätzlich.|The first dog costs {a} per stay. Each additional dog costs {b}.|De eerste hond kost {a} per verblijf. Voor elke volgende hond betaal je {b} extra.|Den første hund koster {a} pr. ophold. Hver ekstra hund koster {b}.`,
   saveError:
     'Dein Browser kann die Reise nicht speichern. Erlaube Sitzungsdaten oder kontaktiere Iris.|Your browser cannot save this trip. Enable session storage or contact Iris.|Je browser kan deze reis niet opslaan. Sta sessieopslag toe of neem contact op met Iris.|Din browser kan ikke gemme rejsen. Tillad sessionslagring eller kontakt Iris.',
   linen: 'Bettwäsche|Bed linen|Beddengoed|Sengelinned',
@@ -63,10 +71,8 @@ const copy = {
   chair: 'Hochstuhl|High chair|Kinderstoel|Høj stol',
   reduced: 'Ermäßigt|Reduced rate|Korting|Nedsat sats',
   exempt: 'Befreit|Exempt|Vrijgesteld|Fritaget',
-  discounts:
-    'Kurabgabe ab 16 Jahren|Visitor tax from age 16|Toeristenbelasting vanaf 16 jaar|Turistafgift fra 16 år',
-  discountHelp:
-    'Nur Personen ab 16 mit Nachweis zählen. Alle anderen ab 16 zahlen den vollen Satz. An- und Abreisetag zählen mit.|Only count guests aged 16+ who have proof of eligibility. Others aged 16+ pay the full rate. Arrival and departure days both count.|Tel alleen gasten vanaf 16 met een geldig bewijs. Andere gasten vanaf 16 betalen het volle tarief. Aankomst en vertrek tellen mee.|Tæl kun gæster fra 16 år med dokumentation. Andre fra 16 år betaler fuld sats. Både ankomst- og afrejsedag tæller med.',
+  discounts: `Kurabgabe ab ${age} Jahren|Visitor tax from age ${age}|Toeristenbelasting vanaf ${age} jaar|Turistafgift fra ${age} år`,
+  discountHelp: `Zähle nur Gäste ab ${age} mit Nachweis. Die Angaben gelten für die gesamte Reise. Bei früheren Zahlungen im selben Jahr oder einem Geburtstag mit Tarifwechsel frag bitte Iris.|Count only guests aged ${age}+ with proof. These details apply to the whole stay. Ask Iris if you have already paid tax this year or if a birthday changes your rate.|Tel alleen gasten vanaf ${age} jaar met een bewijs. Dit geldt voor het hele verblijf. Vraag Iris om advies als je dit jaar al hebt betaald of als een verjaardag het tarief verandert.|Tæl kun gæster fra ${age} år med dokumentation. Oplysningerne gælder hele opholdet. Spørg Iris, hvis du har betalt tidligere på året, eller hvis en fødselsdag ændrer taksten.`,
   rules: 'Tarife und Nachweise|Rates and proof|Tarieven en bewijs|Takster og dokumentation',
   invalid:
     'Prüfe Datum, Gäste und Extras. Die Abreise muss nach der Anreise liegen.|Check dates, guests and extras. Check-out must be after check-in.|Controleer data, gasten en extra’s. Vertrek moet na aankomst zijn.|Tjek datoer, gæster og tilvalg. Afrejse skal være efter ankomst.',
@@ -110,8 +116,7 @@ const copy = {
   review: 'Zur Reiseübersicht|Review stay|Bekijk je verblijf|Se dit ophold',
   total: 'Gesamtpreis|Total cost|Totaalprijs|Pris i alt',
   base: 'Unterkunft|Accommodation|Verblijf|Leje',
-  short:
-    'Kurzreisezuschlag (1–4 Nächte)|Short stay fee (1–4 nights)|Toeslag kort verblijf (1–4 nachten)|Korttidstillæg (1–4 nætter)',
+  short: `Kurzreisezuschlag (1–${shortStayMaxNights} Nächte)|Short stay fee (1–${shortStayMaxNights} nights)|Toeslag kort verblijf (1–${shortStayMaxNights} nachten)|Korttidstillæg (1–${shortStayMaxNights} nætter)`,
   stay: 'An Haus Aquamarin|Payable to Haus Aquamarin|Aan Haus Aquamarin|Til Haus Aquamarin',
   tax: 'Kurabgabe vor Ort|Visitor tax on arrival|Toeristenbelasting ter plaatse|Turistafgift ved ankomst',
   plus: 'zzgl. Kurabgabe, Tarif noch offen|plus visitor tax, rate pending|excl. toeristenbelasting, tarief nog onbekend|plus turistafgift, sats endnu ukendt',
@@ -119,16 +124,15 @@ const copy = {
   included:
     'WLAN und Parkplatz inklusive.|Wi-Fi and parking included.|Wifi en parkeren inbegrepen.|Wi-fi og parkering er inkluderet.',
   breakdown: 'Preisdetails|Price breakdown|Prijsoverzicht|Prisoversigt',
-  payment: 'Zahlung an Iris|Payment to Iris|Betaling aan Iris|Betaling til Iris',
+  payment: transfer,
   deposit: 'Anzahlung bis|Deposit by|Aanbetaling uiterlijk|Depositum senest',
   balance: 'Restbetrag bis|Balance by|Restbedrag uiterlijk|Restbeløb senest',
   due: 'Bei Buchung fällig|Due on booking|Bij boeking verschuldigd|Betales ved booking',
-  town: 'Die Kurabgabe zahlst du bei Anreise separat an Iris für die Gemeinde. An- und Abreise zählen mit, insgesamt {days} Kalendertage.|Pay visitor tax separately to Iris for the municipality on arrival. The {days} days include arrival and departure.|Betaal bij aankomst de toeristenbelasting apart aan Iris voor de gemeente. Aankomst en vertrek tellen mee, in totaal {days} kalenderdagen.|Betal turistafgiften særskilt til Iris for kommunen ved ankomst. Ankomst og afrejse tæller med, i alt {days} kalenderdage.',
+  town: `Die Kurabgabe ist bei Anreise separat fällig. Du zahlst sie spätestens am Folgetag an Iris und erhältst deine Gästekarte. An- und Abreise zählen mit, insgesamt {days} Kalendertage.|Visitor tax is due separately on arrival. Pay Iris by the following day to receive your guest card. The {days} days include arrival and departure.|De toeristenbelasting is bij aankomst apart verschuldigd. Betaal Iris uiterlijk de volgende dag en ontvang je gastenkaart. Aankomst en vertrek tellen mee, in totaal {days} kalenderdagen.|Turistafgiften forfalder særskilt ved ankomst. Betal Iris senest dagen efter og få dit gæstekort. Ankomst og afrejse tæller med, i alt {days} kalenderdage.`,
   cancel: 'Stornierung|Cancellation|Annulering|Afbestilling',
   free: 'Kostenfrei bis einschließlich|Free up to and including|Gratis tot en met|Gratis til og med',
   now: 'Kosten bei Stornierung heute|Cost of cancelling today|Annuleringskosten vandaag|Afbestillingspris i dag',
-  policy:
-    '29–15 Tage vorher 50 %, ab 14 Tagen 90 %. Eine Ersatzvermietung wird angerechnet. Vorläufige Basis inkl. Extras ohne Kurabgabe|50% from 29 to 15 days before arrival, 90% from 14 days. Reletting is credited. Provisional basis including extras, excluding visitor tax|29–15 dagen vooraf 50%, vanaf 14 dagen 90%. Nieuwe verhuur wordt verrekend. Voorlopig bedrag inclusief extra’s, exclusief toeristenbelasting|29–15 dage før ankomst 50 %, fra 14 dage 90 %. Genudlejning modregnes. Foreløbigt grundlag inkl. tilvalg, ekskl. turistafgift',
+  policy: `Ab ${feeDays} Tagen vor Anreise und bei Nichtanreise zahlst du ${percent} %. Eine Ersatzvermietung wird angerechnet. Grundlage inkl. Kurzreisezuschlag und Extras, ohne Kurabgabe|If you cancel ${feeDays} days or less before arrival or do not arrive, you pay ${percent}%. Reletting is credited. The fee applies to the stay including the short stay fee and extras, excluding visitor tax|Bij annulering ${feeDays} dagen of korter voor aankomst of als je niet komt, betaal je ${percent}%. Nieuwe verhuur wordt verrekend. We rekenen met de prijs inclusief toeslag voor kort verblijf en extra’s, exclusief toeristenbelasting|Afbestiller du ${feeDays} dage eller mindre før ankomst, eller udebliver du, betaler du ${percent} %. Genudlejning modregnes. Grundlaget omfatter korttidstillæg og tilvalg, men ikke turistafgift`,
   fixture:
     'Testdaten · keine Live-Verfügbarkeit|Test data · no live availability|Testgegevens · geen actuele beschikbaarheid|Testdata · ingen liveoplysninger',
   live: 'Aktuelle Verfügbarkeit · vorläufige Preise|Live availability · provisional prices|Actuele beschikbaarheid · voorlopige prijzen|Liveledighed · foreløbige priser',

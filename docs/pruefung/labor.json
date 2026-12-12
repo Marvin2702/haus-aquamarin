@@ -4,53 +4,53 @@
   "setup": "Local fixture server. Cold browser contexts. No network or CPU throttling. Initial LCP and CLS, longest recorded interaction during the initial search. 0 ms denotes no Event Timing entry >=16 ms. No field data.",
   "runs": [
     {
-      "lcpMs": 172,
-      "cls": 0.0007528261160895549,
+      "lcpMs": 204,
+      "cls": 0.016169259046994674,
+      "longestRecordedEventMs": 24,
+      "encodedBytes": {
+        "js": 12504,
+        "images": 431320,
+        "total": 820851
+      }
+    },
+    {
+      "lcpMs": 200,
+      "cls": 0.016169259046994674,
+      "longestRecordedEventMs": 24,
+      "encodedBytes": {
+        "js": 12504,
+        "images": 431320,
+        "total": 820851
+      }
+    },
+    {
+      "lcpMs": 200,
+      "cls": 0.016169259046994674,
+      "longestRecordedEventMs": 24,
+      "encodedBytes": {
+        "js": 12504,
+        "images": 431320,
+        "total": 820851
+      }
+    },
+    {
+      "lcpMs": 192,
+      "cls": 0.016169259046994674,
+      "longestRecordedEventMs": 24,
+      "encodedBytes": {
+        "js": 12504,
+        "images": 431320,
+        "total": 820851
+      }
+    },
+    {
+      "lcpMs": 216,
+      "cls": 0.016169259046994674,
       "longestRecordedEventMs": 32,
       "encodedBytes": {
-        "js": 10049,
+        "js": 12504,
         "images": 431320,
-        "total": 772634
-      }
-    },
-    {
-      "lcpMs": 168,
-      "cls": 0.0006620474612887954,
-      "longestRecordedEventMs": 16,
-      "encodedBytes": {
-        "js": 10049,
-        "images": 431320,
-        "total": 772634
-      }
-    },
-    {
-      "lcpMs": 160,
-      "cls": 0.0006620474612887954,
-      "longestRecordedEventMs": 24,
-      "encodedBytes": {
-        "js": 10049,
-        "images": 431320,
-        "total": 772634
-      }
-    },
-    {
-      "lcpMs": 176,
-      "cls": 0.0007528261160895549,
-      "longestRecordedEventMs": 24,
-      "encodedBytes": {
-        "js": 10049,
-        "images": 431320,
-        "total": 772634
-      }
-    },
-    {
-      "lcpMs": 160,
-      "cls": 0.0006111219968076144,
-      "longestRecordedEventMs": 24,
-      "encodedBytes": {
-        "js": 10049,
-        "images": 431320,
-        "total": 772634
+        "total": 820851
       }
     }
   ]

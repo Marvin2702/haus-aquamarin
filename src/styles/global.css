@@ -109,15 +109,6 @@ button:disabled {
   width: min(1280px, 100% - var(--gutter) * 2);
   margin-inline: auto;
 }
-.pages-note {
-  padding: 0.45rem 1rem;
-  background: var(--ink);
-  color: white;
-  font-size: 0.84rem;
-  line-height: 1.4;
-  text-align: center;
-  text-wrap: balance;
-}
 .row {
   display: flex;
   align-items: center;
@@ -361,9 +352,6 @@ header {
 }
 .finder {
   position: relative;
-}
-.front .finder {
-  margin-top: -55px;
 }
 .bar {
   background: white;
@@ -639,9 +627,6 @@ header {
   }
   .slide-count i {
     width: 32px;
-  }
-  .front .finder {
-    margin-top: -54px;
   }
   .bar {
     grid-template-columns: repeat(2, minmax(0, 1fr));

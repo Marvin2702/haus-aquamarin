@@ -1,0 +1,180 @@
+/* The search is the first section below the navigation, including at large font sizes. */
+.booking-strip {
+  background: #e9f4f1;
+  padding: clamp(12px, 1.3vw, 20px) 0;
+  border-top: 1px solid #dfece7;
+}
+main .finder .bar {
+  border: 1px solid #d8e6e2;
+  min-height: 0;
+  padding: 12px;
+  box-shadow: 0 3px 14px #143f5009;
+}
+main .finder .bar .btn {
+  min-height: 56px;
+}
+main .finder .bar :is(.field, .date-field):hover b {
+  color: var(--sea);
+}
+main .finder .bar [data-guests] {
+  overflow-wrap: anywhere;
+}
+main .booking-strip #report:not(:empty) {
+  margin: 14px 0 0;
+  padding: 0 6px;
+  background: none;
+}
+main #report.external-booking:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+#report.external-booking .fine {
+  flex: 1 1 270px;
+  color: var(--ink);
+}
+#report.external-booking a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+main .booking-strip:has(#report:not(:empty)) + .hero {
+  display: none;
+}
+main .hero .wrap {
+  min-height: clamp(290px, 22vw, 370px);
+  padding-block: 34px;
+}
+main .hero .eyebrow {
+  margin-bottom: 12px;
+}
+html[lang] main .hero h1 {
+  font-size: clamp(2.65rem, 4.55vw, 4.45rem);
+  text-wrap: balance;
+}
+main .hero em {
+  display: inline;
+}
+main .hero h1 + p {
+  font-size: clamp(1rem, 1.16vw, 1.18rem);
+  margin: 0.82rem 0 0.45rem;
+  max-width: 48ch;
+}
+main .hero .slides {
+  bottom: 34px;
+}
+main .hero:after {
+  background:
+    linear-gradient(90deg, #062a40c9, #07283a70 49%, #001e3308 83%),
+    linear-gradient(0deg, #03213955, transparent 58%);
+}
+main .directory .heading {
+  margin: clamp(1.7rem, 2.4vw, 2.5rem) 0 1.4rem;
+}
+main .directory:not(.front) .heading h1 {
+  margin: 0;
+  font-size: clamp(1.4rem, 4vw, 2.85rem);
+}
+main .unit #reise-preis {
+  margin: 1rem 0;
+  padding: 0;
+  border: none;
+}
+main .unit #calendar {
+  margin-top: 1rem;
+}
+@container site (width < 51rem) {
+  main .hero .wrap {
+    padding-block: 26px 62px;
+    min-height: 0;
+  }
+  main .hero .slides {
+    bottom: 14px;
+  }
+  main .hero:after {
+    background:
+      linear-gradient(90deg, #062a40c4, #082a4040), linear-gradient(0deg, #01284180, transparent 90%);
+  }
+  html[lang] main .hero h1 {
+    font-size: min(9.4vw, 3rem);
+  }
+  html[lang='nl'] main .hero h1 {
+    font-size: min(7.7vw, 2.9rem);
+  }
+  main .hero h1 + p {
+    font-size: 1rem;
+    line-height: 1.48;
+  }
+  main .finder .bar .btn {
+    min-height: 48px;
+    margin-top: 8px;
+  }
+  main .directory .heading {
+    margin: 1.4rem 0 1rem;
+  }
+}
+@container site (width < 39rem) {
+  main .hero .wrap {
+    padding-block: 18px 14px;
+  }
+  main .hero .eyebrow {
+    margin-bottom: 6px;
+  }
+  main .hero h1 + p {
+    margin: 10px 0 4px;
+    max-width: 40ch;
+  }
+  main .hero .headline a {
+    max-width: calc(100% - 104px);
+  }
+  main .hero .slides .slide-count {
+    display: none;
+  }
+  main .finder .bar .date-field {
+    min-height: 46px;
+  }
+  main .finder .bar .field {
+    min-height: 44px;
+    padding-top: 6px;
+    margin-top: 6px;
+  }
+  main .finder .bar .btn {
+    margin-top: 6px;
+  }
+  main .finder .bar .date-field b {
+    margin-bottom: 2px;
+  }
+  main .directory .heading h2 {
+    font-size: min(6.1vw, 1.9rem);
+  }
+}
+@container site (width < 22rem) {
+  main .hero .wrap {
+    padding-bottom: 64px;
+  }
+  main .hero .headline a {
+    max-width: 100%;
+  }
+}
+
+.house-booking {
+  text-align: right;
+  font-size: 0.88rem;
+  font-weight: 650;
+  margin-top: 8px;
+}
+.house-booking a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  text-underline-offset: 0.2rem;
+}
+.house-booking:has(+ #results #report:not(:empty)) {
+  display: none;
+}
+@media (max-width: 760px) {
+  .house-booking {
+    text-align: center;
+    font-size: 0.82rem;
+  }
+}

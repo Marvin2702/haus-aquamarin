@@ -1,0 +1,196 @@
+import { test, expect, type Page } from '@playwright/test'
+import { AxeBuilder } from '@axe-core/playwright'
+
+const guide = '/reisefuehrer/'
+async function keyboardAndContrast(page: Page) {
+  const result = await new AxeBuilder({ page })
+    .include('.ha-info')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze()
+  expect(result.violations.map((v) => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([])
+}
+test('Travel guide · clusters, shared coordinates, zoom, keyboard and local map data', async ({ page }) => {
+  const foreign: string[] = []
+  const errors: string[] = []
+  page.on('request', (req) => {
+    if (new URL(req.url()).origin !== new URL(page.url()).origin && req.resourceType() !== 'document')
+      foreign.push(req.url())
+  })
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto(guide)
+  await expect(page.locator('[data-map] [data-pin]').first()).toBeVisible()
+  await expect(page.locator('#travel-map [data-active] h3')).toHaveText('Familienlagune Perlebucht')
+  const cluster = page.locator('[data-cluster][aria-current=location]')
+  await cluster.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page.locator('[data-option=lagune]')).toBeVisible()
+  await expect(page.locator('[data-option=schlafstrandkorb]')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(cluster).toBeFocused()
+  await cluster.click()
+  await page.locator('[data-option=schlafstrandkorb]').click()
+  await expect(page.locator('[data-active] h3')).toContainText('Strandkorb')
+  await expect(page.locator('[data-active] a[target]')).toHaveAttribute('href', /\/schlafstrandkorb$/)
+  const base = page.locator('svg[data-base]')
+  const before = await base.getAttribute('viewBox')
+  await page.locator('[data-more]').click()
+  await expect(base).not.toHaveAttribute('viewBox', before!)
+  const zoomed = await base.getAttribute('viewBox')
+  await page.locator('[data-canvas]').focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(base).not.toHaveAttribute('viewBox', zoomed!)
+  await page.locator('[data-fit]').click()
+  await expect(page.locator('[data-pin=seehundstation]')).toBeVisible()
+  await page.locator('[data-pin=seehundstation]').click()
+  await expect(page.locator('[data-active]')).toContainText('Luftlinie')
+  await page.locator('#view-map').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('#view-list')).toBeFocused()
+  await expect(page.locator('#travel-list [data-place]')).toHaveCount(25)
+  await page.keyboard.press('End')
+  await expect(page.locator('#view-trip')).toBeFocused()
+  await expect(page.locator('[data-empty]')).toBeVisible()
+  await page.keyboard.press('Home')
+  await expect(page.locator('#view-map')).toBeFocused()
+  await page.locator('[data-town]').click()
+  const download = page.waitForEvent('download')
+  await page.locator('[data-download]').click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('buesum-osm-odbl.json')
+  expect(await file.failure()).toBeNull()
+  expect(foreign).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('Travel guide · dates, dog, extras and saved outings survive language, reload and return', async ({
+  page,
+}) => {
+  await page.goto('/wohnungen/')
+  await page.locator('[name=arrival]').fill('2026-12-14')
+  await page.locator('[name=departure]').fill('2026-12-17')
+  await page.click('#group')
+  await page.selectOption('[name=dogs]', '1')
+  await page
+    .locator('#party details')
+    .filter({ has: page.locator('[name=linen]') })
+    .locator('summary')
+    .click()
+  await page.selectOption('[name=linen]', '2')
+  await page.click('#apply')
+  await page.click('footer a[href="/reisefuehrer/"]')
+  await page.click('[data-filter=hund]')
+  const detail = page.locator('[data-active]')
+  await expect(detail).toContainText('900 m')
+  await expect(detail).toContainText('12 min')
+  await expect(detail.locator('.travel-stay')).toHaveAttribute('href', '/wohnungen/bernstein/')
+  await detail.locator('[data-save]').click()
+  await page.click('#view-list')
+  await page.click('[data-filter=regen]')
+  await page.click('#travel-list [data-save=meerzeit]')
+  await page.click('#view-trip')
+  await expect(page.locator('[data-saved] [data-place]:visible')).toHaveCount(2)
+  await expect(page.locator('[data-party]')).toContainText('1 × Hund')
+  await expect(page.locator('[data-party]')).toContainText('2 × Bettwäsche')
+  await expect(page.locator('[data-dates]')).toContainText('2026')
+  await page.reload()
+  for (const lang of ['en', 'nl', 'da', 'de']) {
+    await page.click('.lang summary')
+    await page.click('.lang a[lang=' + lang + ']')
+    await expect(page.locator('html')).toHaveAttribute('lang', lang)
+    await expect(page.locator('[data-saved] [data-place]:visible')).toHaveCount(2)
+  }
+  await page.click('[data-saved] [data-save=meerzeit]')
+  await expect(page.locator('[data-count]')).toHaveText('1')
+  await page.click('[data-saved] [data-show=hundestrand]')
+  await expect(detail.locator('h3')).toContainText('Hundestrand')
+  await detail.locator('.travel-stay').click()
+  for (const [key, value] of Object.entries({
+    arrival: '2026-12-14',
+    departure: '2026-12-17',
+    dogs: '1',
+    linen: '2',
+  }))
+    await expect(page.locator('[name=' + key + ']')).toHaveValue(value)
+  await page.goBack()
+  await expect(page.locator('[data-active] [data-save=hundestrand]')).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('Travel guide · four languages, reflow, walking distances and accessible panels', async ({ page }) => {
+  test.setTimeout(80000)
+  for (const [lang, width] of [
+    ['de', 320],
+    ['en', 390],
+    ['nl', 430],
+    ['da', 768],
+    ['de', 1440],
+  ] as const) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto((lang === 'de' ? '' : '/' + lang) + guide)
+    await expect(page.locator('[data-canvas]')).toBeVisible()
+    await expect(page.locator('#wege dl').first().locator('dt')).toHaveCount(16)
+    await expect(page.locator('#wege dl').last().locator('dt')).toHaveCount(6)
+    await page.click('[data-filter=region]')
+    await expect(page.locator('[data-pin=landesmuseum]')).toBeVisible()
+    for (const tab of ['map', 'list', 'trip']) {
+      await page.click('#view-' + tab)
+      await expect(page.locator('#travel-' + tab)).toBeVisible()
+      if (tab === 'list') await expect(page.locator('#travel-list [data-place]:visible')).toHaveCount(4)
+      if (width === 320) await keyboardAndContrast(page)
+      for (const size of [100, 200]) {
+        await page.evaluate((n) => (document.documentElement.style.fontSize = n + '%'), size)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      }
+      await page.evaluate(() => (document.documentElement.style.fontSize = ''))
+    }
+  }
+})
+
+test('Travel guide · no storage and no JavaScript remain usable', async ({ page, browser, baseURL }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'sessionStorage', {
+      get() {
+        throw Error('disabled')
+      },
+    }),
+  )
+  await page.goto(guide)
+  await page.click('[data-active] [data-save]')
+  await expect(page.locator('[data-blocked]')).toBeVisible()
+  await page.click('#view-trip')
+  await expect(page.locator('[data-saved] [data-place]')).toBeVisible()
+  const plain = await browser.newPage({ javaScriptEnabled: false, baseURL })
+  try {
+    await plain.goto(guide)
+    await expect(plain.locator('#travel-list [data-place]:visible')).toHaveCount(25)
+    await expect(plain.locator('#travel-list [data-show]:visible')).toHaveCount(0)
+    await expect(plain.locator('#hund a.ha-info-stay')).toHaveAttribute('href', '/wohnungen/bernstein/')
+  } finally {
+    await plain.close()
+  }
+})
+test('Travel guide · touch selection, regional pins and apartment capacity', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true })
+  const page = await context.newPage()
+  try {
+    await page.goto('/wohnungen/')
+    await page.tap('#group')
+    await page.selectOption('[name=children]', '1')
+    await page.tap('#apply')
+    await page.tap('footer a[href="/reisefuehrer/"]')
+    await page.tap('[data-filter=hund]')
+    await expect(page.locator('[data-active] .travel-stay')).toHaveAttribute('href', '/wohnungen/saphir/')
+    await page.tap('[data-filter=all]')
+    await page.tap('[data-cluster][aria-current=location]')
+    await page.tap('[data-option=lagune]')
+    await page.tap('[data-active] [data-save]')
+    await page.tap('[data-filter=region]')
+    await page.tap('[data-pin=landesmuseum]')
+    await page.tap('[data-active] [data-save]')
+    await page.tap('#view-trip')
+    await expect(page.locator('[data-saved] [data-place]:visible')).toHaveCount(2)
+  } finally {
+    await context.close()
+  }
+})

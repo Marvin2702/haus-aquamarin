@@ -1,5 +1,5 @@
 ---
-import { url } from '../lib/routes'
+import { url, pages } from '../lib/routes'
 import { strings } from '../lib/strings'
 import type { Home, Lang } from '../lib/contract'
 import Icon from './Icon.astro'
@@ -27,6 +27,20 @@ const t = strings(lang)
     ≈ {u.area} m² · {u.capacity} {t.guests} ·{' '}
     {u.bedrooms ? u.bedrooms + ' ' + (u.bedrooms === 1 ? t.room : t.rooms) : 'Studio'} · {u.floor[lang]}
   </p>
+  <div id="reise-preis">
+    <Search lang={lang} slug={u.slug} />
+    <div data-price></div>
+    {!pages && u.slug === 'saphir' && (
+      <details id="calendar">
+        <summary>{t.calendar}</summary>
+        <p>{t.rates}</p>
+        <label>
+          {t.month} <input type="month" />
+        </label>
+        <div role="status"></div>
+      </details>
+    )}
+  </div>
   <div class="gallery">
     {u.photos.slice(0, 3).map((photo, j) => (
       <button type="button" data-picture={j} aria-label={photo.alt[lang]}>
@@ -79,21 +93,6 @@ const t = strings(lang)
       <li>{u.outdoor[lang]}</li>
       <li>{u.access[lang]}</li>
     </ul>
-  </div>
-  <div id="reise-preis">
-    <h2>{t.search}</h2>
-    <Search lang={lang} slug={u.slug} />
-    <div data-price></div>
-    {u.slug === 'saphir' && (
-      <details id="calendar">
-        <summary>{t.calendar}</summary>
-        <p>{t.rates}</p>
-        <label>
-          {t.month} <input type="month" />
-        </label>
-        <div role="status"></div>
-      </details>
-    )}
   </div>
   <div class="unit-info">
     <section>

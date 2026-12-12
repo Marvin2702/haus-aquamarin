@@ -1,7 +1,8 @@
 import { chromium } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 await mkdir('.work', { recursive: true })
-const origin = 'http://127.0.0.1:4322'
+const origin = process.env.AQ_TEST_ORIGIN || 'http://127.0.0.1:4322'
+if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw Error('Local test server required')
 const browser = await chromium.launch()
 const runs = [],
   failures = [],

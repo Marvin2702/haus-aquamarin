@@ -13,28 +13,6 @@ const t = strings(lang)
 const group = ['adults', 'teens', 'children', 'infants', 'dogs'] as const
 const extras = ['linen', 'towels', 'cot', 'chair'] as const
 const discounts = ['reduced', 'exempt'] as const
-const [example, missing, months] = {
-  de: [
-    'Beispiel testen · 15.–20. März 2027 · 2 Gäste',
-    'Für diese Reisedaten und Gästezahl liegen keine Beispieldaten vor.',
-    'Der Beispielkalender zeigt nur Dezember 2026 und März 2027.',
-  ],
-  en: [
-    'Try an example · 15–20 March 2027 · 2 guests',
-    'No sample data is available for these dates and guest count.',
-    'The sample calendar only covers December 2026 and March 2027.',
-  ],
-  nl: [
-    'Probeer een voorbeeld · 15–20 maart 2027 · 2 gasten',
-    'Voor deze reisdata en dit aantal gasten zijn geen voorbeeldgegevens beschikbaar.',
-    'De voorbeeldkalender toont alleen december 2026 en maart 2027.',
-  ],
-  da: [
-    'Prøv et eksempel · 15.–20. marts 2027 · 2 gæster',
-    'Der er ingen eksempeldata for disse datoer og dette antal gæster.',
-    'Eksempelkalenderen viser kun december 2026 og marts 2027.',
-  ],
-}[lang]
 ---
 
 <form id="search" class="finder" data-unit={slug} method="dialog">
@@ -59,7 +37,7 @@ const [example, missing, months] = {
     </button>
     <button class="btn" type="submit">
       <Icon name="search" />
-      {t.search}
+      {pages ? (slug ? t.inquire : t.comparison) : t.search}
     </button>
   </div>
   <dialog id="party" aria-labelledby="people-title">
@@ -74,13 +52,16 @@ const [example, missing, months] = {
       <label class="counter">
         {t[key]}
         <select name={key}>
-          {Array.from({ length: max[key] + 1 }, (_, i) =>
-            key === 'adults' && i === 0 ? null : (
-              <option selected={i === (key === 'adults' ? 2 : 0)} value={i}>
-                {i}
-              </option>
-            ),
+          {Array.from(
+            { length: Math.min(max[key], key === 'infants' || key === 'dogs' ? 5 : max[key]) + 1 },
+            (_, i) =>
+              key === 'adults' && i === 0 ? null : (
+                <option selected={i === (key === 'adults' ? 2 : 0)} value={i}>
+                  {i}
+                </option>
+              ),
           )}
+          {(key === 'infants' || key === 'dogs') && <option value="more">6+</option>}
         </select>
       </label>
     ))}
@@ -134,9 +115,19 @@ const [example, missing, months] = {
   <p role="alert" data-invalid></p>
 </form>
 {pages && (
-  <button type="button" class="under fine" id="demo-stay" data-missing={missing} data-months={months}>
-    {example}
-  </button>
+  <p class="house-booking">
+    <a href="https://www.nordsee-buesum-fewo.de/">
+      {
+        {
+          de: 'Live-Preise und Buchung auf der Hausseite',
+          en: 'Live prices and booking on the property website',
+          nl: 'Actuele prijzen en boeken op de website van het huis',
+          da: 'Aktuelle priser og booking på husets hjemmeside',
+        }[lang]
+      }{' '}
+      ↗
+    </a>
+  </p>
 )}
 <div id="results" tabindex="-1">
   <div id="report" role="status"></div>

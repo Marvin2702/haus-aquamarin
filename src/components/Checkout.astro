@@ -1,5 +1,6 @@
 ---
-import { url, staging } from '../lib/routes'
+import { url, staging, direct, pages } from '../lib/routes'
+import { bookingCopy } from '../lib/booking-copy'
 import type { Lang } from '../lib/contract'
 import { strings } from '../lib/strings'
 interface Props {
@@ -10,13 +11,15 @@ const t = strings(lang)
 ---
 
 <section class="wrap checkout">
-  <p class="eyebrow">{staging ? t.sim : t.inquire}</p>
+  <p class="eyebrow">{!pages && staging ? t.sim : direct ? bookingCopy(lang).method : t.inquire}</p>
   <h1>{t.checkout}</h1>
   <a class="back" href={url(lang, 'apartments')}>
     ← {t.change}
   </a>
-  {staging ? (
+  {!pages && staging ? (
     <div id="review" aria-live="polite"></div>
+  ) : direct ? (
+    <div id="direct" aria-live="polite"></div>
   ) : (
     <a class="btn" href={url(lang, 'contact')}>
       {t.inquire}
@@ -24,6 +27,12 @@ const t = strings(lang)
   )}
 </section>
 <script>
+  if (
+    import.meta.env.PUBLIC_STAGING === 'false' &&
+    import.meta.env.PUBLIC_DIRECT_BOOKING === 'true' &&
+    document.getElementById('direct')
+  )
+    void import('../lib/direct-checkout')
   import { units, type Booking, type Quote } from '../lib/contract'
   import { url } from '../lib/routes'
   import {
@@ -31,6 +40,7 @@ const t = strings(lang)
     lang,
     read,
     save,
+    sameTrip,
     range,
     party,
     button,
@@ -51,8 +61,8 @@ const t = strings(lang)
       !!selected &&
       !!selected.price &&
       s.slug === selected.slug &&
-      JSON.stringify(s.trip) === JSON.stringify(selected.trip) &&
-      JSON.stringify(s.trip) === JSON.stringify(read('trip'))
+      sameTrip(s.trip, selected.trip) &&
+      sameTrip(s.trip, read('trip'))
     )
   }
   function empty() {
@@ -189,12 +199,7 @@ const t = strings(lang)
       if (e.persisted && !current()) empty()
     })
     if (!selected || !current()) empty()
-    else if (
-      prev &&
-      prev.slug === selected.slug &&
-      JSON.stringify(selected.trip) === JSON.stringify(prev.trip)
-    )
-      draw(prev)
+    else if (prev && prev.slug === selected.slug && sameTrip(selected.trip, prev.trip)) draw(prev)
     else {
       event('checkout')
       void load()

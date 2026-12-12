@@ -17,6 +17,7 @@ export const infoPages: InfoPage[] = ['guide', 'arrival', 'longstay', 'faq', 'le
 export const pages = import.meta.env?.PUBLIC_PAGES_PREVIEW === 'true'
 export const site = pages ? 'https://marvin2702.github.io' : 'https://www.nordsee-buesum-fewo.de'
 export const staging = pages || import.meta.env?.PUBLIC_STAGING !== 'false'
+export const direct = !staging && import.meta.env?.PUBLIC_DIRECT_BOOKING === 'true'
 export function asset(path: string) {
   const prefix = (import.meta.env?.BASE_URL || '/').replace(/\/$/, '')
   return prefix + path

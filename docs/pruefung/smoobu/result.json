@@ -1,0 +1,1412 @@
+{
+  "at": "2026-12-12T17:58:16.653Z",
+  "policy": "HA-2026-12-12.2",
+  "site": "https://www.nordsee-buesum-fewo.de/",
+  "browser": "160.0.8195.19",
+  "device": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "isMobile": true,
+    "hasTouch": true,
+    "timezoneId": "Europe/Berlin",
+    "serviceWorkers": "block"
+  },
+  "currency": "EUR cents",
+  "arrival": "2027-01-18",
+  "guests": 2,
+  "cases": [
+    {
+      "slug": "saphir",
+      "id": 133655,
+      "nights": 5,
+      "departure": "2027-01-23",
+      "step": "complete",
+      "houseBase": 60000,
+      "engineSearch": 60000,
+      "resultFields": [
+        "apartmentId",
+        "arrivalDate",
+        "departureDate",
+        "adults",
+        "children",
+        "loadForCurrentDate"
+      ],
+      "extras": {
+        "linen": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "dogs": {
+          "max": 2,
+          "min": 0,
+          "initial": 0
+        },
+        "cot": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "chair": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "towels": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "short": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        }
+      },
+      "transferred": {
+        "arrival": true,
+        "departure": true,
+        "adults": true,
+        "separateChildField": false,
+        "maxGuests": 4
+      },
+      "readings": [
+        {
+          "label": "default",
+          "items": [
+            {
+              "key": "base",
+              "cents": 60000
+            }
+          ],
+          "amount": 60000,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 60000,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "oneDog",
+          "items": [
+            {
+              "key": "base",
+              "cents": 60000
+            },
+            {
+              "key": "dogs",
+              "cents": 4600
+            }
+          ],
+          "amount": 64600,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 64600,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "twoDogs",
+          "items": [
+            {
+              "key": "base",
+              "cents": 60000
+            },
+            {
+              "key": "dogs",
+              "cents": 9200
+            }
+          ],
+          "amount": 69200,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 66900,
+          "difference": 2300,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "linen",
+          "items": [
+            {
+              "key": "base",
+              "cents": 60000
+            },
+            {
+              "key": "linen",
+              "cents": 1200
+            },
+            {
+              "key": "dogs",
+              "cents": 9200
+            }
+          ],
+          "amount": 70400,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 68100,
+          "difference": 2300,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "towels",
+          "items": [
+            {
+              "key": "base",
+              "cents": 60000
+            },
+            {
+              "key": "linen",
+              "cents": 1200
+            },
+            {
+              "key": "towels",
+              "cents": 900
+            },
+            {
+              "key": "dogs",
+              "cents": 9200
+            }
+          ],
+          "amount": 71300,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 69000,
+          "difference": 2300,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "cot",
+          "items": [
+            {
+              "key": "base",
+              "cents": 60000
+            },
+            {
+              "key": "linen",
+              "cents": 1200
+            },
+            {
+              "key": "towels",
+              "cents": 900
+            },
+            {
+              "key": "dogs",
+              "cents": 9200
+            },
+            {
+              "key": "cot",
+              "cents": 500
+            }
+          ],
+          "amount": 71800,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 69500,
+          "difference": 2300,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "chair",
+          "items": [
+            {
+              "key": "base",
+              "cents": 60000
+            },
+            {
+              "key": "linen",
+              "cents": 1200
+            },
+            {
+              "key": "towels",
+              "cents": 900
+            },
+            {
+              "key": "dogs",
+              "cents": 9200
+            },
+            {
+              "key": "cot",
+              "cents": 500
+            },
+            {
+              "key": "chair",
+              "cents": 500
+            }
+          ],
+          "amount": 72300,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 70000,
+          "difference": 2300,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        }
+      ],
+      "payment": {
+        "choices": [
+          "Rechnung",
+          "CreditCard",
+          "SEPA debit",
+          "Klarna"
+        ],
+        "selected": "Rechnung"
+      },
+      "buttonNowBook": true
+    },
+    {
+      "slug": "rubin",
+      "id": 133683,
+      "nights": 3,
+      "departure": "2027-01-21",
+      "step": "complete",
+      "houseBase": 27600,
+      "engineSearch": 27600,
+      "resultFields": [
+        "apartmentId",
+        "arrivalDate",
+        "departureDate",
+        "adults",
+        "children",
+        "loadForCurrentDate"
+      ],
+      "extras": {
+        "linen": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "towels": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "dogs": {
+          "max": 2,
+          "min": 0,
+          "initial": 0
+        },
+        "cot": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "chair": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "short": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        }
+      },
+      "transferred": {
+        "arrival": true,
+        "departure": true,
+        "adults": true,
+        "separateChildField": false,
+        "maxGuests": 4
+      },
+      "readings": [
+        {
+          "label": "default",
+          "items": [
+            {
+              "key": "base",
+              "cents": 27600
+            }
+          ],
+          "amount": 27600,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 36100,
+          "difference": -8500,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "oneDog",
+          "items": [
+            {
+              "key": "base",
+              "cents": 27600
+            },
+            {
+              "key": "dogs",
+              "cents": 4600
+            }
+          ],
+          "amount": 32200,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 40700,
+          "difference": -8500,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "shortAdded",
+          "items": [
+            {
+              "key": "base",
+              "cents": 27600
+            },
+            {
+              "key": "dogs",
+              "cents": 4600
+            },
+            {
+              "key": "short",
+              "cents": 8500
+            }
+          ],
+          "amount": 40700,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 40700,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        }
+      ],
+      "payment": {
+        "choices": [
+          "Rechnung",
+          "CreditCard",
+          "SEPA debit",
+          "Klarna"
+        ],
+        "selected": "Rechnung"
+      },
+      "buttonNowBook": true
+    },
+    {
+      "slug": "rubin",
+      "id": 133683,
+      "nights": 5,
+      "departure": "2027-01-23",
+      "step": "complete",
+      "houseBase": 46000,
+      "engineSearch": 46000,
+      "resultFields": [
+        "apartmentId",
+        "arrivalDate",
+        "departureDate",
+        "adults",
+        "children",
+        "loadForCurrentDate"
+      ],
+      "extras": {
+        "linen": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "towels": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "dogs": {
+          "max": 2,
+          "min": 0,
+          "initial": 0
+        },
+        "cot": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "chair": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "short": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        }
+      },
+      "transferred": {
+        "arrival": true,
+        "departure": true,
+        "adults": true,
+        "separateChildField": false,
+        "maxGuests": 4
+      },
+      "readings": [
+        {
+          "label": "default",
+          "items": [
+            {
+              "key": "base",
+              "cents": 46000
+            }
+          ],
+          "amount": 46000,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 46000,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "oneDog",
+          "items": [
+            {
+              "key": "base",
+              "cents": 46000
+            },
+            {
+              "key": "dogs",
+              "cents": 4600
+            }
+          ],
+          "amount": 50600,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 50600,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "twoDogs",
+          "items": [
+            {
+              "key": "base",
+              "cents": 46000
+            },
+            {
+              "key": "dogs",
+              "cents": 9200
+            }
+          ],
+          "amount": 55200,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 52900,
+          "difference": 2300,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        }
+      ],
+      "payment": {
+        "choices": [
+          "Rechnung",
+          "CreditCard",
+          "SEPA debit",
+          "Klarna"
+        ],
+        "selected": "Rechnung"
+      },
+      "buttonNowBook": true
+    },
+    {
+      "slug": "opal",
+      "id": 133658,
+      "nights": 5,
+      "departure": "2027-01-23",
+      "step": "complete",
+      "houseBase": 37500,
+      "engineSearch": 37500,
+      "resultFields": [
+        "apartmentId",
+        "arrivalDate",
+        "departureDate",
+        "adults",
+        "children",
+        "loadForCurrentDate"
+      ],
+      "extras": {
+        "linen": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "towels": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "dogs": {
+          "max": 2,
+          "min": 0,
+          "initial": 0
+        },
+        "cot": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "chair": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "short": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        }
+      },
+      "transferred": {
+        "arrival": true,
+        "departure": true,
+        "adults": true,
+        "separateChildField": false,
+        "maxGuests": 4
+      },
+      "readings": [
+        {
+          "label": "default",
+          "items": [
+            {
+              "key": "base",
+              "cents": 37500
+            }
+          ],
+          "amount": 37500,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 37500,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "oneDog",
+          "items": [
+            {
+              "key": "base",
+              "cents": 37500
+            },
+            {
+              "key": "dogs",
+              "cents": 4600
+            }
+          ],
+          "amount": 42100,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 42100,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "twoDogs",
+          "items": [
+            {
+              "key": "base",
+              "cents": 37500
+            },
+            {
+              "key": "dogs",
+              "cents": 9200
+            }
+          ],
+          "amount": 46700,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 44400,
+          "difference": 2300,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        }
+      ],
+      "payment": {
+        "choices": [
+          "Rechnung",
+          "CreditCard",
+          "SEPA debit",
+          "Klarna"
+        ],
+        "selected": "Rechnung"
+      },
+      "buttonNowBook": true
+    },
+    {
+      "slug": "tuerkis",
+      "id": 133656,
+      "nights": 5,
+      "departure": "2027-01-23",
+      "step": "complete",
+      "houseBase": 60000,
+      "engineSearch": 60000,
+      "resultFields": [
+        "apartmentId",
+        "arrivalDate",
+        "departureDate",
+        "adults",
+        "children",
+        "loadForCurrentDate"
+      ],
+      "extras": {
+        "linen": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "towels": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "dogs": {
+          "max": 2,
+          "min": 0,
+          "initial": 0
+        },
+        "cot": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "chair": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "short": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        }
+      },
+      "transferred": {
+        "arrival": true,
+        "departure": true,
+        "adults": true,
+        "separateChildField": false,
+        "maxGuests": 4
+      },
+      "readings": [
+        {
+          "label": "default",
+          "items": [
+            {
+              "key": "base",
+              "cents": 60000
+            }
+          ],
+          "amount": 60000,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 60000,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "oneDog",
+          "items": [
+            {
+              "key": "base",
+              "cents": 60000
+            },
+            {
+              "key": "dogs",
+              "cents": 4600
+            }
+          ],
+          "amount": 64600,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 64600,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "twoDogs",
+          "items": [
+            {
+              "key": "base",
+              "cents": 60000
+            },
+            {
+              "key": "dogs",
+              "cents": 9200
+            }
+          ],
+          "amount": 69200,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 66900,
+          "difference": 2300,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        }
+      ],
+      "payment": {
+        "choices": [
+          "Rechnung",
+          "CreditCard",
+          "SEPA debit",
+          "Klarna"
+        ],
+        "selected": "Rechnung"
+      },
+      "buttonNowBook": true
+    },
+    {
+      "slug": "topas",
+      "id": 133657,
+      "nights": 5,
+      "departure": "2027-01-23",
+      "step": "complete",
+      "houseBase": 45000,
+      "engineSearch": 45000,
+      "resultFields": [
+        "apartmentId",
+        "arrivalDate",
+        "departureDate",
+        "adults",
+        "children",
+        "loadForCurrentDate"
+      ],
+      "extras": {
+        "linen": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "towels": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "dogs": {
+          "max": 2,
+          "min": 0,
+          "initial": 0
+        },
+        "cot": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "chair": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "short": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        }
+      },
+      "transferred": {
+        "arrival": true,
+        "departure": true,
+        "adults": true,
+        "separateChildField": false,
+        "maxGuests": 5
+      },
+      "readings": [
+        {
+          "label": "default",
+          "items": [
+            {
+              "key": "base",
+              "cents": 45000
+            }
+          ],
+          "amount": 45000,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 45000,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "oneDog",
+          "items": [
+            {
+              "key": "base",
+              "cents": 45000
+            },
+            {
+              "key": "dogs",
+              "cents": 4600
+            }
+          ],
+          "amount": 49600,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 49600,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "twoDogs",
+          "items": [
+            {
+              "key": "base",
+              "cents": 45000
+            },
+            {
+              "key": "dogs",
+              "cents": 9200
+            }
+          ],
+          "amount": 54200,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 51900,
+          "difference": 2300,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        }
+      ],
+      "payment": {
+        "choices": [
+          "Rechnung",
+          "CreditCard",
+          "SEPA debit",
+          "Klarna"
+        ],
+        "selected": "Rechnung"
+      },
+      "buttonNowBook": true
+    },
+    {
+      "slug": "bernstein",
+      "id": 133660,
+      "nights": 5,
+      "departure": "2027-01-23",
+      "step": "complete",
+      "houseBase": 34500,
+      "engineSearch": 34500,
+      "resultFields": [
+        "apartmentId",
+        "arrivalDate",
+        "departureDate",
+        "adults",
+        "children",
+        "loadForCurrentDate"
+      ],
+      "extras": {
+        "linen": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "towels": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "dogs": {
+          "max": 2,
+          "min": 0,
+          "initial": 0
+        },
+        "cot": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "short": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "chair": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        }
+      },
+      "transferred": {
+        "arrival": true,
+        "departure": true,
+        "adults": true,
+        "separateChildField": false,
+        "maxGuests": 2
+      },
+      "readings": [
+        {
+          "label": "default",
+          "items": [
+            {
+              "key": "base",
+              "cents": 34500
+            }
+          ],
+          "amount": 34500,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 34500,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "oneDog",
+          "items": [
+            {
+              "key": "base",
+              "cents": 34500
+            },
+            {
+              "key": "dogs",
+              "cents": 4600
+            }
+          ],
+          "amount": 39100,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 39100,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "twoDogs",
+          "items": [
+            {
+              "key": "base",
+              "cents": 34500
+            },
+            {
+              "key": "dogs",
+              "cents": 9200
+            }
+          ],
+          "amount": 43700,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 41400,
+          "difference": 2300,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        }
+      ],
+      "payment": {
+        "choices": [
+          "Rechnung",
+          "CreditCard",
+          "SEPA debit",
+          "Klarna"
+        ],
+        "selected": "Rechnung"
+      },
+      "buttonNowBook": true
+    },
+    {
+      "slug": "smaragd",
+      "id": 133659,
+      "nights": 5,
+      "departure": "2027-01-23",
+      "step": "complete",
+      "houseBase": 34500,
+      "engineSearch": 34500,
+      "resultFields": [
+        "apartmentId",
+        "arrivalDate",
+        "departureDate",
+        "adults",
+        "children",
+        "loadForCurrentDate"
+      ],
+      "extras": {
+        "linen": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "towels": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "dogs": {
+          "max": 2,
+          "min": 0,
+          "initial": 0
+        },
+        "cot": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "short": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "chair": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        }
+      },
+      "transferred": {
+        "arrival": true,
+        "departure": true,
+        "adults": true,
+        "separateChildField": false,
+        "maxGuests": 2
+      },
+      "readings": [
+        {
+          "label": "default",
+          "items": [
+            {
+              "key": "base",
+              "cents": 34500
+            }
+          ],
+          "amount": 34500,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 34500,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "oneDog",
+          "items": [
+            {
+              "key": "base",
+              "cents": 34500
+            },
+            {
+              "key": "dogs",
+              "cents": 4600
+            }
+          ],
+          "amount": 39100,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 39100,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "twoDogs",
+          "items": [
+            {
+              "key": "base",
+              "cents": 34500
+            },
+            {
+              "key": "dogs",
+              "cents": 9200
+            }
+          ],
+          "amount": 43700,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 41400,
+          "difference": 2300,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        }
+      ],
+      "payment": {
+        "choices": [
+          "Rechnung",
+          "CreditCard",
+          "SEPA debit",
+          "Klarna"
+        ],
+        "selected": "Rechnung"
+      },
+      "buttonNowBook": true
+    },
+    {
+      "slug": "tuerkis",
+      "id": 133656,
+      "nights": 3,
+      "departure": "2027-01-21",
+      "step": "complete",
+      "houseBase": 36000,
+      "engineSearch": 36000,
+      "resultFields": [
+        "apartmentId",
+        "arrivalDate",
+        "departureDate",
+        "adults",
+        "children",
+        "loadForCurrentDate"
+      ],
+      "extras": {
+        "linen": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "towels": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "dogs": {
+          "max": 2,
+          "min": 0,
+          "initial": 0
+        },
+        "cot": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "chair": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "short": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        }
+      },
+      "transferred": {
+        "arrival": true,
+        "departure": true,
+        "adults": true,
+        "separateChildField": false,
+        "maxGuests": 4
+      },
+      "readings": [
+        {
+          "label": "default",
+          "items": [
+            {
+              "key": "base",
+              "cents": 36000
+            }
+          ],
+          "amount": 36000,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 44500,
+          "difference": -8500,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "oneDog",
+          "items": [
+            {
+              "key": "base",
+              "cents": 36000
+            },
+            {
+              "key": "dogs",
+              "cents": 4600
+            }
+          ],
+          "amount": 40600,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 49100,
+          "difference": -8500,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "shortAdded",
+          "items": [
+            {
+              "key": "base",
+              "cents": 36000
+            },
+            {
+              "key": "dogs",
+              "cents": 4600
+            },
+            {
+              "key": "short",
+              "cents": 8500
+            }
+          ],
+          "amount": 49100,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 49100,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        }
+      ],
+      "payment": {
+        "choices": [
+          "Rechnung",
+          "CreditCard",
+          "SEPA debit",
+          "Klarna"
+        ],
+        "selected": "Rechnung"
+      },
+      "buttonNowBook": true
+    },
+    {
+      "slug": "rubin",
+      "id": 133683,
+      "nights": 4,
+      "departure": "2027-01-22",
+      "step": "complete",
+      "houseBase": 36800,
+      "engineSearch": 36800,
+      "resultFields": [
+        "apartmentId",
+        "arrivalDate",
+        "departureDate",
+        "adults",
+        "children",
+        "loadForCurrentDate"
+      ],
+      "extras": {
+        "linen": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "towels": {
+          "max": 5,
+          "min": 0,
+          "initial": 0
+        },
+        "dogs": {
+          "max": 2,
+          "min": 0,
+          "initial": 0
+        },
+        "cot": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "chair": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        },
+        "short": {
+          "max": 1,
+          "min": 0,
+          "initial": 0
+        }
+      },
+      "transferred": {
+        "arrival": true,
+        "departure": true,
+        "adults": true,
+        "separateChildField": false,
+        "maxGuests": 4
+      },
+      "readings": [
+        {
+          "label": "default",
+          "items": [
+            {
+              "key": "base",
+              "cents": 36800
+            }
+          ],
+          "amount": 36800,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 45300,
+          "difference": -8500,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "oneDog",
+          "items": [
+            {
+              "key": "base",
+              "cents": 36800
+            },
+            {
+              "key": "dogs",
+              "cents": 4600
+            }
+          ],
+          "amount": 41400,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 49900,
+          "difference": -8500,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        },
+        {
+          "label": "shortAdded",
+          "items": [
+            {
+              "key": "base",
+              "cents": 36800
+            },
+            {
+              "key": "dogs",
+              "cents": 4600
+            },
+            {
+              "key": "short",
+              "cents": 8500
+            }
+          ],
+          "amount": 49900,
+          "visible": true,
+          "selection": true,
+          "expectedStay": 49900,
+          "difference": 0,
+          "separateLocalTax": null,
+          "matchesWithSeparateTax": false
+        }
+      ],
+      "payment": {
+        "choices": [
+          "Rechnung",
+          "CreditCard",
+          "SEPA debit",
+          "Klarna"
+        ],
+        "selected": "Rechnung"
+      },
+      "buttonNowBook": true
+    }
+  ],
+  "languages": {
+    "de-DE": {
+      "search": "Suche",
+      "germanShortStay": true
+    },
+    "en-GB": {
+      "search": "Search",
+      "germanShortStay": true
+    },
+    "nl-NL": {
+      "search": "zoek",
+      "germanShortStay": true
+    },
+    "da-DK": {
+      "search": "Search",
+      "germanShortStay": true
+    }
+  },
+  "transactionTested": false
+}

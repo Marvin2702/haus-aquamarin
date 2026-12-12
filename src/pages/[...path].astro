@@ -5,6 +5,7 @@ import { langs } from '../lib/contract'
 import { homes } from '../data/homes'
 import { infoMeta } from '../data/info'
 import { strings } from '../lib/strings'
+import Search from '../components/Search.astro'
 import Listing from '../components/Listing.astro'
 import Detail from '../components/Detail.astro'
 import Checkout from '../components/Checkout.astro'
@@ -17,6 +18,7 @@ import Info from '../components/Info.astro'
 import '../styles/global.css'
 import '../styles/trip.css'
 import '../styles/reflow.css'
+import '../styles/booking-strip.css'
 export const prerender = true
 export function getStaticPaths() {
   return routes
@@ -41,13 +43,7 @@ const heading = unit
     : page === 'home'
       ? t.intro
       : t[page as 'contact' | 'apartments' | 'checkout']
-const preview = {
-  de: ['Vorschau', 'Beispielpreise und Belegung zur Ansicht. Keine echte Buchung möglich.'],
-  en: ['Preview', 'Sample prices and availability. No real bookings can be made.'],
-  nl: ['Voorbeeld', 'Voorbeeldprijzen en beschikbaarheid. Je kunt hier niet echt boeken.'],
-  da: ['Forhåndsvisning', 'Eksempler på priser og ledighed. Du kan ikke booke her.'],
-}[lang]
-const title = (pages ? preview[0] + ' · ' : '') + heading + ' | Haus Aquamarin'
+const title = heading + ' | Haus Aquamarin'
 const desc = unit?.description[lang] || (info ? infoMeta[info].description[lang] : t.intro + '. ' + t.sub)
 const canonical = site + url(lang, page),
   ogImage = site + (unit?.photos[0].src || asset('/kueste.webp'))
@@ -107,13 +103,15 @@ const schema = {
     )}
   </head>
   <body>
-    {pages && (
-      <p class="pages-note">
-        <strong>{preview[0]}</strong> · {preview[1]}
-      </p>
-    )}
     <Nav {lang} {page} />
     <main id="main">
+      {(page === 'home' || page === 'apartments') && (
+        <div class="booking-strip">
+          <div class="wrap">
+            <Search {lang} />
+          </div>
+        </div>
+      )}
       {page === 'home' && <Coast {lang} />}
       {(page === 'home' || page === 'apartments') && <Listing {lang} home={page === 'home'} />}
       {page === 'home' && <Host {lang} />}
@@ -128,7 +126,18 @@ const schema = {
         is:inline
         type="application/json"
         id="translations"
-        set:html={JSON.stringify(t).replaceAll('<', '\\u003c')}
+        set:html={JSON.stringify(
+          staging && !pages
+            ? t
+            : {
+                ...t,
+                sim: undefined,
+                fixture: undefined,
+                book: undefined,
+                consent: undefined,
+                simulated: undefined,
+              },
+        ).replaceAll('<', '\\u003c')}
       ></script>
     )}
     <script>

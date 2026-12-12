@@ -2,7 +2,7 @@ import type { Lang, Trip, Price } from './contract'
 import type { Strings } from './strings'
 export const lang = document.documentElement.lang as Lang
 export const t: Strings = JSON.parse(document.getElementById('translations')!.textContent!)
-const storagePrefix = import.meta.env.PUBLIC_PAGES_PREVIEW === 'true' ? 'aq:pages:' : 'aq:'
+const storagePrefix = import.meta.env.PUBLIC_PAGES_PREVIEW === 'true' ? 'aq:share:' : 'aq:'
 export const get = <T extends HTMLElement = HTMLElement>(s: string, parent: ParentNode = document) =>
   parent.querySelector<T>(s)!
 export const read = <T>(key: string): T | null => {
@@ -30,6 +30,14 @@ export const date = (iso: string) =>
   )
 export const shift = (d: string, n: number) =>
   new Date(Date.parse(d) + 86400000 * n).toISOString().slice(0, 10)
+export function sameTrip(a?: Trip | null, b?: Trip | null) {
+  return (
+    !!a &&
+    !!b &&
+    Object.keys(a).length === Object.keys(b).length &&
+    (Object.keys(a) as (keyof Trip)[]).every((k) => a[k] === b[k])
+  )
+}
 export const count = (r: Trip) => r.adults + r.teens + r.children + r.infants
 export function group(r: Trip) {
   const n = count(r)
@@ -47,17 +55,17 @@ export const party = (r: Trip) =>
     .map((k) => r[k] + ' × ' + (k === 'dogs' && r[k] === 1 ? t.dog : t[k]))
     .join(' · ')
 export async function post<T>(action: string, payload: unknown, signal?: AbortSignal): Promise<T> {
-  if (import.meta.env.PUBLIC_PAGES_PREVIEW === 'true') {
-    const { demoPost } = await import('./pages-demo')
-    signal?.throwIfAborted()
-    return (await demoPost(action, payload)) as T
-  }
+  if (import.meta.env.PUBLIC_PAGES_PREVIEW === 'true') throw Error('static')
   const res = await fetch('/api/' + action, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
     signal: signal || AbortSignal.timeout(18000),
   })
+  if (!res.ok && action === 'direct' && res.status === 422) {
+    const cause = await res.json()
+    throw Error(cause.error === 'incomplete_price' ? 'incomplete_price' : '422')
+  }
   if (!res.ok) throw Error(String(res.status))
   return res.json()
 }

@@ -1,31 +1,23 @@
-# Haus Aquamarin zur Veröffentlichung vorbereiten
+# Haus Aquamarin · Was ein Gast heute tun kann
 
-Stand 12. Dezember 2026. Die [GitHub-Vorschau](https://marvin2702.github.io/haus-aquamarin/) dient zur gemeinsamen Durchsicht. Zum Testen auf „Beispiel testen“ klicken. Die angezeigten Preise und freien Termine stammen aus einer Aufzeichnung.
+**Stand 12. Dezember 2026. Die [GitHub-Vorschau](https://marvin2702.github.io/haus-aquamarin/) ist zum Teilen vorgesehen. Für den Wechsel der Hausdomain gilt No-Go.** Der [bisherige Buchungsweg](https://www.nordsee-buesum-fewo.de/) bleibt erhalten. Die Freigabe für Quellcode und Vorschau umfasst keine echte Transaktion.
 
-## Empfehlung für den ersten Start auf www.nordsee-buesum-fewo.de
+| Ziel | System und Ergebnis | Stand |
+|---|---|---|
+| Sofort zur passenden Wohnung | [Mobil](pruefung/start-390.png) und [Desktop](pruefung/start-1440.png) zeigen die Suchmaske direkt unter der Navigation. Sieben Kacheln mit Originalfotos, Belegung, Betten, Etage und Außenbereich. [Kompakte Liste](pruefung/live-liste.png) zum Preisvergleich. | Umsetzung geprüft |
+| Preise ohne zusätzliche Eingabe | Die [lokale Kundenansicht](http://127.0.0.1:4336/) holt nach Auswahl des Zeitraums automatisch Daten vom Hausdienst. [Sieben Treffer](pruefung/live-suche.json) für 15.–20.12.2026, zwei Erwachsene und ein Hund. Saphir 629,60 €, Rubin 540,60 € inkl. Abgabe. [Bild](pruefung/live-desktop.png) | Live-Lesen geprüft, Preise vorläufig |
+| Öffentlich teilen | GitHub darf den Hausdienst derzeit nicht direkt lesen. Der Link zur bisherigen Buchungsseite funktioniert ohne vorherige Datumseingabe. Dort die Reise auswählen. Alternativ übernimmt der lokale Mailentwurf die Auswahl für Iris. Keine erfundenen Daten, keine Formularübermittlung auf GitHub. | Statisch, ohne Direktabschluss |
+| Gesamtkosten und Alternative verstehen | Im festen Testsystem am 09.12.2026 entsprachen 483,40 € für Saphir, 429,40 € für Rubin und [523 € für Türkis vor Silvester](pruefung/alternative.png) dem Soll. [Unabhängige Prüfung](Gasttest-Agent.md) | Simuliert, 0/5 echte Testgäste |
+| Büsum planen | [Karte und Meine Reise](Reise.md) mit 25 Zielen, Merkliste und Verknüpfungen zu Wohnungen. Reisedaten bleiben im selben Tab erhalten. | Vier Sprachen geprüft |
+| Einmal buchen, bezahlen und Bestätigung erhalten | Der [neue Abschluss](pruefung/direkt-formular.png) prüft Preis und Zustimmung erneut. [Anbieterabgleich](Smoobu.md) zeigte bei zwei Hunden 23 € zu viel je Wohnung und fehlende 85 € bei drei Kurzreisefällen. Bisher kein realer Beleg für Eintrag, Sperre, Nachricht, Zahlung oder Rückabwicklung. | Gesperrt |
 
-Die Website zeigt aktuelle Verfügbarkeiten und Preise. Gäste stellen eine unverbindliche Anfrage per Telefon oder E-Mail. Iris bestätigt die Buchung separat. Der bisherige Onlineabschluss würde dabei entfallen, falls er nicht als eigener geprüfter Weg erhalten bleibt. Vor dem Wechsel entscheiden, ob das akzeptabel ist.
+## Was den Start noch blockiert
 
-## Entscheidungen mit Iris
+1. **Marvin oder Iris** stellt den Zugriff auf Smoobu und IONOS in einem geschützten Serverprofil bereit und nennt ausschließlich den Zugriffsweg. Für den ersten lesenden Abgleich sind Smoobu-Kundenkennung, API-Schlüssel und Signaturgeheimnis im Laufzeitprofil sowie Einsicht in Kanal, Preise, Nachrichten und Buchungseinstellungen nötig. Bei IONOS zuerst Vertrag, Node-Unterstützung, HTTPS, persistenten Speicher und Wiederherstellung einsehen. Keine Zugangsdaten im Chat oder Git. [Variablen](../.env.example)
+2. **Iris und technische Betreuung** gleichen die Gebühren, den Preis je Wohnung, Kontoinhaber und Bankverbindung, Überweisung, Kurabgabe und automatischen Versand im Konto ab. Nur ein Bestätigungsweg. Für Abreisen nach dem 07.01.2027 fehlt der belastbare [amtliche Tarif](Preise.md). Vor dem Wechsel sind [Rechtsprüfung](Recht.md), Rechte und die Erreichbarkeit des freigegebenen Postfachs zu bestätigen. Google-Rezensionen benötigen getrennt einen freigegebenen Places-Zugang und das verifizierte Profil. Sie blockieren keine Buchung.
+3. **Marvin und Iris** geben nach dem Abgleich einen konkret bezifferten Test und seine Rückabwicklung frei. Vorher Saphir und Termin frisch prüfen und Empfänger, Betrag, Zahlung und Storno schriftlich festhalten. Bevorzugt im Anbieter-Testkonto. Erst anschließend die gleiche Abnahme für Rubin und die weiteren Wohnungen. Jede Anbieterreferenz, Kalender- und Kanalblockierung, Bestätigung und Zahlung separat kontrollieren.
+4. **Technische Betreuung** prüft geschütztes Staging, Sicherung und Wiederherstellung. **Marvin** gibt den Wechsel und die Rückkehr bei Fehlern ausdrücklich frei. Dann Domain, HTTPS, Weiterleitungen, alle Buchungswege und Zahlungsstände nach [Betriebsplan](Betrieb.md) prüfen. Alte Buchungen und Referenzen bleiben bestehen.
 
-| Offen | Was vor dem Wechsel zu bestätigen ist |
-|---|---|
-| Anfragen | Welches Postfach bekommt Anfragen? In den Unterlagen stehen `iris_borck@mac.com` und `kontakt@nordsee-buesum-fewo.de`. Die gewählte Adresse und die Telefonnummer auf einem Handy testen. |
-| Preise und Belegung | Für jede der sieben Wohnungen den Preis in Smoobu mit der Website vergleichen. Je einen Aufenthalt mit vier und fünf Nächten, Hund und weiteren Gästen prüfen. 85 € Kurzreisezuschlag für ein bis vier Nächte, Endreinigung, Wäsche, Hundekosten und weitere Extras müssen jeweils genau einmal enthalten sein. Zahl der Kleinkinder, Babybetten und Hunde bestätigen. |
-| Storno und Zahlung | In der Vorschau gelten an Tag 29 bis 15 vor Anreise 50 %, im neueren Entwurf 90 %. Festlegen, welche Extras in die Berechnung einfließen. Anzahlung, Restzahlung und Zahlarten freigeben. |
-| Kurabgabe | Tarif und Einzug für Aufenthalte ab 8. Januar 2027 klären. Der geprüfte Datenbestand endet am 7. Januar. Bis zur Klärung weist die Website die Abgabe separat aus. |
-| Inhalte | Wohnungsangaben und Bilder in allen vier Sprachen abnehmen. Nutzungsrechte, Kontakt, Impressum, Datenschutz und Buchungsbedingungen prüfen. Namentliche Gästestimmen bleiben in der GitHub-Vorschau ausgeblendet. Für die Hausdomain die Freigabe belegen oder die Zitate entfernen. |
+**Kostenstand** · Die Preise für sieben Einheiten bei [Smoobu](https://www.smoobu.com/de/preise/) und das tatsächliche [IONOS-Paket](https://www.ionos.de/server/server-mieten) sind nur im Vertrag belastbar. Keine neuen Bestellungen. Optionaler [Google-Places-Tarif](https://developers.google.com/maps/billing-and-pricing/pricing) für Place Details Enterprise + Atmosphere mit 1.000 kostenlosen Abrufen pro Monat, danach in der ersten Preisstufe 25 USD je 1.000. Abrechnung vor Aktivierung prüfen. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) bleibt auf die Vorschau beschränkt.
 
-## Technischer Wechsel
-
-1. Zugang zur Domainverwaltung und zum Hosting über eine gesicherte Freigabe bereitstellen. Beim Hoster prüfen, ob der Tarif einen dauerhaft laufenden Node-24-Prozess, HTTPS und dauerhaften Speicher unterstützt. Die bestehenden IONOS-Schnittstellen für die Suche prüfen.
-2. Bisherige Website, DNS-Ziele und Weiterleitungen sichern. Das neue Release zuerst unter geschützter Testadresse im Anfragemodus prüfen. Die Startseite, alle Wohnungen, Preise, Sprachen und Kontaktwege auf iPhone und Android testen. Der geplante [Test mit fünf Gästen](Smartphone-Test.md) ist offen.
-3. Nach Freigabe auf die Hausdomain umschalten. Alte Links, HTTPS, Suchmaschinenfreigabe, Sitemap, Suche und Kontakt erneut kontrollieren. Bei falschen Preisen oder einem Ausfall auf den gesicherten Stand zurückschalten.
-
-## Wenn Gäste sofort verbindlich buchen sollen
-
-Vor dem Wechsel einen Buchungsweg auswählen. Beim Smoobu-Abschluss muss der Endpreis einschließlich aller Zuschläge durchgehend stimmen. Für einen eigenen Abschluss fehlt noch die produktive Anbindung für Reservierungen. Die Browser-Simulation kann diesen Schritt nicht übernehmen.
-
-Beide Wege brauchen einen ausdrücklich freigegebenen Test von Reservierung, Rückprüfung im Kalender, Doppelbuchungsschutz, Bestätigung und Stornierung. Bei Onlinezahlung zusätzlich Zahlung und Rückerstattung abgleichen. Im bisherigen Verlauf fehlten beim Preis für Saphir zunächst 85 € Pflichtzuschlag. Dieser Testfall gehört vor Freigabe erneut geprüft.
-
-[Preisfälle und Regelstände](Preise.md) · [Abnahmebericht](Abnahme.md) · [Betrieb und Rückkehrplan](Betrieb.md)
+[Technische Abnahme und Nachweise](Abnahme.md) · [Kurzleitfaden für Iris](Betrieb.md) · [Test mit Gästen](Smartphone-Test.md)

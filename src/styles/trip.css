@@ -51,6 +51,34 @@ textarea {
 .counter select {
   min-width: 72px;
 }
+.counter input[type='number'] {
+  width: 6rem;
+}
+#direct form {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1.75rem;
+  min-width: 0;
+}
+#direct form > label:not(.agreement) {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+#direct input:not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+}
+#direct .agreement {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+#direct .agreement input {
+  flex-shrink: 0;
+  width: 1.35rem;
+  height: 1.35rem;
+}
 summary {
   font-weight: 710;
   color: var(--sea);

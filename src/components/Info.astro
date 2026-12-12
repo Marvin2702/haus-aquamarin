@@ -1,11 +1,13 @@
 ---
 import { homes } from '../data/homes'
-import { country, infoLabels as labels, infoMeta, sections, walks, walkTitle, walkNote } from '../data/info'
+import { country, infoLabels as labels, infoMeta, sections, walkTitle, walkNote } from '../data/info'
 import { asset, url, staging } from '../lib/routes'
 import type { InfoPage, Lang, Slug } from '../lib/contract'
 import { VERSION } from '../server/pricing'
 import Icon from './Icon.astro'
 import '../styles/info.css'
+import { labels as travel, places, walking, driving } from '../data/travel'
+import TravelGuide from './TravelGuide.astro'
 
 interface Props {
   lang: Lang
@@ -32,20 +34,17 @@ const lounge = homes.find((h) => h.slug === 'saphir')?.photos[0]
     <div>
       <p class="eyebrow">{guide ? labels.guide[lang] : 'Haus Aquamarin'} · Büsum</p>
       <h1>{meta.title[lang]}</h1>
-      {page !== 'legal' && <p class="ha-info-intro">{meta.description[lang]}</p>}
+      {page !== 'legal' && (
+        <p class="ha-info-intro">
+          {guide ? travel.lead[lang].replace('{n}', String(places.length)) : meta.description[lang]}
+        </p>
+      )}
       {legal && (
         <p class="ha-info-date">
           {staging && page !== 'legal' && <span>{labels.notice[lang]} · </span>}
           {labels.version[lang]}
           {page === 'terms' && ' · ' + VERSION}
         </p>
-      )}
-      {guide && (
-        <nav class="ha-info-nav" aria-label={labels.index[lang]}>
-          {items.map((item) => (
-            <a href={'#' + item.id}>{item.short?.[lang]}</a>
-          ))}
-        </nav>
       )}
     </div>
     {arrival && (
@@ -72,6 +71,19 @@ const lounge = homes.find((h) => h.slug === 'saphir')?.photos[0]
     )}
   </div>
   {guide && (
+    <>
+      <TravelGuide {lang} />
+      <h2 class="travel-tips-title" id="tipps">
+        {travel.tips[lang]}
+      </h2>
+      <nav class="ha-info-nav" aria-label={labels.index[lang]}>
+        {items.map((item) => (
+          <a href={'#' + item.id}>{item.short?.[lang]}</a>
+        ))}
+      </nav>
+    </>
+  )}
+  {guide && (
     <img
       class="ha-info-landscape"
       src={asset('/kueste-klein.webp')}
@@ -80,7 +92,8 @@ const lounge = homes.find((h) => h.slug === 'saphir')?.photos[0]
       alt={labels.image[lang]}
       srcset={asset('/kueste-klein.webp') + ' 960w, ' + asset('/kueste.webp') + ' 2048w'}
       sizes="(max-width: 1400px) 92vw, 1280px"
-      fetchpriority="high"
+      loading="lazy"
+      decoding="async"
     />
   )}
   <div class="ha-info-list">
@@ -156,18 +169,35 @@ const lounge = homes.find((h) => h.slug === 'saphir')?.photos[0]
       )
     })}
   </div>
-  {arrival && (
-    <section class="ha-info-walks">
+  {(guide || arrival) && (
+    <section class="ha-info-walks" id="wege">
       <div>
         <h2>{walkTitle[lang]}</h2>
         <p>{walkNote[lang]}</p>
+        <a class="under" href={guide ? url(lang, 'arrival') : url(lang, 'guide') + '#ausfluege'}>
+          {guide ? travel.arrival[lang] : travel.group[lang]} <Icon name="right" size={18} />
+        </a>
       </div>
       <dl>
-        {walks.map(([destination, distance, minutes]) => (
+        {walking.map(([destination, distance, minutes]) => (
           <div>
             <dt>{destination[lang]}</dt>
             <dd>
               {distance} · {minutes} min
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div>
+        <h2>{travel.drive[lang]}</h2>
+        <p>{travel.driveNote[lang]}</p>
+      </div>
+      <dl>
+        {driving.map(([destination, metres, minutes]) => (
+          <div>
+            <dt>{destination[lang]}</dt>
+            <dd>
+              {(metres / 1000).toLocaleString(lang)} km · {minutes} min
             </dd>
           </div>
         ))}

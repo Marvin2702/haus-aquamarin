@@ -85,7 +85,12 @@ export class Metrics {
   }
 
   // Deliberately unreachable from the preview simulator and the public API.
-  verifiedDirect(readBack: VerifiedReservation, websiteChannel: number, session?: string) {
+  verifiedDirect(
+    readBack: VerifiedReservation,
+    websiteChannel: number,
+    session?: string,
+    sessionHash?: string,
+  ) {
     if (
       this.mode !== 'live' ||
       readBack.source !== 'smoobu' ||
@@ -104,7 +109,11 @@ export class Metrics {
         `INSERT OR IGNORE INTO confirmed(reference_hash, day, session_key)
       VALUES (?, ?, (SELECT key FROM sessions WHERE key = ? AND mode = 'live'))`,
       )
-      .run(hash('smoobu/' + readBack.id), day, session ? this.key(session) : null)
+      .run(
+        hash('smoobu/' + readBack.id),
+        day,
+        session ? this.key(session) : sessionHash && /^[a-f0-9]{64}$/.test(sessionHash) ? sessionHash : null,
+      )
     return result.changes === 1
   }
 

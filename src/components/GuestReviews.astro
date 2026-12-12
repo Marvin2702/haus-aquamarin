@@ -1,0 +1,170 @@
+---
+import { pages, url } from '../lib/routes'
+import type { Lang } from '../lib/contract'
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const enabled = !pages && import.meta.env.PUBLIC_GOOGLE_REVIEWS === 'true'
+const [title, open, action, note, failure, source, flag, privacy, terms] = {
+  de: [
+    'Was Gäste erzählen',
+    'Bewertungen auf Google Maps',
+    'Gästestimmen laden',
+    'Wir prüfen nicht, ob die Bewertenden hier übernachtet haben. Erst auf Klick laden wir bis zu fünf Bewertungen nach Relevanz. Google erhält beim Laden der Profilbilder deine IP-Adresse.',
+    'Gerade sind keine Bewertungen abrufbar.',
+    'Original ansehen',
+    'Melden',
+    'Datenschutz',
+    'Nutzungsbedingungen',
+  ],
+  en: [
+    'Guest reviews',
+    'Reviews on Google Maps',
+    'Load guest reviews',
+    'We do not verify whether reviewers stayed here. Load up to five reviews by relevance. Google receives your IP address when loading profile photos.',
+    'Reviews are currently unavailable.',
+    'View original',
+    'Report',
+    'Privacy',
+    'Terms',
+  ],
+  nl: [
+    'Wat gasten vertellen',
+    'Recensies op Google Maps',
+    'Recensies laden',
+    'We controleren niet of de recensenten hier hebben overnacht. Laad maximaal vijf recensies op relevantie. Google ontvangt je IP-adres bij het laden van profielfoto’s.',
+    'Recensies zijn nu niet beschikbaar.',
+    'Origineel bekijken',
+    'Melden',
+    'Privacy',
+    'Voorwaarden',
+  ],
+  da: [
+    'Hvad gæsterne fortæller',
+    'Anmeldelser på Google Maps',
+    'Hent anmeldelser',
+    'Vi kontrollerer ikke, om anmelderne har overnattet her. Hent op til fem anmeldelser efter relevans. Google modtager din IP-adresse ved indlæsning af profilbilleder.',
+    'Anmeldelserne er ikke tilgængelige lige nu.',
+    'Se original',
+    'Rapportér',
+    'Privatliv',
+    'Vilkår',
+  ],
+}[lang]
+---
+
+<section class="wrap guest-reviews">
+  <h2>{title}</h2>
+  {enabled && (
+    <div id="google-reviews" data-failure={failure} data-source={source} data-flag={flag}>
+      <p>
+        {note} <a href={url(lang, 'privacy')}>{privacy}</a>
+      </p>
+      <button type="button" class="under">
+        {action}
+      </button>
+      <div role="status"></div>
+      <p class="fine">
+        <a href="https://policies.google.com/privacy" rel="noreferrer">
+          Google · {privacy}
+        </a>{' '}
+        ·{' '}
+        <a href="https://www.google.com/intl/en/help/terms_maps/" rel="noreferrer">
+          Google Maps · {terms}
+        </a>
+      </p>
+    </div>
+  )}
+  <a rel="noreferrer" class="under" href="https://www.google.com/maps?cid=18045129901455022857">
+    {open} ↗
+  </a>
+</section>
+<style>
+  .guest-reviews {
+    margin-block: clamp(2rem, 6vw, 5rem);
+  }
+  .guest-reviews h2 {
+    margin-bottom: 1rem;
+  }
+  #google-reviews :global(article) {
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--line);
+    max-width: 65ch;
+  }
+  #google-reviews :global(img) {
+    border-radius: 50%;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 0.65rem;
+  }
+  #google-reviews :global(article p) {
+    margin: 0.6rem 0;
+    white-space: pre-line;
+  }
+  #google-reviews :global([translate='no']) {
+    font:
+      500 14px/1.5 Arial,
+      sans-serif;
+    color: #1f1f1f;
+  }
+</style>
+<script>
+  import type { reviews } from '../server/reviews'
+  const section = document.getElementById('google-reviews')
+  if (section) {
+    const button = section.querySelector('button')!,
+      out = section.querySelector('[role=status]')!
+    const anchor = (label: string, url: string) => {
+      const a = document.createElement('a')
+      a.textContent = label
+      a.href = url
+      a.rel = 'noreferrer'
+      a.target = '_blank'
+      return a
+    }
+    button.onclick = async () => {
+      button.disabled = true
+      out.textContent = '…'
+      try {
+        const reply = await fetch('/api/reviews', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ language: document.documentElement.lang }),
+          cache: 'no-store',
+        })
+        if (!reply.ok) throw Error()
+        const data: Awaited<ReturnType<typeof reviews>> = await reply.json()
+        const provider = anchor('Google Maps', data.url!)
+        provider.setAttribute('translate', 'no')
+        out.replaceChildren(provider, ' · ' + data.rating + ' / 5 (' + data.count + ')')
+        for (const a of data.sources) out.append(' · ', anchor(a.name, a.url))
+        for (const review of data.list) {
+          const item = document.createElement('article')
+          const img = document.createElement('img')
+          img.src = review.photo!
+          img.width = img.height = 40
+          img.alt = ''
+          img.referrerPolicy = 'no-referrer'
+          const author = anchor(review.name, review.author!)
+          author.prepend(img)
+          const p = document.createElement('p')
+          p.textContent = review.text
+          if (typeof review.language === 'string') p.lang = review.language
+          item.append(
+            author,
+            ' · ' + review.rating + ' / 5 · ' + review.date,
+            p,
+            anchor(section.dataset.source!, review.url!),
+          )
+          if (review.report) item.append(' · ', anchor(section.dataset.flag!, review.report))
+          out.append(item)
+        }
+        button.hidden = true
+      } catch {
+        out.textContent = section.dataset.failure!
+        button.disabled = false
+      }
+    }
+  }
+</script>

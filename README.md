@@ -1,58 +1,59 @@
 # Haus Aquamarin · Büsum
 
-**[Öffentliche Designvorschau auf GitHub Pages](https://marvin2702.github.io/haus-aquamarin/)** · [Checkliste für den Wechsel auf die Hausdomain](docs/Startfreigabe.md)
+[Öffentliche Vorschau](https://marvin2702.github.io/haus-aquamarin/) · [Was Gäste jetzt tun können](docs/Startfreigabe.md) · [Prüfprotokoll](docs/Abnahme.md) · [Betrieb und Anleitung für Iris](docs/Betrieb.md)
 
-In der Designvorschau öffnet „Beispiel testen“ den Zeitraum 15. bis 20. März 2027 für zwei Gäste. Damit lassen sich die sieben Wohnungen vergleichen. Suche, Kalender und Buchungsablauf nutzen aufgezeichnete Beispieldaten im Browser. Die Seite verschickt keine Nachrichten und löst keine Reservierungen oder Zahlungen aus. Telefon, WhatsApp und E-Mail führen zu echten Kontakten.
+## Drei getrennte Wege
 
-Mit `npm run build:pages` entsteht der separate Export unter `.work/pages/client/`. Mit `node scripts/check-pages.mjs` lokal in Chromium prüfen. Nur den Inhalt dieses Ordners einschließlich `.nojekyll` im Branch `gh-pages` veröffentlichen. Nach erfolgreicher Bereitstellung mit `node scripts/check-pages.mjs --public` die vier Sprachen am öffentlichen Link prüfen. Ein Push auf `main` ändert die öffentliche Vorschau nicht automatisch.
+- Die statische GitHub-Fassung zeigt Originalfotos, sieben Wohnungskacheln, eine kompakte Liste, Karte und Reiseplan. Sie übernimmt Daten in einen lokalen E-Mail-Entwurf. Live-Preise und Buchung sind dort nur über den direkten Link zur [bisherigen Hausseite](https://www.nordsee-buesum-fewo.de/) erreichbar. Der externe Anbieter übernimmt keine Reisedaten aus dem Link.
+- Die Node-Fassung liest die aktuelle Belegung und die Grundpreise serverseitig. Nach Auswahl der Reisedaten erscheinen die Kosten in den Kacheln. Bei unbekannter Kurabgabe bleibt nur die Anfrage. Der eigene verbindliche Abschluss ist vorbereitet und standardmäßig gesperrt. Der Nachweis im Smoobu-Konto fehlt.
+- Ausschließlich die lokale Testfassung erlaubt einen simulierten Abschluss und arbeitet mit einer separaten Datenbank. Die fachliche Uhr bei festen Prüfdaten steht auf 09.12.2026.
 
-## Website mit Server
-
-Astro mit Node-Server, vier Sprachen und sieben Ferienwohnungen. Die Standardvorschau liest Verfügbarkeiten und Aufenthaltspreise über IONOS. Der letzte Schritt ist eine isolierte Simulation. Sie erzeugt weder einen Vertrag noch eine Zahlung. Das Kontaktformular verschickt in der Vorschau keine E-Mails.
-
-## Lokal starten
-
-Im Ordner des Klons mit Node 24.15.0 und npm 11 ausführen. Für die Vorschau werden keine Zugangsdaten benötigt.
+## Lokal mit Node 24.15 und npm 11
 
 ```powershell
 npm ci
 npm run check
 npm test
 npm run build
-npm run preview
+npm run fixture
 ```
 
-[Live-Lesevorschau öffnen](http://127.0.0.1:4321/). Für reproduzierbare Angebote in einem zweiten Terminal nach demselben Build `npm run fixture` ausführen und [Testvorschau öffnen](http://127.0.0.1:4322/). Die zweite Vorschau verwendet die aufgezeichneten Zeiträume aus [fixtures.ts](src/server/fixtures.ts) und die fachliche Uhr vom 09.12.2026. Nur der Ablauf des Angebotstokens richtet sich nach der echten Serverzeit. Unbekannte Testzeiträume werden nicht mit erfundenen Preisen gefüllt.
+[Lokale Testfassung](http://127.0.0.1:4322/). Nach dem Standardbuild startet alternativ `npm run preview` die [lokale Lesevorschau mit simuliertem Abschluss](http://127.0.0.1:4321/). Für die Kundenansicht ohne Simulation in einer eigenen PowerShell im Projektordner ausführen, bei bereits belegtem Port vorher eine andere freie lokale Portnummer für beide Werte wählen.
 
-Für Entwicklung mit automatischem Neuladen `npm run dev` statt `npm run preview` nutzen. Bei Änderungen der Build-Variablen erneut bauen. [Beispielkonfiguration](.env.example) bei Bedarf lokal als `.env` anlegen. Diese Datei bleibt außerhalb von Git.
+```powershell
+$env:PUBLIC_STAGING='false'
+$env:PUBLIC_DIRECT_BOOKING='false'
+$env:DIRECT_WRITE='disabled'
+$env:PUBLIC_CONTACT_FORM='false'
+$env:CONTACT_ENABLED='false'
+$env:INVENTORY='live'
+$env:HOST='127.0.0.1'
+$env:PORT='4336'
+$env:BOOKING_ORIGIN='http://127.0.0.1:4336'
+npm run build
+node scripts/serve.mjs
+```
 
-## Wiederholen und prüfen
+Diese [lokale Kundenansicht](http://127.0.0.1:4336/) nutzt den Hausdienst. Dafür ist eine Internetverbindung erforderlich. Nur auf dem Entwicklungsrechner starten. Keine vertraulichen Werte in Git oder öffentliche Build-Variablen schreiben. [Konfigurationsvorlage](.env.example). Nach Änderungen an Build-Variablen neu bauen.
+
+## Prüfungen
+
+In einer frischen Shell mit dem Standardbuild ausführen. Die Browser-Suite nutzt die Ports 4393 bis 4395 und eigene Prüfdatenbanken pro Lauf. [Website checks](.github/workflows/check.yml) ist für Linux auf main und in Pull Requests eingerichtet.
 
 ```powershell
 npx playwright install chromium firefox webkit
 npm run e2e
 node --import tsx scripts/photos.mjs --check
+node --import tsx scripts/verify-release.mjs --direct
+node --import tsx scripts/verify-release.mjs
+npm run build:pages
+node scripts/check-pages.mjs
 ```
 
-Die Browser-Suite startet ihre Server selbst auf Ports 4393 bis 4395. Jede Engine hat einen separaten Prüfbestand. Mit `npx playwright test --project=chromium` lässt sich ein Browser einzeln ausführen. Unter [Website checks](.github/workflows/check.yml) liegt der Linux-Lauf für alle drei Browser bereit. Er wurde nicht auf GitHub ausgelöst.
+Bei einer frischen lokalen Testfassung auf Port 4322 zusätzlich `node scripts/seo.mjs`, `node scripts/reflow.mjs --all`, `node scripts/gasttest.mjs` und `node scripts/evidence.mjs` ausführen. Die Bildnachweise liegen in [docs/pruefung](docs/pruefung/). Für einen neuen Prüfbestand eine eigene Simulationsdatenbank verwenden. Bestehende Vorgänge erhalten.
 
-Die folgenden Befehle setzen eine laufende, frische Testvorschau auf Port 4322 voraus. Sie legen keine Reservierung an.
+## Veröffentlichung
 
-```powershell
-node scripts/seo.mjs http://127.0.0.1:4322
-node scripts/reflow.mjs --all
-node scripts/gasttest.mjs
-node scripts/evidence.mjs
-```
+Nur den Inhalt von `.work/pages/client/` einschließlich `.nojekyll` als eigenen Stand auf `gh-pages` veröffentlichen. Nach der Bereitstellung `node scripts/check-pages.mjs --public` ausführen. Ein Push auf main aktualisiert diese Fassung nicht. Der produktive Wechsel erfordert die [Startfreigabe](docs/Startfreigabe.md).
 
-`evidence.mjs` erneuert die Bildnachweise und den Laborbericht unter `docs/pruefung/`. Wer in der Testvorschau die Simulation abschließt, belegt die entsprechenden Nächte im lokalen Prüfbestand. Für eine frische Serie kann nach Beenden des Servers die eigene Datei `.data/fixture.sqlite` mitsamt eventuell vorhandenen WAL- und SHM-Dateien in einen Archivordner verschoben werden. Die automatisierten Playwright-Tests verwenden je Lauf neue Datenbanken.
-
-## Unterlagen
-
-- [Abnahme, Screenshots und offene Freigaben](docs/Abnahme.md)
-- [Pflege, Wechsel auf die Domain und Rückkehr](docs/Betrieb.md)
-- [Wohnungsdaten und Bildquellen](docs/Wohnungen.md) und [Inhalte, Quellen und Sprachen](docs/Inhalte.md)
-- [Preise, Steuer, Simulation und Messung](docs/Preise.md)
-- [Unabhängige Agentenprüfung](docs/Gasttest-Agent.md) und [Test mit fünf Gästen](docs/Smartphone-Test.md)
-
-Der bisherige Webauftritt und beide Referenz-Repositories bleiben unverändert. Die zwei ursprünglichen Briefingdateien sind Quellunterlagen und werden nicht als öffentliche Website ausgeliefert.
+[Preise](docs/Preise.md) · [Anbieterabgleich](docs/Smoobu.md) · [Wohnungen](docs/Wohnungen.md) · [Reiseplanung](docs/Reise.md) · [Inhalte](docs/Inhalte.md) · [Rechtsquellen](docs/Recht.md) · [Gastprüfung](docs/Gasttest-Agent.md) · [Smartphone-Protokoll](docs/Smartphone-Test.md)

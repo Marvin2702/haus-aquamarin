@@ -128,7 +128,7 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
 <script>
   import { units, type Quote } from '../lib/contract'
   import { pages, url } from '../lib/routes'
-  import { lang, get, read, range, t } from '../lib/browser'
+  import { sameTrip, lang, get, read, range, t } from '../lib/browser'
   const anchors: Record<string, 'legal' | 'terms' | 'privacy'> = {
     impressum: 'legal',
     agbundbuchungsbedingungen: 'terms',
@@ -139,17 +139,34 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
   if (Object.hasOwn(anchors, prev)) location.replace(url(lang, anchors[prev]))
   const form = get<HTMLFormElement>('#contact')
   const selection = read<Quote>('selection')
-  if (selection && JSON.stringify(selection.trip) === JSON.stringify(read('trip'))) {
-    const r = selection.trip
+  const trip = read<Quote['trip']>('trip')
+  if (trip?.arrival && trip.departure && trip.departure > trip.arrival) {
+    const r = trip
     const choices = (
       ['adults', 'teens', 'children', 'infants', 'dogs', 'linen', 'towels', 'cot', 'chair'] as const
     )
       .filter((k) => r[k])
       .map((k) => r[k] + ' × ' + (k === 'dogs' && r[k] === 1 ? t.dog : t[k]))
       .join(' · ')
-    const text = units[selection.slug].name + ' · ' + range(r) + '\n' + choices + '\n'
+    const name =
+      selection && Object.hasOwn(units, selection.slug) && sameTrip(selection.trip, r)
+        ? units[selection.slug].name
+        : 'Haus Aquamarin'
+    const text = name + ' · ' + range(r) + '\n' + choices + '\n'
     if (form) get<HTMLTextAreaElement>('textarea', form).value = text
-    else get('#itinerary').textContent = text
+    else {
+      get('#itinerary').textContent = text
+      document.querySelectorAll<HTMLAnchorElement>('.contact a[href^="mailto:"]').forEach((a) => {
+        // Only a local mail draft, with the same non-identifying selection as the visible itinerary.
+        a.onclick = () => {
+          a.href =
+            'mailto:iris_borck@mac.com?subject=' +
+            encodeURIComponent(t.inquire + ' · ' + name) +
+            '&body=' +
+            encodeURIComponent(text.replaceAll('\n', '\r\n'))
+        }
+      })
+    }
   }
   if (!pages && form) {
     const button = get<HTMLButtonElement>('button', form),

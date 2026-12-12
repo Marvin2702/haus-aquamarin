@@ -30,6 +30,7 @@ for (const path of readdirSync(client, { recursive: true }).filter((p) => p.ends
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   ]
   if (noindex) headers.push({ key: 'X-Robots-Tag', value: 'noindex, nofollow' })
+  if(html.includes('id="google-reviews"')) headers[0].value=headers[0].value.replace("img-src 'self' data:", "img-src 'self' data: https://*.googleusercontent.com")
   headersMap.push({ pathname, headers })
 }
 if (headersMap.length !== 72) throw Error('Unexpected page count ' + headersMap.length)

@@ -25,7 +25,7 @@ Für die erste Reise sind es **14. bis 17. Dezember 2026**, zwei voll zahlende E
 
 Die Beträge gelten für die Vorschauannahme zur Stornierung vor einer möglichen Ersatzvermietung. Die erste Reise ist sofort vollständig an Iris zu zahlen, die Kurabgabe separat bei Ankunft. Die Stahltreppe bei Smaragd sollte für den Hund in Betracht gezogen werden. Andere begründete Wohnungsentscheidungen sind gleichwertig.
 
-**Zweite Aufgabe.** Für den gewünschten Jahreswechsel ist kein direkter Treffer möglich. Der nachgeprüfte Ersatz vom 27. bis 30. Dezember ist Türkis, mit einem Hund 491 € ans Haus und 32 € Kurabgabe, zusammen 523 €. Heute wären 245,50 € Storno fällig. Silvester ist nicht enthalten. Die Testperson muss die Änderung selbst übernehmen.
+**Zweite Aufgabe.** Für den gewünschten Jahreswechsel ist kein direkter Treffer möglich. Der nachgeprüfte Ersatz vom 27. bis 30. Dezember ist Türkis, mit einem Hund 491 € ans Haus und 32 € Kurabgabe, zusammen 523 €. Heute wären 441,90 € Storno fällig. Silvester ist nicht enthalten. Die Testperson muss die Änderung selbst übernehmen.
 
 ## Protokoll und Entscheidung
 

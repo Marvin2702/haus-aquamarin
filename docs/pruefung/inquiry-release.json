@@ -1,0 +1,17 @@
+{
+  "system": "local production build, requests intercepted, no provider write",
+  "pages": 72,
+  "indexable": 68,
+  "directUI": false,
+  "realWrite": false,
+  "langs": [
+    "de",
+    "en",
+    "nl",
+    "da"
+  ],
+  "checks": [
+    "quote and booking endpoints disabled",
+    "visible itinerary equals draft"
+  ]
+}

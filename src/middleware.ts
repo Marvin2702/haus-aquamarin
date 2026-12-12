@@ -13,7 +13,7 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
   if (import.meta.env.PROD)
     response.headers.set(
       'Content-Security-Policy',
-      "default-src 'self'; base-uri 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; form-action 'self'",
+      "default-src 'self'; base-uri 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"+(import.meta.env.PUBLIC_GOOGLE_REVIEWS==='true'?' https://*.googleusercontent.com':'')+"; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; form-action 'self'",
     )
   return response
 })

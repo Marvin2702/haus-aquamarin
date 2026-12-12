@@ -1,0 +1,52 @@
+{
+  "time": "2026-12-12T18:25:06.021Z",
+  "mode": "read-only local production UI with live house inventory",
+  "arrival": "2026-12-15",
+  "departure": "2026-12-20",
+  "adults": 2,
+  "dogs": 1,
+  "records": [
+    {
+      "slug": "saphir",
+      "status": "available",
+      "stayCents": 59600,
+      "totalCents": 62960
+    },
+    {
+      "slug": "rubin",
+      "status": "available",
+      "stayCents": 50700,
+      "totalCents": 54060
+    },
+    {
+      "slug": "opal",
+      "status": "available",
+      "stayCents": 42100,
+      "totalCents": 45460
+    },
+    {
+      "slug": "tuerkis",
+      "status": "available",
+      "stayCents": 64600,
+      "totalCents": 67960
+    },
+    {
+      "slug": "topas",
+      "status": "available",
+      "stayCents": 49600,
+      "totalCents": 52960
+    },
+    {
+      "slug": "bernstein",
+      "status": "available",
+      "stayCents": 39100,
+      "totalCents": 42460
+    },
+    {
+      "slug": "smaragd",
+      "status": "available",
+      "stayCents": 34100,
+      "totalCents": 37460
+    }
+  ]
+}

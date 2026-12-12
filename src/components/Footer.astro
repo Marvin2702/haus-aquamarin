@@ -42,7 +42,18 @@ const metric = {
         </label>
       )}
     </div>
-    <small>© Haus Aquamarin · Iris Borck-Martin {staging ? ' · ' + t.sim : ''}</small>
+    <small>
+      © Haus Aquamarin · Iris Borck-Martin{' '}
+      {pages &&
+        ' · ' +
+          {
+            de: 'GitHub-Vorschau',
+            en: 'GitHub preview',
+            nl: 'GitHub-voorbeeld',
+            da: 'GitHub-forhåndsvisning',
+          }[lang]}
+      {!pages && staging ? ' · ' + t.sim : ''}
+    </small>
   </div>
 </footer>
 <script>

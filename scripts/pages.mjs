@@ -10,6 +10,8 @@ const outDir = './.work/pages'
 const root = join(outDir, 'client')
 Object.assign(process.env, {
   PUBLIC_PAGES_PREVIEW: 'true',
+  PUBLIC_GOOGLE_REVIEWS: 'false',
+  PUBLIC_DIRECT_BOOKING: 'false',
   PUBLIC_STAGING: 'true',
   PUBLIC_CONTACT_FORM: 'false',
   CONTACT_ENABLED: 'false',
@@ -62,7 +64,10 @@ for (const file of htmlFiles) {
     throw Error('Not a preview: ' + file)
   if (file !== '404.html') {
     const expected = origin + base + '/' + file.replace(/index\.html$/, '')
-    if (!html.includes('rel="canonical" href="' + expected + '"') || !html.includes('class="pages-note"'))
+    if (
+      !html.includes('rel="canonical" href="' + expected + '"') ||
+      /id="(?:demo-stay|review|direct|calendar)"|Beispiel testen|pages-demo/.test(html)
+    )
       throw Error('Missing preview metadata: ' + file)
   }
   for (const [, path] of html.matchAll(/\s(?:src|href|data-src|data-photo)="([^"]+)"/g)) checkPath(path, file)

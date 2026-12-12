@@ -1,5 +1,6 @@
 import type { InfoPage, Local, Page, Slug } from '../lib/contract'
 import { pages } from '../lib/routes'
+import { policy } from '../lib/policy'
 
 const t = (de: string, en: string, nl: string, da: string): Local => ({ de, en, nl, da })
 
@@ -12,10 +13,10 @@ export const infoMeta: Record<InfoPage, { title: Local; description: Local }> = 
       'Büsum lige uden for døren',
     ),
     description: t(
-      'Wo darf dein Hund ins Wasser? Was lohnt sich bei Regen? Sechs Tipps für Büsum, mit Wegen ab Haus Aquamarin und passenden Wohnungen.',
-      'Where can your dog go for a swim? What if it rains? Six tips for exploring Büsum from Haus Aquamarin, with apartments to suit your plans.',
-      'Waar mag je hond zwemmen? Wat kun je doen als het regent? Zes tips voor Büsum vanuit Haus Aquamarin, met een appartement dat bij je plannen past.',
-      'Hvor må hunden bade? Hvad kan du lave i regnvejr? Seks tips til ture i Büsum fra Haus Aquamarin og forslag til en feriebolig, der passer til dig.',
+      'Entdecke 25 Ausflugsziele in und um Büsum auf der interaktiven Karte. Merke dir deine Favoriten und finde die passenden Wege ab Haus Aquamarin.',
+      'Explore 25 places in and around Büsum on an interactive map. Save your favourites and plan your trips from Haus Aquamarin.',
+      'Ontdek 25 uitstapjes in en rond Büsum op de interactieve kaart. Bewaar je favorieten en plan je route vanuit Haus Aquamarin.',
+      'Find 25 udflugtsmål i og omkring Büsum på det interaktive kort. Gem dine favoritter, og planlæg turen fra Haus Aquamarin.',
     ),
   },
   arrival: {
@@ -72,10 +73,10 @@ export const infoMeta: Record<InfoPage, { title: Local; description: Local }> = 
   privacy: {
     title: t('Datenschutz', 'Privacy notice', 'Privacyverklaring', 'Privatlivspolitik'),
     description: t(
-      'Wie Haus Aquamarin deine Daten bei der Suche und bei Anfragen verwendet und welche Rechte du hast.',
-      'How Haus Aquamarin uses your data when you search or make an enquiry, and what rights you have.',
-      'Hoe Haus Aquamarin je gegevens gebruikt bij het zoeken en bij aanvragen, en welke rechten je hebt.',
-      'Sådan bruger Haus Aquamarin dine oplysninger ved søgninger og forespørgsler. Læs om dine rettigheder.',
+      'Welche Daten wir bei Suche, Kontakt und Buchung verwenden, was dein Browser speichert und welche Rechte du hast.',
+      'How we use your data for searches, enquiries and bookings, what your browser stores and what rights you have.',
+      'Hoe we je gegevens gebruiken bij het zoeken, contact en boeken, wat je browser bewaart en welke rechten je hebt.',
+      'Hvilke oplysninger vi bruger ved søgning, kontakt og booking, hvad din browser gemmer, og hvilke rettigheder du har.',
     ),
   },
   terms: {
@@ -520,6 +521,46 @@ const longstay: Section[] = [
   },
 ]
 
+const { extrasCents, shortStayMaxNights, payment, cancellation, cutoffHourBerlin, tax } = policy
+const noFeeFrom = shortStayMaxNights + 1
+const balanceDays = payment.balanceDaysBeforeArrival
+const depositDays = payment.daysAfterConfirmation
+const freeDays = cancellation.freeDaysBeforeArrival
+const chargedDays = freeDays - 1
+const { latePercent } = cancellation
+const amount = (cents: number) => {
+  const format = (lang: string) =>
+    new Intl.NumberFormat(lang, {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: cents % 100 ? 2 : 0,
+    }).format(cents / 100)
+  return t(format('de'), format('en-IE'), format('nl'), format('da'))
+}
+const deposit = amount(payment.depositCents)
+const firstDog = amount(extrasCents.firstDog)
+const additionalDog = amount(extrasCents.secondDog)
+const linen = amount(extrasCents.linen)
+const towels = amount(extrasCents.towels)
+const cot = amount(extrasCents.cot)
+const chair = amount(extrasCents.chair)
+const shortFee = amount(extrasCents.short)
+
+const transferTerms = {
+  'bank-transfer': t(
+    `Du überweist ${deposit.de} innerhalb von ${depositDays} Tagen nach Bestätigung. Der Rest ist ${balanceDays} Tage vor Anreise fällig. Kommt diese Frist zuerst, zahlst du bis dahin alles. Bei höchstens ${balanceDays} Tagen bis zur Anreise ist der Aufenthalt sofort fällig.`,
+    `Pay a ${deposit.en} deposit by bank transfer within ${depositDays} days of confirmation. The balance is due ${balanceDays} days before arrival. If that date comes first, pay in full by then. If you book ${balanceDays} days or less before arrival, payment is due immediately.`,
+    `Maak binnen ${depositDays} dagen na bevestiging een aanbetaling van ${deposit.nl} over. Het restant betaal je ${balanceDays} dagen voor aankomst. Valt die datum eerder, betaal dan uiterlijk op die dag het hele bedrag. Bij een boeking ${balanceDays} dagen of korter voor aankomst is het totaal direct verschuldigd.`,
+    `Overfør ${deposit.da} i forskud senest ${depositDays} dage efter bekræftelsen. Resten forfalder ${balanceDays} dage før ankomst. Ligger den dato tidligere, skal hele beløbet være betalt til den tid. Booker du højst ${balanceDays} dage før ankomst, forfalder det fulde beløb straks.`,
+  ),
+}[payment.method]
+const cancellationTerms = t(
+  `Bis einschließlich ${freeDays} Tage vor Anreise stornierst du kostenlos. Ab ${chargedDays} Tagen vor Anreise und bei Nichtanreise zahlst du ${latePercent} % des Aufenthalts einschließlich Zuschlägen und Extras, ohne Kurabgabe.`,
+  `Cancellation is free at least ${freeDays} days before arrival. If you cancel ${chargedDays} days or less before arrival or do not arrive, you pay ${latePercent}% of the stay including fees and extras, excluding visitor tax.`,
+  `Tot en met ${freeDays} dagen voor aankomst annuleer je gratis. Bij annulering ${chargedDays} dagen of korter voor aankomst of als je niet komt, betaal je ${latePercent}% van de verblijfskosten inclusief toeslagen en extra’s, exclusief toeristenbelasting.`,
+  `Du kan afbestille gratis til og med ${freeDays} dage før ankomst. Afbestiller du ${chargedDays} dage eller mindre før ankomst, eller udebliver du, betaler du ${latePercent} % af opholdets pris med tillæg og tilvalg, uden turistafgift.`,
+)
+
 const faq: Section[] = [
   {
     title: t(
@@ -550,10 +591,10 @@ const faq: Section[] = [
     ),
     paragraphs: [
       t(
-        'Der erste Hund kostet 46 € pro Aufenthalt, ein zweiter zusätzlich 23 €. Gib beide bei der Suche an. Bernstein und Saphir liegen im Erdgeschoss. Am Eingang von Bernstein gibt es eine Stufe.',
-        'The first dog costs €46 per stay. A second dog costs an extra €23. Include both in your search. Bernstein and Saphir are on the ground floor. There’s one step at the entrance to Bernstein.',
-        'De eerste hond kost € 46 per verblijf en een tweede hond € 23 extra. Geef ze allebei op bij het zoeken. Bernstein en Saphir liggen op de begane grond. Bij de ingang van Bernstein is één trede.',
-        'Den første hund koster 46 € pr. ophold og den næste yderligere 23 €. Tag begge med i søgningen. Bernstein og Saphir ligger i stueplan. Der er ét trin ved indgangen til Bernstein.',
+        `Der erste Hund kostet ${firstDog.de} pro Aufenthalt, jeder weitere ${additionalDog.de} zusätzlich. Gib bitte alle Hunde bei der Suche an. Bernstein und Saphir liegen im Erdgeschoss. Am Eingang von Bernstein gibt es eine Stufe.`,
+        `The first dog costs ${firstDog.en} per stay. Each additional dog costs ${additionalDog.en}. Include all dogs in your search. Bernstein and Saphir are on the ground floor. There’s one step at the entrance to Bernstein.`,
+        `De eerste hond kost ${firstDog.nl} per verblijf. Voor elke volgende hond betaal je ${additionalDog.nl} extra. Geef alle honden op bij het zoeken. Bernstein en Saphir liggen op de begane grond. Bij de ingang van Bernstein is één trede.`,
+        `Den første hund koster ${firstDog.da} pr. ophold. Hver ekstra hund koster ${additionalDog.da}. Tag alle hunde med i søgningen. Bernstein og Saphir ligger i stueplan. Der er ét trin ved indgangen til Bernstein.`,
       ),
     ],
     links: [{ page: 'guide', label: infoMeta.guide.title }],
@@ -567,26 +608,26 @@ const faq: Section[] = [
     ),
     paragraphs: [
       t(
-        'Ja. Bringst du alles selbst mit, zahlst du dafür nichts extra. Alternativ kannst du Bettwäsche für 12 € pro Person und Handtücher für 9 € pro Satz auswählen. Für die Kleinsten kannst du ein Babybett und einen Hochstuhl für je 5 € pro Aufenthalt anfragen.',
-        'Yes, at no extra charge. You can also add bed linen at €12 per person and towels at €9 per set. A cot and a high chair are available on request at €5 each per stay.',
-        'Ja, dat kan zonder extra kosten. Je kunt ook beddengoed voor € 12 per persoon en handdoeken voor € 9 per set bijboeken. Een kinderbedje en een kinderstoel kun je aanvragen voor € 5 per stuk per verblijf.',
-        'Ja, uden ekstra betaling. Du kan også vælge sengetøj til 12 € pr. person og håndklæder til 9 € pr. sæt. Du kan spørge om en barneseng og en høj stol til 5 € pr. stk. pr. ophold.',
+        `Ja. Für mitgebrachte Wäsche zahlst du nichts. Bettwäsche kannst du für ${linen.de} pro Person und Handtücher für ${towels.de} pro Satz dazubuchen. Auf Anfrage bekommst du ein Babybett für ${cot.de} und einen Hochstuhl für ${chair.de} pro Aufenthalt.`,
+        `Yes, at no extra charge. You can also add bed linen at ${linen.en} per person and towels at ${towels.en} per set. On request, you can have a cot for ${cot.en} and a high chair for ${chair.en} per stay.`,
+        `Ja, dat kan zonder extra kosten. Je kunt ook beddengoed voor ${linen.nl} per persoon en handdoeken voor ${towels.nl} per set bijboeken. Een kinderbedje voor ${cot.nl} en een kinderstoel voor ${chair.nl} per verblijf zijn op aanvraag beschikbaar.`,
+        `Ja, uden ekstra betaling. Du kan også vælge sengetøj til ${linen.da} pr. person og håndklæder til ${towels.da} pr. sæt. Du kan spørge om en barneseng til ${cot.da} og en høj stol til ${chair.da} pr. ophold.`,
       ),
     ],
   },
   {
     title: t(
-      'Warum kann die fünfte Nacht günstiger sein?',
-      'Why can five nights cost less than four?',
-      'Waarom kunnen vijf nachten goedkoper zijn dan vier?',
-      'Hvorfor kan fem nætter være billigere end fire?',
+      `Wann lohnt sich eine weitere Nacht?`,
+      `When could an extra night save me money?`,
+      `Wanneer kan een extra nacht goedkoper zijn?`,
+      `Hvornår kan en ekstra nat betale sig?`,
     ),
     paragraphs: [
       t(
-        'Bei einer bis vier Nächten kommen einmalig 85 € dazu. Ab der fünften Nacht entfällt der Zuschlag. Vergleiche bei vier Nächten beide Gesamtpreise. Der Preis für die zusätzliche Nacht und die Kurabgabe für einen weiteren Tag zählen mit.',
-        'Stays of one to four nights carry a one-off €85 supplement. It disappears at five nights. Compare both totals, allowing for the extra night and another day of visitor tax.',
-        'Voor één tot vier nachten geldt een eenmalige toeslag van € 85. Vanaf vijf nachten vervalt die. Vergelijk beide totaalprijzen en houd rekening met de prijs van de extra nacht en een dag extra toeristenbelasting.',
-        'Ved én til fire nætter betaler du et tillæg på 85 € én gang. Fra fem nætter bortfalder tillægget. Sammenlign de to priser inklusive den ekstra nat og turistafgift for en ekstra dag.',
+        `Für 1 bis ${shortStayMaxNights} Nächte zahlst du einmalig ${shortFee.de} zusätzlich. Ab ${noFeeFrom} Nächten entfällt der Zuschlag. Vergleiche beide Preise. Die zusätzliche Nacht und ein weiterer Tag Kurabgabe zählen mit.`,
+        `There is a one-off ${shortFee.en} supplement for stays of 1 to ${shortStayMaxNights} nights. It no longer applies from ${noFeeFrom} nights. Compare both totals, allowing for the extra night and another day of visitor tax.`,
+        `Voor 1 tot en met ${shortStayMaxNights} nachten geldt een eenmalige toeslag van ${shortFee.nl}. Vanaf ${noFeeFrom} nachten vervalt die. Vergelijk beide totaalprijzen en houd rekening met de prijs van de extra nacht en een dag extra toeristenbelasting.`,
+        `Ved 1 til ${shortStayMaxNights} nætter betaler du et tillæg på ${shortFee.da} én gang. Fra ${noFeeFrom} nætter bortfalder tillægget. Sammenlign de to priser inklusive den ekstra nat og turistafgift for en ekstra dag.`,
       ),
     ],
   },
@@ -599,10 +640,10 @@ const faq: Section[] = [
     ),
     paragraphs: [
       t(
-        'Ruf mich bitte an, wenn du noch heute kommen möchtest. Für morgen klären wir die Anfrage nach 16 Uhr Ortszeit ebenfalls persönlich. So kann ich prüfen, ob die Wohnung rechtzeitig für dich bereit ist.',
-        'Please call me if you want to arrive today or if it’s past 4 pm local time and you’d like to arrive tomorrow. I’ll check whether I can have the apartment ready in time.',
-        'Bel me even als je vandaag nog wilt komen. Wil je morgen aankomen en is het al na 16.00 uur lokale tijd? Bel me dan ook. Dan ga ik na of het appartement op tijd klaar is.',
-        'Ring til mig, hvis du vil komme i dag. Det gælder også efter kl. 16 lokal tid, hvis du vil ankomme i morgen. Så kan jeg se, om boligen kan være klar til dig i tide.',
+        `Ruf mich bitte an, wenn du noch heute kommen möchtest. Für morgen klären wir die Anfrage nach ${cutoffHourBerlin} Uhr Ortszeit ebenfalls persönlich. So kann ich prüfen, ob die Wohnung rechtzeitig für dich bereit ist.`,
+        `Please call me if you want to arrive today or if it’s past ${cutoffHourBerlin}:00 local time and you’d like to arrive tomorrow. I’ll check whether I can have the apartment ready in time.`,
+        `Bel me even als je vandaag nog wilt komen. Wil je morgen aankomen en is het al na ${cutoffHourBerlin}.00 uur lokale tijd? Bel me dan ook. Dan ga ik na of het appartement op tijd klaar is.`,
+        `Ring til mig, hvis du vil komme i dag. Det gælder også efter kl. ${cutoffHourBerlin} lokal tid, hvis du vil ankomme i morgen. Så kan jeg se, om boligen kan være klar til dig i tide.`,
       ),
     ],
     links: [
@@ -635,10 +676,10 @@ const faq: Section[] = [
     ),
     paragraphs: [
       t(
-        'Haus Aquamarin stellt die Gästekarte aus. Für die Kurabgabe in Büsum zählen auch An- und Abreisetag. Kinder unter 16 Jahren sind befreit. Bei einer Ermäßigung kläre die Nachweise bitte direkt mit mir, ohne sensible Unterlagen ins Kontaktformular zu kopieren.',
-        'Haus Aquamarin issues your guest card. Büsum charges visitor tax for both arrival and departure days. Under-16s are exempt. Discuss proof of any discount with me directly. Please keep sensitive information out of the contact form.',
-        'Haus Aquamarin verstrekt de gastenkaart. Voor de toeristenbelasting in Büsum tellen de aankomst- en vertrekdag allebei mee. Kinderen onder de 16 zijn vrijgesteld. Overleg rechtstreeks met mij over bewijs voor korting. Deel geen gevoelige informatie via het contactformulier.',
-        'Haus Aquamarin udsteder gæstekortet. I Büsum tæller både ankomst- og afrejsedagen med i turistafgiften. Børn under 16 år er fritaget. Tal med mig direkte om dokumentation for rabat. Undlad at sende følsomme oplysninger via kontaktformularen.',
+        `Haus Aquamarin stellt die Gästekarte aus. Für die Kurabgabe in Büsum zählen auch An- und Abreisetag. Kinder unter ${tax.minimumAge} Jahren sind befreit. Bei einer Ermäßigung kläre die Nachweise bitte direkt mit mir, ohne sensible Unterlagen ins Kontaktformular zu kopieren.`,
+        `Haus Aquamarin issues your guest card. Büsum charges visitor tax for both arrival and departure days. Under-${tax.minimumAge}s are exempt. Discuss proof of any discount with me directly. Please keep sensitive information out of the contact form.`,
+        `Haus Aquamarin verstrekt de gastenkaart. Voor de toeristenbelasting in Büsum tellen de aankomst- en vertrekdag allebei mee. Kinderen onder de ${tax.minimumAge} zijn vrijgesteld. Overleg rechtstreeks met mij over bewijs voor korting. Deel geen gevoelige informatie via het contactformulier.`,
+        `Haus Aquamarin udsteder gæstekortet. I Büsum tæller både ankomst- og afrejsedagen med i turistafgiften. Børn under ${tax.minimumAge} år er fritaget. Tal med mig direkte om dokumentation for rabat. Undlad at sende følsomme oplysninger via kontaktformularen.`,
       ),
     ],
     links: [taxLink],
@@ -650,32 +691,93 @@ const faq: Section[] = [
       'Wanneer betaal ik en wat als ik annuleer?',
       'Hvornår skal jeg betale, og hvad hvis jeg afbestiller?',
     ),
-    paragraphs: [
-      t(
-        'Üblicherweise zahlst du 50 € an. Der Rest ist 30 Tage vor der Anreise fällig. Bis einschließlich dieses Tages ist eine Stornierung nach den veröffentlichten Bedingungen kostenlos. Die genauen Fristen und Beträge für deine Reise siehst du vor dem Abschluss.',
-        'The usual deposit is €50 and the balance is due 30 days before arrival. Under the published terms you can cancel free of charge up to and including that day. Review the dates and amounts for your stay before you proceed.',
-        'Normaal betaal je € 50 aan. De rest betaal je 30 dagen voor aankomst. Volgens de gepubliceerde voorwaarden kun je tot en met die dag gratis annuleren. Controleer de precieze data en bedragen voor je verblijf in het overzicht.',
-        'Normalt betaler du 50 € i forskud. Resten forfalder 30 dage før ankomst. Efter de offentliggjorte betingelser kan du afbestille gratis til og med den dag. De præcise frister og beløb for dit ophold kan du se i oversigten.',
-      ),
-    ],
+    paragraphs: [transferTerms, cancellationTerms],
     links: [termsLink],
   },
 ]
 
+const dispute: Section = {
+  title: t(
+    'Verbraucherstreitbeilegung',
+    'Consumer dispute resolution',
+    'Beslechting van consumentengeschillen',
+    'Forbrugertvister',
+  ),
+  paragraphs: [
+    t(
+      'Ich bin weder verpflichtet noch bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.',
+      'I am neither required nor willing to participate in dispute resolution proceedings before a consumer arbitration body.',
+      'Ik ben niet verplicht en niet bereid om deel te nemen aan een procedure bij een geschillencommissie voor consumenten.',
+      'Jeg er hverken forpligtet til eller indstillet på at deltage i en tvistbilæggelsesprocedure ved et forbrugerklagenævn.',
+    ),
+  ],
+}
+
 const terms: Section[] = [
   {
     title: t(
-      'Anfrage und Bestätigung',
-      'Enquiry and confirmation',
-      'Aanvraag en bevestiging',
-      'Forespørgsel og bekræftelse',
+      'Dein Vertrag mit Iris',
+      'Your agreement with Iris',
+      'Je overeenkomst met Iris',
+      'Din aftale med Iris',
     ),
     paragraphs: [
       t(
-        'Eine Suche oder Anfrage reserviert keine Wohnung. Eine Simulation löst weder Buchung noch Zahlung aus. Bei einer Direktbuchung kommt der Vertrag mit der Bestätigung durch Iris Borck-Martin zustande. Maßgeblich sind deine Bestätigung und die vereinbarten Bedingungen. Bei Buchungen über Portale beachte die dort vereinbarten Regeln.',
-        'A search or enquiry does not reserve an apartment. A simulation creates no booking or payment. A direct booking takes effect when Iris Borck-Martin confirms it. Your confirmation and agreed terms apply. For a booking made through another platform, check the terms agreed there.',
-        'Een zoekopdracht of aanvraag houdt geen appartement vrij. Een simulatie leidt niet tot een boeking of betaling. Bij een rechtstreekse boeking komt de overeenkomst tot stand zodra Iris Borck-Martin de boeking bevestigt. Je bevestiging en de overeengekomen voorwaarden zijn bepalend. Bij een boeking via een platform gelden de daar gemaakte afspraken.',
-        'En søgning eller forespørgsel reserverer ikke en bolig. En simulering medfører hverken booking eller betaling. Ved direkte booking indgås aftalen, når Iris Borck-Martin bekræfter bookingen. Din bekræftelse og de aftalte vilkår gælder. Har du booket via en portal, så se de vilkår, du har accepteret dér.',
+        'Du buchst eine Ferienwohnung im Haus Aquamarin, Große Tiefe 31, 25761 Büsum. Deine Vertragspartnerin ist Iris Borck-Martin. Bei Fragen oder Beschwerden erreichst du mich hier.',
+        'You are booking a holiday apartment at Haus Aquamarin, Große Tiefe 31, 25761 Büsum. Your contract is with Iris Borck-Martin. For questions or complaints, contact me using the details below.',
+        'Je boekt een vakantieappartement in Haus Aquamarin, Große Tiefe 31, 25761 Büsum. Je sluit de overeenkomst met Iris Borck-Martin. Voor vragen of klachten kun je me op het volgende adres bereiken.',
+        'Du booker en feriebolig i Haus Aquamarin, Große Tiefe 31, 25761 Büsum. Du indgår aftalen med Iris Borck-Martin. Har du spørgsmål eller klager, kan du kontakte mig her.',
+      ),
+    ],
+    showContact: true,
+  },
+  {
+    title: t(
+      'So kommt die Buchung zustande',
+      'How a booking becomes binding',
+      'Wanneer je boeking bindend is',
+      'Sådan bliver bookingen bindende',
+    ),
+    paragraphs: [
+      t(
+        'Eine Suche oder Anfrage reserviert keine Wohnung. Eine Simulation in der Vorschau löst weder Buchung noch Zahlung aus. Für Buchungen über andere Portale gelten die dort vereinbarten Bedingungen.',
+        'A search or enquiry does not reserve an apartment. A simulation in the preview creates no booking or payment. If you book on another platform, the terms agreed there apply.',
+        'Met een zoekopdracht of aanvraag reserveer je geen appartement. Een simulatie in het voorbeeld leidt niet tot een boeking of betaling. Boek je via een ander platform, dan gelden de daar afgesproken voorwaarden.',
+        'En søgning eller forespørgsel reserverer ikke en bolig. En simulering i forhåndsvisningen medfører hverken booking eller betaling. Bookinger på andre portaler er omfattet af de vilkår, du aftaler der.',
+      ),
+      t(
+        'Bei der Onlinebuchung wählst du Reisezeit, Gäste, Extras und Wohnung. Prüfe vor dem Absenden deine Angaben und den Preis. Kontaktdaten kannst du im Formular korrigieren. Für andere Änderungen gehst du zurück zur Suche und wählst die Wohnung erneut.',
+        'When booking online, choose dates, guests, extras and an apartment. Review the details and price before submitting. Edit your contact details in the form. To change anything else, return to the search and select the apartment again.',
+        'Bij het online boeken kies je reisdata, gasten, extra’s en een appartement. Controleer je gegevens en de prijs voordat je de boeking verstuurt. Je contactgegevens kun je in het formulier aanpassen. Ga voor andere wijzigingen terug naar de zoekpagina en kies het appartement opnieuw.',
+        'Når du booker online, vælger du datoer, gæster, tilvalg og bolig. Kontrollér oplysninger og pris, før du sender. Ret kontaktoplysninger i formularen. Vil du ændre andet, går du tilbage til søgningen og vælger boligen igen.',
+      ),
+      t(
+        'Mit „Zahlungspflichtig buchen“ gibst du ein verbindliches Angebot ab. Der Vertrag kommt zustande, wenn dir meine Buchungsbestätigung zugeht. Eine reine Eingangs- oder Prüfmeldung ist keine Annahme. Bleibt der Status offen, melde dich mit der angezeigten Vorgangsnummer, bevor du erneut buchst.',
+        'Selecting “Book with obligation to pay” submits a binding offer. The contract takes effect when you receive my booking confirmation. An acknowledgement or a message saying your booking is under review does not constitute acceptance. If the status is unclear, contact me with the reference shown before trying again.',
+        'Met “Boeken met betalingsverplichting” doe je een bindend aanbod. De overeenkomst komt tot stand zodra je mijn boekingsbevestiging ontvangt. Een ontvangstbericht of melding dat de boeking wordt gecontroleerd is geen aanvaarding. Is de status onduidelijk, neem dan eerst contact op met het getoonde kenmerk voordat je opnieuw boekt.',
+        'Når du vælger “Book med betalingsforpligtelse”, afgiver du et bindende tilbud. Aftalen træder i kraft, når du modtager min bookingbekræftelse. En kvittering for modtagelse eller besked om, at bookingen undersøges, er ikke en accept. Er du i tvivl, så kontakt mig med det viste referencenummer, før du booker igen.',
+      ),
+      t(
+        'Du kannst den Vertrag auf Deutsch, Englisch, Niederländisch oder Dänisch schließen. Ich speichere die vereinbarten Buchungsdaten und die Fassung der Bedingungen zur Abwicklung. Es gibt kein Kundenkonto zum späteren Abruf des vollständigen Vertragstexts. Du kannst diese Seite im Browser speichern oder ausdrucken. Bewahre auch die Bestätigung auf.',
+        'You can enter into the contract in German, English, Dutch or Danish. I keep the agreed booking details and the version of the terms for your stay. There is no customer account for retrieving the full contract later. You can save or print this page in your browser. Please also keep your confirmation.',
+        'Je kunt de overeenkomst sluiten in het Duits, Engels, Nederlands of Deens. Ik bewaar de afgesproken boekingsgegevens en de versie van de voorwaarden voor de afhandeling. Er is geen klantaccount waarin je later de volledige overeenkomst kunt opvragen. Je kunt deze pagina via je browser opslaan of afdrukken. Bewaar ook je bevestiging.',
+        'Du kan indgå aftalen på tysk, engelsk, nederlandsk eller dansk. Jeg gemmer de aftalte bookingoplysninger og den gældende version af vilkårene for at håndtere dit ophold. Der er ingen kundekonto, hvor du senere kan hente hele aftalen. Gem eller udskriv siden i din browser, og gem også din bekræftelse.',
+      ),
+    ],
+  },
+  {
+    title: t(
+      'Kein gesetzliches Widerrufsrecht',
+      'No statutory right of withdrawal',
+      'Geen wettelijk herroepingsrecht',
+      'Ingen lovbestemt fortrydelsesret',
+    ),
+    paragraphs: [
+      t(
+        'Für eine Ferienunterkunft, die du für einen festen Zeitraum buchst, besteht nach § 312g Abs. 2 Nr. 9 BGB kein gesetzliches Widerrufsrecht. Du kannst nach den unten genannten Bedingungen stornieren. Deine sonstigen gesetzlichen Rechte bleiben unberührt.',
+        'There is no statutory right of withdrawal for holiday accommodation booked for specific dates under section 312g(2) no. 9 of the German Civil Code (BGB). You can cancel under the terms below. Your other statutory rights are unaffected.',
+        'Voor een vakantieverblijf dat je voor een vaste periode boekt, geldt volgens § 312g lid 2 nr. 9 van het Duitse burgerlijk wetboek (BGB) geen wettelijk herroepingsrecht. Annuleren kan volgens de voorwaarden hieronder. Je overige wettelijke rechten blijven gelden.',
+        'Ved booking af en feriebolig til en bestemt periode er der ingen lovbestemt fortrydelsesret efter § 312g, stk. 2, nr. 9, i den tyske civillovbog (BGB). Du kan afbestille efter vilkårene nedenfor. Dine øvrige lovbestemte rettigheder gælder fortsat.',
       ),
     ],
   },
@@ -688,16 +790,16 @@ const terms: Section[] = [
     ),
     paragraphs: [
       t(
-        'Für eine bis vier Nächte rechnet die Vorschau einmalig 85 € zum Grundpreis hinzu. Ab fünf Nächten entfällt dieser Betrag. Hunde, Wäsche und Babyausstattung berechnen wir je nach Auswahl. Der Preis für die Unterkunft umfasst hier diese Extras.',
-        'For stays of one to four nights the estimate adds a single €85 supplement to the base price. There is no supplement for five nights or more. The accommodation subtotal includes charges for dogs, linen and baby equipment as selected.',
-        'Voor één tot vier nachten telt de prijsindicatie eenmalig € 85 bij de basisprijs op. Vanaf vijf nachten vervalt dit bedrag. Kosten voor honden, linnengoed en babyspullen zijn op basis van je keuze in het verblijfstotaal opgenomen.',
-        'Ved én til fire nætter lægger prisoverslaget et engangstillæg på 85 € til grundprisen. Fra fem nætter bortfalder tillægget. Prisen for opholdet omfatter de valgte tillæg for hunde, linned og babyudstyr.',
+        `Bei 1 bis ${shortStayMaxNights} Nächten fällt einmalig der Kurzreisezuschlag von ${shortFee.de} an. Ab ${noFeeFrom} Nächten entfällt er. Hunde, Wäsche und Babyausstattung sind je nach Auswahl im Aufenthaltspreis enthalten.`,
+        `For stays of 1 to ${shortStayMaxNights} nights, the short stay fee is ${shortFee.en} per stay. There is no fee for ${noFeeFrom} nights or more. The accommodation subtotal includes charges for dogs, linen and baby equipment as selected.`,
+        `Voor 1 tot en met ${shortStayMaxNights} nachten geldt een eenmalige toeslag van ${shortFee.nl}. Vanaf ${noFeeFrom} nachten vervalt dit bedrag. Kosten voor honden, linnengoed en babyspullen zijn op basis van je keuze in het verblijfstotaal opgenomen.`,
+        `Ved 1 til ${shortStayMaxNights} nætter er der et engangstillæg på ${shortFee.da}. Fra ${noFeeFrom} nætter bortfalder det. Prisen for opholdet omfatter de valgte tillæg for hunde, linned og babyudstyr.`,
       ),
       t(
-        'Die Kurabgabe für Büsum ist separat ausgewiesen. Ab 16 Jahren zählen alle abgabepflichtigen Kalendertage einschließlich Anreise und Abreise. Die Vorschau geht vom Einzug durch die Gastgeberin bei Ankunft aus. Ist ein Tarif offen, kommt der Betrag noch hinzu. Lass dir Betrag und Fälligkeit vor einer Buchung bestätigen.',
-        'Büsum visitor tax is shown separately. For guests aged 16 and over, all chargeable days count, including arrival and departure. This estimate assumes collection by the host on arrival. If a rate is pending, the tax will be added later. Confirm the amount and due date before booking.',
-        'De toeristenbelasting van Büsum staat apart vermeld. Vanaf 16 jaar tellen alle belaste kalenderdagen mee, ook de aankomst- en vertrekdag. De berekening gaat uit van betaling aan de gastvrouw bij aankomst. Is het tarief nog onbekend, dan komt dit bedrag er later bij. Vraag voor het boeken bevestiging van het bedrag en de betaaldatum.',
-        'Turistafgiften i Büsum vises særskilt. Fra 16 år tæller alle afgiftspligtige kalenderdage med, også ankomst- og afrejsedagen. Beregningen forudsætter, at værten opkræver afgiften ved ankomst. Er taksten endnu ukendt, kommer afgiften oveni. Få beløb og betalingsfrist bekræftet inden booking.',
+        `Ab ${tax.minimumAge} Jahren zählt die Kurabgabe für alle abgabepflichtigen Tage einschließlich An- und Abreise. Sie ist bei Ankunft fällig und spätestens am Folgetag gegen die Gästekarte zu zahlen. Bei offenem Tarif fehlt die Abgabe noch. Bitte kläre den Betrag vor der Buchung mit mir.`,
+        `From age ${tax.minimumAge}, all chargeable days count, including arrival and departure. Visitor tax is due on arrival. Pay by the next day to receive your guest card. A pending rate means tax is still to be added. Please check the amount with me before booking.`,
+        `Vanaf ${tax.minimumAge} jaar tellen alle belaste kalenderdagen mee, ook de aankomst- en vertrekdag. De toeristenbelasting is bij aankomst verschuldigd. Betaal uiterlijk de volgende dag bij ontvangst van je gastenkaart. Is het tarief nog onbekend, dan komt dit bedrag er later bij. Vraag me voor het boeken naar het bedrag.`,
+        `Fra ${tax.minimumAge} år tæller alle afgiftspligtige dage med, også ankomst og afrejse. Turistafgiften forfalder ved ankomst. Betal senest dagen efter, når du får dit gæstekort. Er taksten ukendt, kommer afgiften oveni. Spørg mig om beløbet inden booking.`,
       ),
     ],
     links: [taxLink],
@@ -709,14 +811,7 @@ const terms: Section[] = [
       'Betaling aan de verhuurder',
       'Betaling til udlejer',
     ),
-    paragraphs: [
-      t(
-        'Zahle die Anzahlung von 50 € innerhalb von sieben Tagen nach Bestätigung. Der Rest ist spätestens 30 Tage vor Anreise fällig. Liegt diese Frist früher, zahle bis dahin den gesamten Betrag. Bei 30 Tagen oder weniger bis zur Anreise ist der ganze Betrag sofort fällig. Üblich ist die Zahlung per Überweisung. Die Angaben dazu findest du in deiner Bestätigung.',
-        'Pay the €50 deposit within seven days of confirmation. The balance is due 30 days before arrival. If that date comes first, pay in full by then. If you book 30 days or less before arrival, the full amount is due immediately. The usual method is bank transfer. Follow the instructions in your confirmation.',
-        'Betaal binnen zeven dagen na bevestiging een aanbetaling van € 50. Het restant is uiterlijk 30 dagen voor aankomst verschuldigd. Valt die datum eerder, betaal dan uiterlijk op die dag het hele bedrag. Bij een boeking 30 dagen of korter voor aankomst is het totaal direct verschuldigd. Normaal betaal je per bankoverschrijving. Gebruik de gegevens uit je bevestiging.',
-        'Betal 50 € i forskud senest syv dage efter bekræftelsen. Resten forfalder senest 30 dage før ankomst. Ligger den dato tidligere, skal hele beløbet være betalt til den tid. Booker du højst 30 dage før ankomst, forfalder det fulde beløb straks. Normalt betaler du via bankoverførsel. Følg anvisningerne i din bekræftelse.',
-      ),
-    ],
+    paragraphs: [transferTerms],
   },
   {
     title: t(
@@ -727,16 +822,17 @@ const terms: Section[] = [
     ),
     paragraphs: [
       t(
-        'Storniere schriftlich, etwa per E-Mail. Entscheidend ist, wann deine Nachricht bei mir eingeht. Die Übersicht folgt den veröffentlichten Bedingungen vom 30. Januar 2026. Bis einschließlich 30 Tage vor Anreise ist die Stornierung kostenfrei. Stornierst du 29 bis 15 Tage vor der Anreise, fallen 50 % an. Bei 14 Tagen oder weniger sowie bei Nichtanreise sind es 90 %.',
-        'Cancel in writing, for example by email. What matters is when I receive your message. The summary follows the terms published on 30 January 2026. Cancellation is free at least 30 days before arrival. The charge is 50% from 29 to 15 days before arrival and 90% from 14 days before arrival or if you do not arrive.',
-        'Annuleer schriftelijk, bijvoorbeeld per e-mail. Het moment waarop ik je bericht ontvang telt. Het overzicht volgt de gepubliceerde voorwaarden van 30 januari 2026. Tot en met 30 dagen voor aankomst annuleer je gratis. Van 29 tot en met 15 dagen betaal je 50%. Vanaf 14 dagen voor aankomst of als je niet komt, betaal je 90%.',
-        'Afbestil skriftligt, fx via e-mail. Det afgørende er, hvornår jeg modtager beskeden. Oversigten følger de offentliggjorte vilkår af 30. januar 2026. Du kan afbestille gratis til og med 30 dage før ankomst. Fra 29 til og med 15 dage før ankomst betaler du 50 %. Ved 14 dage eller mindre og ved udeblivelse betaler du 90 %.',
+        `Storniere in Textform, zum Beispiel per E-Mail. Entscheidend ist, wann deine Nachricht bei mir eingeht.`,
+        `Cancel in writing, for example by email. What matters is when I receive your message.`,
+        `Annuleer schriftelijk, bijvoorbeeld per e-mail. Het moment waarop ik je bericht ontvang telt.`,
+        `Afbestil skriftligt, fx via e-mail. Det afgørende er, hvornår jeg modtager beskeden.`,
       ),
+      cancellationTerms,
       t(
-        'Für die Berechnung nehmen wir den Unterkunftspreis einschließlich Zuschlag und gewählter Extras ohne Kurabgabe an. Lass dir die Berechnungsgrundlage und die Stornoregel vorab bestätigen. Einnahmen aus einer erneuten Vermietung für denselben Zeitraum werden nach Abzug möglicher zusätzlicher Kosten angerechnet.',
-        'The estimate uses the accommodation price including supplements and selected extras, excluding visitor tax. Confirm the calculation basis and cancellation terms before booking. If the apartment is re-let for the same dates, the proceeds less any additional costs reduce your charge.',
-        'De berekening gaat uit van de prijs inclusief toeslag en gekozen extra’s, exclusief toeristenbelasting. Laat de berekeningsgrondslag en de annuleringsvoorwaarden vooraf bevestigen. Bij nieuwe verhuur voor dezelfde periode trekken we de opbrengst na eventuele extra kosten van de annuleringskosten af.',
-        'Beregningen tager udgangspunkt i opholdsprisen med tillæg og valgte ekstraydelser, uden turistafgift. Få beregningsgrundlag og afbestillingsvilkår bekræftet på forhånd. Udlejes boligen igen i samme periode, modregnes indtægten efter eventuelle ekstraudgifter.',
+        'Die Pauschale bezieht sich auf den Aufenthalt einschließlich Kurzreisezuschlag, Hunden und aller gewählten Extras. Die Kurabgabe zählt nicht dazu. Ich rechne ersparte Aufwendungen und Vorteile aus einer anderweitigen Vermietung an. Du kannst ausdrücklich nachweisen, dass mir kein oder ein wesentlich geringerer Schaden entstanden ist. Dann entfällt die Pauschale oder reduziert sich entsprechend.',
+        'The flat cancellation charge is based on the stay, including the short stay fee, dogs and all selected extras. Visitor tax is excluded. I deduct any costs saved and benefits from re-letting. You may show that I suffered no loss or a substantially lower loss. The charge will then be waived or reduced accordingly.',
+        'De vaste annuleringskosten worden berekend over het verblijf inclusief de toeslag voor kort verblijf, honden en alle gekozen extra’s, exclusief toeristenbelasting. Ik breng bespaarde kosten en voordelen uit nieuwe verhuur in mindering. Je mag aantonen dat ik geen of aanzienlijk minder schade heb geleden. Dan vervallen de annuleringskosten of verlaag ik ze overeenkomstig.',
+        'Afbestillingsgebyret beregnes ud fra opholdets pris inklusive korttidstillæg, hunde og alle valgte tilvalg, men uden turistafgift. Jeg fratrækker sparede udgifter og fordele ved genudlejning. Du kan påvise, at jeg ikke har lidt noget tab, eller at tabet er væsentligt mindre. Så bortfalder gebyret eller bliver sat tilsvarende ned.',
       ),
     ],
   },
@@ -751,6 +847,7 @@ const terms: Section[] = [
       ),
     ],
   },
+  dispute,
 ]
 
 const legal: Section[] = [
@@ -793,22 +890,7 @@ const legal: Section[] = [
       ),
     ],
   },
-  {
-    title: t(
-      'Verbraucherstreitbeilegung',
-      'Consumer dispute resolution',
-      'Beslechting van consumentengeschillen',
-      'Forbrugertvister',
-    ),
-    paragraphs: [
-      t(
-        'Ich bin weder verpflichtet noch bereit, an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.',
-        'I am neither required nor willing to participate in dispute resolution proceedings before a consumer arbitration body.',
-        'Ik ben niet verplicht en niet bereid om deel te nemen aan een procedure bij een geschillencommissie voor consumenten.',
-        'Jeg er hverken forpligtet til eller indstillet på at deltage i en tvistbilæggelsesprocedure ved et forbrugerklagenævn.',
-      ),
-    ],
-  },
+  dispute,
   {
     title: t('Bildnachweise', 'Photo credits', 'Fotoverantwoording', 'Fotokreditering'),
     paragraphs: [
@@ -820,93 +902,133 @@ const legal: Section[] = [
       ),
     ],
   },
+  {
+    title: t('Google Maps', 'Google Maps', 'Google Maps', 'Google Maps'),
+    paragraphs: [
+      t(
+        'Für die Nutzung von Google Maps und die dort bereitgestellten Inhalte gelten ergänzend die Bedingungen und Datenschutzhinweise von Google.',
+        'Google’s terms and privacy policy also apply when you use Google Maps and its content.',
+        'Als je Google Maps en de bijbehorende inhoud gebruikt, gelden ook de voorwaarden en het privacybeleid van Google.',
+        'Når du bruger Google Maps og det tilhørende indhold, gælder også Googles vilkår og privatlivspolitik.',
+      ),
+    ],
+    links: [
+      {
+        label: t(
+          'Google Maps · Bedingungen',
+          'Google Maps terms',
+          'Voorwaarden van Google Maps',
+          'Vilkår for Google Maps',
+        ),
+        href: 'https://www.google.com/intl/en/help/terms_maps/',
+      },
+      {
+        label: t(
+          'Google · Datenschutz',
+          'Google privacy policy',
+          'Privacybeleid van Google',
+          'Googles privatlivspolitik',
+        ),
+        href: 'https://policies.google.com/privacy',
+      },
+    ],
+  },
 ]
 
-const privacy: Section[] = [
+const travellerData: Section[] = [
   {
     title: t(
-      'Wer für deine Daten verantwortlich ist',
-      'Who is responsible for your data',
-      'Wie verantwoordelijk is voor je gegevens',
-      'Hvem er dataansvarlig?',
+      'Verantwortlich für deine Daten',
+      'Data controller',
+      'Verwerkingsverantwoordelijke',
+      'Dataansvarlig',
     ),
+    paragraphs: [
+      t(
+        'Fragen zum Datenschutz und zu deinen Rechten kannst du direkt an mich richten.',
+        'Contact me directly with questions about privacy and your rights.',
+        'Voor vragen over privacy en je rechten kun je rechtstreeks contact met me opnemen.',
+        'Du kan kontakte mig direkte med spørgsmål om databeskyttelse og dine rettigheder.',
+      ),
+    ],
     showContact: true,
-    paragraphs: [],
   },
   {
     title: t(
-      'Website und Reiseauswahl',
-      'Website and trip details',
-      'Website en reiskeuze',
-      'Hjemmeside og rejsevalg',
+      'Was dieser Tab speichert',
+      'What this tab stores',
+      'Wat dit tabblad bewaart',
+      'Hvad fanen gemmer',
     ),
     paragraphs: [
       t(
-        'Für die sichere Auslieferung der Website verarbeitet der Server technische Angaben wie IP-Adresse, Zeitpunkt und angeforderte Seite. Grundlage ist unser berechtigtes Interesse am sicheren Betrieb nach Art. 6 Abs. 1 lit. f DSGVO.',
-        'To deliver the website securely, the server processes technical details such as IP address, time and page requested. This is based on our legitimate interest in secure operation under Art. 6(1)(f) GDPR.',
-        'De server verwerkt technische gegevens zoals IP-adres, tijdstip en opgevraagde pagina om de website veilig aan te bieden. Dit gebeurt op grond van ons gerechtvaardigd belang bij een veilige werking volgens art. 6 lid 1 onder f AVG.',
-        'For at levere hjemmesiden sikkert behandler serveren tekniske oplysninger som IP-adresse, tidspunkt og den ønskede side. Grundlaget er vores legitime interesse i sikker drift efter GDPR art. 6, stk. 1, litra f.',
+        'Damit du bei einem Seitenwechsel weitermachen kannst, speichert der Browser deine Reisedaten, die Gästezahl nach Altersgruppen, ausgewählte Extras, Wohnung und Angebot im Sitzungsspeicher (sessionStorage). Beim Buchen kommt eine Kennung für die Statusabfrage hinzu. Markierte Ausflugsziele speichert der Reiseplaner als Ortskennungen unter aq:travel, in der GitHub-Vorschau unter aq:share:travel.',
+        'Your browser uses sessionStorage to retain dates, guest counts by age group, extras, apartment and offer as you move between pages. Booking adds a reference for checking the status. The trip planner saves the IDs of places you bookmark under aq:travel, or aq:share:travel in the GitHub preview.',
+        'Je browser bewaart je reisdata, aantallen gasten per leeftijdsgroep, extra’s, appartement en aanbod tijdens het wisselen van pagina in sessionStorage. Bij het boeken komt daar een code voor de statuscontrole bij. De reisplanner bewaart de codes van je favoriete plekken onder aq:travel, in het GitHub-voorbeeld onder aq:share:travel.',
+        'Browseren bruger sessionStorage til at huske rejsedatoer, antal gæster efter aldersgruppe, tilvalg, bolig og tilbud, når du skifter side. Ved booking gemmes også en kode til at tjekke status. Rejseplanen gemmer id’er for dine valgte udflugtsmål under aq:travel og i forhåndsvisningen på GitHub under aq:share:travel.',
       ),
       t(
-        'Damit du deine Auswahl beim Seitenwechsel behältst, speichert der Browser Reisedaten, Personenzahlen und Extras für diesen Tab. Du kannst sie durch Löschen der Websitedaten entfernen. Für die Verfügbarkeit erhält der Hausdienst bei einer Live-Abfrage nur den Zeitraum und die Zahl der regulären Schlafplätze. Die Anfrage wird über Smoobu geprüft. Für die Preisberechnung genügen Anzahlen, auch bei Ermäßigungen. Bitte gib keine Gesundheitsdaten an. Rechtsgrundlagen sind Art. 6 Abs. 1 lit. b DSGVO und § 25 Abs. 2 Nr. 2 TDDDG.',
-        'The browser keeps dates, guest counts and extras in this tab as you move between pages. Clear site data to remove them. A live availability check sends only dates and the regular bed count to the property service, which checks Smoobu. The price calculation needs counts only, including for discounts. Please do not enter health information. Legal bases are Art. 6(1)(b) GDPR and § 25(2) no. 2 TDDDG.',
-        'Je browser bewaart reisdata, aantallen gasten en extra’s in dit tabblad als je van pagina wisselt. Je kunt ze verwijderen door de sitegegevens te wissen. Bij een actuele beschikbaarheidscontrole ontvangt de dienst van Haus Aquamarin alleen de data en het aantal gewone slaapplaatsen. De controle loopt via Smoobu. Ook voor kortingen zijn alleen aantallen nodig. Geef geen medische gegevens op. Grondslagen zijn art. 6 lid 1 onder b AVG en § 25 lid 2 nr. 2 TDDDG.',
-        'Browseren gemmer datoer, antal gæster og tilvalg i denne fane, mens du skifter side. Du kan fjerne dem ved at slette webstedsdata. Ved en liveforespørgsel modtager husets tjeneste kun datoerne og antallet af almindelige sovepladser og tjekker ledighed via Smoobu. Til prisberegningen er antal nok, også ved rabat. Angiv ingen helbredsoplysninger. Grundlaget er GDPR art. 6, stk. 1, litra b, og § 25, stk. 2, nr. 2, TDDDG.',
+        'Die Einträge gelten für diese Tabsitzung. Du kannst sie in den Websitedaten löschen. Damit gehen die Auswahl und der lokale Statuszugang verloren. Ein bereits versandter Buchungsauftrag bleibt bestehen. Für die ausdrücklich gewünschten Funktionen gilt § 25 Abs. 2 Nr. 2 TDDDG. Die Reiseplanung dient der Vorbereitung einer Buchung nach Art. 6 Abs. 1 lit. b DSGVO. An der Bereitstellung deiner Merkliste habe ich ein berechtigtes Interesse nach lit. f.',
+        'These entries last for the tab session. Clearing site data removes your choices and local access to booking status. It does not cancel a request already submitted. Section 25(2) no. 2 TDDDG covers storage needed for the functions you request. Trip details are processed to prepare a booking under Art. 6(1)(b) GDPR. Providing your saved list is my legitimate interest under point (f).',
+        'De gegevens blijven bewaard tijdens deze tabbladsessie. Als je de sitegegevens wist, verdwijnen je keuzes en de lokale toegang tot je boekingsstatus. Een al verzonden boeking blijft bestaan. Voor opslag die nodig is voor de gevraagde functies geldt § 25 lid 2 nr. 2 TDDDG. Je reisgegevens worden verwerkt ter voorbereiding van de boeking volgens art. 6 lid 1 onder b AVG. Het aanbieden van je favorietenlijst is mijn gerechtvaardigd belang onder f.',
+        'Oplysningerne gælder for fanens session. Rydder du webstedsdata, mister du dine valg og den lokale adgang til status. En allerede indsendt booking bliver ikke annulleret. For nødvendig lagring til de funktioner, du beder om, gælder § 25, stk. 2, nr. 2, TDDDG. Rejseoplysninger bruges til at forberede en booking efter GDPR art. 6, stk. 1, litra b. Min legitime interesse efter litra f er at stille din huskeliste til rådighed.',
       ),
     ],
   },
   {
     title: t(
-      'Anfragen und Simulation',
-      'Enquiries and simulation',
-      'Aanvragen en simulatie',
-      'Forespørgsler og simulering',
+      'Anfragen und externe Links',
+      'Enquiries and external links',
+      'Vragen en externe links',
+      'Henvendelser og eksterne links',
     ),
     paragraphs: [
       t(
-        'Für deine Anfrage nutzen wir Name, E-Mail, Nachricht und gegebenenfalls Telefonnummer. Ohne Rückkanal können wir dir nicht antworten. Beim aktiven Formular unterstützt IONOS die Zustellung. Nach der Bearbeitung löschen wir nicht mehr benötigte Daten, soweit wir sie nicht gesetzlich aufbewahren müssen (Art. 6 Abs. 1 lit. b, c und f DSGVO).',
-        'We use your name, email, message and optional phone number to handle enquiries. We need a way to reply. IONOS handles delivery when the live form is enabled. We delete data no longer needed after handling your enquiry, subject to statutory retention duties (Art. 6(1)(b), (c) and (f) GDPR).',
-        'We gebruiken je naam, e-mail, bericht en eventueel telefoonnummer om je aanvraag te behandelen. Zonder contactmogelijkheid kunnen we niet antwoorden. IONOS verzorgt de bezorging bij het actieve formulier. Na afhandeling verwijderen we overbodige gegevens, tenzij we ze wettelijk moeten bewaren (art. 6 lid 1 onder b, c en f AVG).',
-        'Vi bruger navn, e-mail, besked og eventuelt telefonnummer til at behandle din forespørgsel. Vi har brug for en kontaktmulighed for at svare. IONOS hjælper med leveringen, når formularen er aktiv. Efter behandling sletter vi oplysninger, vi ikke længere har brug for, medmindre loven kræver opbevaring (GDPR art. 6, stk. 1, litra b, c og f).',
+        'Für deine Anfrage nutze ich deine Nachricht, Name, E-Mail, gegebenenfalls Telefonnummer und die von dir mitgeteilte Reise. Bei einer Buchungsanfrage gilt Art. 6 Abs. 1 lit. b DSGVO, bei sonstigen Anliegen mein berechtigtes Interesse an der Beantwortung nach lit. f. Ohne Rückkanal kann ich dir nicht antworten.',
+        'I use your message, name, email, phone number if provided and any trip details you share. Art. 6(1)(b) GDPR applies to booking enquiries. For other questions I have a legitimate interest in replying under point (f). I need a way to contact you to reply.',
+        'Ik gebruik je bericht, naam, e-mailadres, eventueel telefoonnummer en de reisgegevens die je doorgeeft. Voor boekingsaanvragen geldt art. 6 lid 1 onder b AVG. Bij andere vragen is mijn gerechtvaardigd belang volgens f om je te antwoorden. Zonder contactgegevens kan ik je niet bereiken.',
+        'Jeg bruger din besked, dit navn, din e-mail, eventuelt telefonnummer og de rejseoplysninger, du deler. Ved spørgsmål om booking gælder GDPR art. 6, stk. 1, litra b. Ved andre spørgsmål er min legitime interesse efter litra f at besvare din henvendelse. Jeg har brug for en kontaktmulighed for at svare.',
       ),
       t(
-        'In der Vorschau versendet das Formular keine E-Mails. Verwende ausschließlich Testdaten. Zur Fehlerprüfung speichert die Simulation Reiseauswahl, Preis und Vorgangsnummer in einer lokalen Testdatenbank. Namen und Kontaktdaten werden dort nicht gespeichert. Es wird keine Zahlung ausgelöst.',
-        'The preview form sends no email. Use test data only. For troubleshooting, the simulation stores trip details, prices and a reference in a local test database. It stores no names or contact details and takes no payment.',
-        'Het formulier in de proefversie verstuurt geen e-mail. Gebruik alleen testgegevens. Voor foutcontrole bewaart de simulatie reisgegevens, prijzen en een referentie in een lokale testdatabase, zonder namen of contactgegevens. Er vindt geen betaling plaats.',
-        'Formularen i prøveversionen sender ingen e-mail. Brug kun testdata. Til fejlfinding gemmer simuleringen rejsevalg, priser og referencenummer i en lokal testdatabase uden navne og kontaktoplysninger. Der opkræves ingen betaling.',
+        'Telefon, E-Mail und WhatsApp öffnen echte Kontaktwege, auch in der Vorschau. Wenn du einen Link zu WhatsApp, Google Maps oder einem Ausflugsziel öffnest, erhält der jeweilige Anbieter Verbindungsdaten wie deine IP-Adresse. Es gelten seine Datenschutzhinweise. Du kannst mich auch ohne diese Dienste anrufen.',
+        'Phone, email and WhatsApp links open genuine contact channels, even in the preview. Following a link to WhatsApp, Google Maps or an attraction shares connection data such as your IP address with that provider. Its privacy notice applies. You can also call me without using these services.',
+        'Telefoon, e-mail en WhatsApp openen echte contactkanalen, ook in het voorbeeld. Als je een link naar WhatsApp, Google Maps of een uitje opent, krijgt die aanbieder verbindingsgegevens zoals je IP-adres. Het privacybeleid van die aanbieder geldt. Je kunt me ook bellen zonder die diensten te gebruiken.',
+        'Telefon, e-mail og WhatsApp åbner rigtige kontaktkanaler, også i forhåndsvisningen. Åbner du et link til WhatsApp, Google Maps eller et udflugtsmål, får udbyderen forbindelsesdata som din IP-adresse. Udbyderens privatlivspolitik gælder. Du kan også ringe til mig uden at bruge de tjenester.',
+      ),
+      t(
+        'Nicht mehr benötigte Anfragen lösche ich nach der Bearbeitung, soweit ich sie nicht für Ansprüche oder aufgrund gesetzlicher Pflichten aufbewahren muss.',
+        'I delete enquiries once handled and no longer needed, unless required for legal claims or statutory retention.',
+        'Ik verwijder afgehandelde vragen zodra ik ze niet meer nodig heb, tenzij ik ze moet bewaren voor vorderingen of vanwege wettelijke verplichtingen.',
+        'Jeg sletter besvarede henvendelser, når de ikke længere er nødvendige, medmindre de skal gemmes af hensyn til retskrav eller lovpligtige frister.',
       ),
     ],
   },
+]
+const privacyRights: Section[] = [
   {
     title: t(
-      'Freiwillige Statistik und externe Links',
-      'Optional statistics and external links',
-      'Vrijwillige statistieken en externe links',
-      'Frivillig statistik og eksterne links',
+      'Widerspruch und Widerruf',
+      'Objection and withdrawal of consent',
+      'Bezwaar en toestemming intrekken',
+      'Indsigelse og tilbagetrækning af samtykke',
     ),
     paragraphs: [
       t(
-        'Nur mit deiner Einwilligung zählen wir über eine Sitzungskennung, wie oft Gäste suchen, Treffer erhalten, eine Wohnung auswählen und den Abschluss beginnen. Wir speichern die Kennung als Hashwert, dazu den Tag und die Zähler. Bei bestätigten Buchungen kann ein Prüfwert der Buchungsnummer hinzukommen. Nach 30 Tagen werden diese Daten beim nächsten Zugriff gelöscht. Reise- und Kontaktdaten sowie Ermäßigungsgründe bleiben außen vor. Du kannst die Einwilligung jederzeit unten auf der Seite für die Zukunft widerrufen (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG).',
-        'Only with your consent do we use a session identifier to count searches, results, apartment choices and starts of the booking process. We store a hash of the session identifier, the day and counters, and a reference hash for confirmed bookings where applicable. These records are deleted on the next access after 30 days. Statistics exclude trip and contact details and reasons for discounts. You can withdraw consent for future processing at any time at the bottom of the page (Art. 6(1)(a) GDPR, § 25(1) TDDDG).',
-        'Alleen met jouw toestemming tellen we via een sessiecode hoe vaak gasten zoeken, resultaten krijgen, een appartement kiezen en de boeking starten. We bewaren een hash van de sessiecode, de dag, tellers en eventueel een hash van de referentie bij bevestigde boekingen. Na 30 dagen worden deze gegevens bij het volgende gebruik gewist. Reisgegevens, contactgegevens en redenen voor korting blijven buiten de statistieken. Je kunt je toestemming voor de toekomst op elk moment onderaan de pagina intrekken (art. 6 lid 1 onder a AVG, § 25 lid 1 TDDDG).',
-        'Kun med dit samtykke bruger vi et sessions-id til at tælle søgninger, resultater, boligvalg og påbegyndte bookinger. Vi gemmer en hashværdi af sessions-id’et, dato og tællere samt eventuelt en hashværdi af bekræftede bookingreferencer. Data slettes ved næste adgang efter 30 dage. Rejsevalg, kontaktoplysninger og årsager til rabat indgår ikke i statistikken. Du kan til enhver tid trække samtykket tilbage nederst på siden med virkning fremadrettet (GDPR art. 6, stk. 1, litra a, § 25, stk. 1, TDDDG).',
-      ),
-      t(
-        'Öffnest du einen externen Link, etwa zu Google Maps oder WhatsApp, verarbeitet der jeweilige Anbieter deine Verbindungsdaten nach seinen eigenen Datenschutzregeln.',
-        'When you follow an external link, for example to Google Maps or WhatsApp, the provider processes connection data under its own privacy policy.',
-        'Open je een externe link, bijvoorbeeld naar Google Maps of WhatsApp, dan verwerkt de aanbieder je verbindingsgegevens volgens zijn eigen privacybeleid.',
-        'Når du åbner et eksternt link, fx til Google Maps eller WhatsApp, behandler udbyderen dine forbindelsesoplysninger efter sin egen privatlivspolitik.',
+        'Du kannst einer Verarbeitung, die auf berechtigten Interessen beruht, jederzeit aus Gründen deiner besonderen Situation widersprechen. Dann verarbeite ich diese Daten nur weiter, wenn ich zwingende schutzwürdige Gründe nachweisen kann, die deine Interessen, Rechte und Freiheiten überwiegen, oder wenn ich sie für Rechtsansprüche brauche. Eine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen. Die bisherige Verarbeitung bleibt davon unberührt.',
+        'You can object at any time to processing based on legitimate interests for reasons relating to your particular situation. I will stop unless I can demonstrate compelling legitimate grounds overriding your interests, rights and freedoms or need the data for legal claims. You can withdraw consent at any time. This does not affect the lawfulness of processing before withdrawal.',
+        'Je kunt vanwege je specifieke situatie altijd bezwaar maken tegen verwerking op grond van gerechtvaardigde belangen. Ik stop dan, tenzij ik dwingende gerechtvaardigde redenen kan aantonen die zwaarder wegen dan je belangen, rechten en vrijheden of de gegevens nodig heb voor rechtsvorderingen. Je mag toestemming altijd intrekken. Dat laat de rechtmatigheid van eerdere verwerking onverlet.',
+        'Du kan til enhver tid gøre indsigelse mod behandling baseret på legitime interesser af grunde, der vedrører din særlige situation. Jeg stopper da behandlingen, medmindre jeg kan påvise vægtige legitime grunde, som går forud for dine interesser, rettigheder og friheder, eller har brug for oplysningerne til retskrav. Du kan altid trække dit samtykke tilbage. Det ændrer ikke lovligheden af tidligere behandling.',
       ),
     ],
   },
   {
-    title: t('Deine Rechte', 'Your rights', 'Je rechten', 'Dine rettigheder'),
+    title: t('Auskunft und Beschwerde', 'Access and complaints', 'Inzage en klachten', 'Indsigt og klager'),
     paragraphs: [
       t(
-        'Du kannst nach Maßgabe der DSGVO Auskunft, Berichtigung, Löschung, Einschränkung und Datenübertragung verlangen sowie einer Verarbeitung aufgrund berechtigter Interessen widersprechen. Wende dich dafür an Iris. Du kannst dich bei einer Datenschutzaufsicht beschweren, etwa in Schleswig-Holstein.',
-        'Under the GDPR you may request access, correction, erasure, restriction and portability and object to processing based on legitimate interests. Contact Iris to exercise your rights. You can also complain to a data protection authority, such as the one in Schleswig-Holstein.',
-        'Op grond van de AVG kun je vragen om inzage, correctie, verwijdering, beperking en overdracht van gegevens. Je kunt bezwaar maken tegen verwerking op basis van gerechtvaardigd belang. Neem hiervoor contact op met Iris. Je kunt ook een klacht indienen bij een toezichthouder, bijvoorbeeld in Sleeswijk-Holstein.',
-        'Efter GDPR kan du bede om indsigt, rettelse, sletning, begrænsning og dataportabilitet samt gøre indsigelse mod behandling baseret på legitime interesser. Kontakt Iris for at bruge dine rettigheder. Du kan også klage til en tilsynsmyndighed, fx i Slesvig-Holsten.',
+        'Nach Maßgabe der DSGVO kannst du Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit verlangen. Nutze dafür die Kontaktdaten oben. Du kannst dich bei einer Datenschutzaufsicht beschweren, etwa am Wohnort, am Arbeitsplatz, am Ort des mutmaßlichen Verstoßes oder beim Unabhängigen Landeszentrum für Datenschutz Schleswig-Holstein.',
+        'Under the GDPR you may request access, rectification, erasure, restriction of processing and data portability. Contact me using the details above. You can lodge a complaint with a data protection authority, for instance where you live or work, where the alleged infringement occurred or with the authority in Schleswig-Holstein.',
+        'Volgens de AVG kun je vragen om inzage, correctie, verwijdering, beperking van de verwerking en overdraagbaarheid van gegevens. Gebruik daarvoor de contactgegevens hierboven. Je mag een klacht indienen bij een toezichthouder, bijvoorbeeld waar je woont of werkt, waar de vermoedelijke overtreding heeft plaatsgevonden of bij de toezichthouder van Sleeswijk-Holstein.',
+        'Efter GDPR kan du bede om indsigt, berigtigelse, sletning, begrænsning af behandling og dataportabilitet. Brug kontaktoplysningerne ovenfor. Du kan klage til et datatilsyn, fx hvor du bor eller arbejder, hvor den mulige overtrædelse fandt sted, eller hos tilsynet i Slesvig-Holsten.',
       ),
     ],
     links: [
@@ -923,8 +1045,189 @@ const privacy: Section[] = [
   },
 ]
 
+const privacy: Section[] = [
+  ...travellerData,
+  {
+    title: t(
+      'Seitenaufruf und sichere Suche',
+      'Serving the site and searching safely',
+      'Websitebezoek en veilig zoeken',
+      'Sikker brug af siden og søgning',
+    ),
+    paragraphs: [
+      t(
+        'Der Webserver verarbeitet IP-Adresse, Zeitpunkt, angeforderte Seite und Browserangaben, um die Seite auszuliefern und Angriffe abzuwehren. Das ist mein berechtigtes Interesse nach Art. 6 Abs. 1 lit. f DSGVO. Für die Begrenzung von Anfragen verwendet die Anwendung kurzlebige Prüfsummen im Arbeitsspeicher. Abgelaufene Zähler werden beim nächsten Zugriff bereinigt. Sicherheitsprotokolle werden nur so lange benötigt, wie es zum Erkennen und Aufklären von Störungen erforderlich ist.',
+        'The web server processes your IP address, time of access, page requested and browser details. Delivering the site and preventing abuse are my legitimate interests under Art. 6(1)(f) GDPR. The application uses short-lived hashes in memory to limit requests and clears expired counters on the next access. Security logs are needed only as long as it takes to detect and investigate problems.',
+        'De webserver verwerkt je IP-adres, tijdstip, opgevraagde pagina en browsergegevens. De website aanbieden en misbruik voorkomen zijn mijn gerechtvaardigde belangen volgens art. 6 lid 1 onder f AVG. Om verzoeken te beperken gebruikt de toepassing tijdelijke hashes in het werkgeheugen. Verlopen tellers worden bij het volgende verzoek gewist. Beveiligingslogboeken zijn alleen nodig zolang het opsporen en onderzoeken van storingen dat vereist.',
+        'Webserveren behandler din IP-adresse, tidspunkt, den ønskede side og browseroplysninger. Mine legitime interesser efter GDPR art. 6, stk. 1, litra f, er at levere siden og forhindre misbrug. Tjenesten bruger kortvarige hashværdier i hukommelsen til at begrænse forespørgsler og fjerner udløbne tællere ved næste adgang. Sikkerhedslogfiler er kun nødvendige, så længe det tager at opdage og undersøge fejl.',
+      ),
+      t(
+        'Für aktuelle Preis- und Verfügbarkeitsabfragen verarbeitet der Hausdienst bei IONOS mit Smoobu den Zeitraum und die Zahl der regulären Plätze oder Wohnung und Kalendermonat. Für den Preis genügen Anzahlen, auch bei Ermäßigungen und Befreiungen. Bitte sende keine Gesundheitsdaten. Bei aktivem Kontaktformular unterstützt der Hausdienst die Zustellung an mich.',
+        'For live rates and availability, the property service hosted at IONOS checks dates and the regular guest count, or the apartment and calendar month, with Smoobu. Counts are enough to calculate prices, including reductions and exemptions. Please do not send health information. When the contact form is active, the property service helps deliver your message to me.',
+        'Voor actuele prijzen en beschikbaarheid controleert de dienst van het huis bij IONOS via Smoobu de reisdata en het aantal reguliere plaatsen, of het appartement en de kalendermaand. Voor de prijsberekening volstaan aantallen, ook bij kortingen en vrijstellingen. Stuur geen medische gegevens. Als het contactformulier actief is, helpt de dienst je bericht aan mij te bezorgen.',
+        'Husets tjeneste hos IONOS tjekker aktuelle priser og ledighed hos Smoobu ud fra datoer og antal almindelige pladser eller ud fra bolig og kalendermåned. Antal er nok til at beregne prisen, også ved rabat og fritagelse. Send ikke helbredsoplysninger. Når kontaktformularen er aktiv, hjælper tjenesten med at sende din besked til mig.',
+      ),
+    ],
+  },
+  {
+    title: t(
+      'Direktbuchung und Bezahlung',
+      'Direct bookings and payment',
+      'Rechtstreeks boeken en betalen',
+      'Direkte booking og betaling',
+    ),
+    paragraphs: [
+      t(
+        'Für eine verbindliche Onlinebuchung brauche ich Name, Anschrift, E-Mail, Telefon, voraussichtliche Ankunftszeit, Sprache und Reiseauswahl. So ordne ich die Buchung zu, stimme die Ankunft ab und schicke dir die Bestätigung. Ohne die Pflichtangaben ist online kein Abschluss möglich. Du kannst mich vorher kontaktieren. Grundlage ist Art. 6 Abs. 1 lit. b DSGVO.',
+        'To book online I need your name, address, email, phone number, expected arrival time, language and trip details. I use these to identify the booking, arrange your arrival and send your confirmation. Without the required details you cannot complete the online booking. You can contact me first. The legal basis is Art. 6(1)(b) GDPR.',
+        'Om online te boeken heb ik je naam, adres, e-mailadres, telefoonnummer, verwachte aankomsttijd, taal en reisgegevens nodig. Daarmee koppel ik de boeking aan jou, stem ik de aankomst af en stuur ik de bevestiging. Zonder de verplichte gegevens kun je de online boeking niet afronden. Je kunt eerst contact opnemen. De grondslag is art. 6 lid 1 onder b AVG.',
+        'For at booke online skal jeg bruge navn, adresse, e-mail, telefonnummer, forventet ankomsttid, sprog og rejsevalg. Så kan jeg identificere bookingen, aftale ankomst og sende din bekræftelse. Uden de obligatoriske oplysninger kan du ikke gennemføre onlinebookingen. Du kan kontakte mig først. Grundlaget er GDPR art. 6, stk. 1, litra b.',
+      ),
+      t(
+        'Bei aktivierter Direktbuchung erhält die Smoobu GmbH die benötigten Gast-, Aufenthalts- und Preisdaten über eine gesicherte Serverschnittstelle. Der Server signiert die Anfragen mit HMAC und gleicht die Reservierung mit Smoobu ab. So kann ich Doppelbuchungen vermeiden, Belegungen mit angeschlossenen Portalen abgleichen und dir über Smoobu schreiben.',
+        'When direct booking is enabled, Smoobu GmbH receives the necessary guest, stay and price details through a secure server connection. The server signs requests using HMAC and checks the reservation against Smoobu. This helps me prevent duplicate bookings, synchronise availability with connected platforms and send you messages through Smoobu.',
+        'Als rechtstreeks boeken is ingeschakeld, ontvangt Smoobu GmbH de nodige gast-, verblijfs- en prijsgegevens via een beveiligde serververbinding. De server ondertekent verzoeken met HMAC en controleert de reservering bij Smoobu. Zo kan ik dubbele boekingen voorkomen, de bezetting met gekoppelde platforms afstemmen en je via Smoobu berichten sturen.',
+        'Når direkte booking er aktiveret, modtager Smoobu GmbH de nødvendige gæste-, opholds- og prisoplysninger via en sikker serverforbindelse. Serveren signerer forespørgsler med HMAC og kontrollerer reservationen hos Smoobu. Det hjælper mig med at undgå dobbeltbookinger, afstemme ledighed med tilknyttede portaler og skrive til dig via Smoobu.',
+      ),
+      t(
+        'Für den Abgleich bleiben Buchungsnummern, Reise, Preis, Regelversion, Prüfsumme der Empfängeradresse, Zeitpunkte und Bearbeitungsstände einschließlich Versand, Zahlung, Storno und Erstattung gespeichert. Du zahlst per Überweisung. Für die Zuordnung nutze ich die Angaben auf dem Kontoauszug, etwa Name, Betrag und Verwendungszweck. Diese Website nimmt keine Kartendaten entgegen.',
+        'For reconciliation I keep booking references, trip, price, version of the terms, a hash of the recipient’s address, timestamps and the status of messages, payments, cancellations and refunds. You pay by bank transfer. I match the payment using the name, amount and reference on the bank statement. This site does not collect card details.',
+        'Voor controle bewaar ik boekingsnummers, reis, prijs, versie van de voorwaarden, een hash van het adres van de ontvanger, tijdstippen en de status van verzending, betaling, annulering en terugbetaling. Je betaalt per bankoverschrijving. Ik koppel betalingen aan de hand van naam, bedrag en kenmerk op het rekeningafschrift. Deze website verzamelt geen kaartgegevens.',
+        'Til afstemning gemmer jeg bookingnumre, rejse, pris, version af vilkårene, en hashværdi af modtagerens adresse, tidspunkter og status for afsendelse, betaling, afbestilling og tilbagebetaling. Du betaler via bankoverførsel. Jeg afstemmer betalingen ud fra navn, beløb og reference på kontoudtoget. Hjemmesiden indsamler ikke kortoplysninger.',
+      ),
+    ],
+    links: [
+      {
+        label: t(
+          'Datenverarbeitung bei Smoobu',
+          'How Smoobu processes data',
+          'Gegevensverwerking door Smoobu',
+          'Smoobus databehandling',
+        ),
+        href: 'https://www.smoobu.com/de/agb/avv/',
+      },
+    ],
+  },
+  {
+    title: t(
+      'Aufbewahrung und Empfänger',
+      'Retention and recipients',
+      'Bewaartermijnen en ontvangers',
+      'Opbevaring og modtagere',
+    ),
+    paragraphs: [
+      t(
+        'Nicht abgegebene Angebote bereinigt das Buchungssystem beim nächsten Angebotsabruf ab 24 Stunden nach Ablauf. Gebuchte Vorgänge brauche ich für den Aufenthalt und die Abrechnung. Soweit Ansprüche zu klären sind, bewahre ich die dafür nötigen Nachweise bis zur Klärung oder Verjährung auf. Grundlage ist mein berechtigtes Interesse an der Durchsetzung und Abwehr von Ansprüchen nach Art. 6 Abs. 1 lit. f DSGVO.',
+        'The booking system removes unsubmitted offers on the next offer request at least 24 hours after expiry. I need bookings to manage the stay and settle accounts. Where claims arise, I retain the necessary records until the matter is resolved or the limitation period ends. My legitimate interest under Art. 6(1)(f) GDPR is to pursue or defend claims.',
+        'Het boekingssysteem wist niet-ingediende aanbiedingen bij de eerstvolgende aanvraag vanaf 24 uur na afloop. Ik gebruik boekingen voor het verblijf en de afrekening. Bij geschillen bewaar ik de nodige bewijsstukken tot de zaak is opgelost of de vordering verjaart. Mijn gerechtvaardigd belang volgens art. 6 lid 1 onder f AVG is het instellen van of verweer tegen vorderingen.',
+        'Bookingtjenesten sletter tilbud, der ikke er sendt ind, ved næste tilbudsforespørgsel mindst 24 timer efter udløb. Jeg har brug for bookinger til ophold og afregning. Ved tvister gemmer jeg nødvendig dokumentation, indtil sagen er afklaret eller kravet forældet. Min legitime interesse efter GDPR art. 6, stk. 1, litra f, er at gøre retskrav gældende eller forsvare mig mod dem.',
+      ),
+      t(
+        'Bei gesetzlichen Melde-, Abgaben- und Steuerpflichten erhalten die zuständigen Stellen die vorgeschriebenen Daten (Art. 6 Abs. 1 lit. c DSGVO). Das betrifft etwa die Gemeinde Büsum bei der Kurabgabe. Steuerlich relevante Geschäftsbriefe sind in der Regel sechs Jahre und Buchungsbelege acht Jahre ab Jahresende aufzubewahren (§ 147 AO). Längere gesetzliche Fristen bleiben möglich. Je nach Aufgabe unterstützen Hosting-, E-Mail- und Buchungsdienste, Banken und die Steuerberatung.',
+        'When reporting, visitor tax or tax laws require it, competent authorities receive the prescribed data, for example Büsum municipality for visitor tax (Art. 6(1)(c) GDPR). Tax-relevant business correspondence is generally kept for six years and accounting documents for eight years from year-end under section 147 of the German Fiscal Code. Longer statutory periods may apply. Hosting, email and booking providers, banks and tax advisers assist as needed.',
+        'Voor wettelijke meldingen, heffingen en belastingen krijgen bevoegde instanties de voorgeschreven gegevens, zoals de gemeente Büsum voor toeristenbelasting (art. 6 lid 1 onder c AVG). Fiscaal relevante zakelijke correspondentie wordt doorgaans zes jaar en boekhoudkundige bewijsstukken acht jaar vanaf het einde van het jaar bewaard (§ 147 AO). Er kunnen langere wettelijke termijnen gelden. Waar nodig helpen hosting-, e-mail- en boekingsdiensten, banken en belastingadviseurs.',
+        'Ved lovpligtig registrering, afgifter og skat får de relevante myndigheder de påkrævede data, fx Büsum Kommune ved turistafgift (GDPR art. 6, stk. 1, litra c). Skatterelevant forretningskorrespondance gemmes normalt i seks år og regnskabsbilag i otte år fra årets udgang (§ 147 AO). Længere lovpligtige frister kan gælde. Udbydere af hosting, e-mail og booking samt banker og skatterådgivere bistår efter behov.',
+      ),
+    ],
+  },
+  {
+    title: t(
+      'Freiwillige Statistik',
+      'Optional statistics',
+      'Vrijwillige statistieken',
+      'Frivillig statistik',
+    ),
+    paragraphs: [
+      t(
+        'Wenn du unten auf der Seite zustimmst, speichert der Tab eine zufällige Sitzungskennung (aq:metrics). Wir zählen Suchen, Treffer, Wohnungsauswahl und begonnene Buchungen. Auf dem Server stehen nur der Tag, Zähler und eine Prüfsumme der Kennung. Bei bestätigten Direktbuchungen kommt für den Abgleich eine Prüfsumme der Buchungsnummer hinzu. Reise- und Kontaktdaten gehören nicht zur Statistik.',
+        'If you opt in at the bottom of the page, the tab stores a random session ID (aq:metrics). We count searches, results, apartment selections and booking starts. The server stores only the day, counts and a hash of the ID. For confirmed direct bookings we add a hash of the booking reference to match the result. Statistics exclude trip and contact details.',
+        'Als je onderaan de pagina toestemming geeft, bewaart het tabblad een willekeurige sessiecode (aq:metrics). We tellen zoekopdrachten, resultaten, gekozen appartementen en gestarte boekingen. De server bewaart alleen de dag, tellers en een hash van de code. Bij bevestigde rechtstreekse boekingen voegen we een hash van het boekingsnummer toe voor de vergelijking. Reis- en contactgegevens komen niet in de statistieken.',
+        'Hvis du giver samtykke nederst på siden, gemmer fanen et tilfældigt sessions-id (aq:metrics). Vi tæller søgninger, resultater, valgte boliger og påbegyndte bookinger. Serveren gemmer kun dag, tællere og en hashværdi af id’et. Ved bekræftede direkte bookinger tilføjer vi en hashværdi af bookingnummeret til afstemning. Statistikken omfatter ikke rejse- eller kontaktoplysninger.',
+      ),
+      t(
+        'Du kannst jederzeit unten auf der Seite das Häkchen entfernen. Das beendet die Erfassung für die Zukunft. Die Buchung funktioniert auch ohne Statistik. Nach 30 Kalendertagen werden die Einträge beim nächsten Zugriff auf die Statistik gelöscht. Grundlage sind Art. 6 Abs. 1 lit. a DSGVO und § 25 Abs. 1 TDDDG.',
+        'Clear the checkbox at the bottom of the page at any time to stop future tracking. Booking works without statistics. Entries are deleted the next time statistics are accessed after 30 calendar days. The legal bases are Art. 6(1)(a) GDPR and section 25(1) TDDDG.',
+        'Je kunt het vinkje onderaan de pagina altijd weghalen. Dan stopt het verzamelen voor de toekomst. Boeken kan ook zonder statistieken. Na 30 kalenderdagen worden de gegevens gewist bij het volgende gebruik van de statistieken. Grondslagen zijn art. 6 lid 1 onder a AVG en § 25 lid 1 TDDDG.',
+        'Du kan når som helst fjerne fluebenet nederst på siden. Så stopper registreringen fremover. Du kan booke uden statistik. Oplysningerne slettes ved næste brug af statistikken efter 30 kalenderdage. Grundlaget er GDPR art. 6, stk. 1, litra a, og § 25, stk. 1, TDDDG.',
+      ),
+    ],
+  },
+  {
+    title: t(
+      'Bewertungen auf Google Maps',
+      'Reviews on Google Maps',
+      'Recensies op Google Maps',
+      'Anmeldelser på Google Maps',
+    ),
+    paragraphs: [
+      t(
+        'Falls die Ladefunktion angeboten wird, willigst du mit dem Klick auf „Gästestimmen laden“ in den einmaligen Abruf ein. Der Server fragt über Google Places mit der Ortskennung des Hauses und der Seitensprache bis zu fünf Bewertungen ab. Beim Laden der Profilbilder von googleusercontent.com erhält Google direkt deine IP-Adresse und Browserdaten. Ohne den Klick bleibt es beim Link. Du kannst die Seite neu laden und auf weitere Abrufe verzichten.',
+        'If the feature is available, clicking “Load guest reviews” consents to a single request. Our server asks Google Places for up to five reviews using the property ID and page language. Loading profile pictures from googleusercontent.com sends your IP address and browser data directly to Google. Without your click we only show a link. You can reload the page and decline further requests.',
+        'Als de functie beschikbaar is, geef je met “Recensies laden” toestemming voor een eenmalig verzoek. De server vraagt met de locatiecode van het huis en de paginataal maximaal vijf recensies op via Google Places. Bij het laden van profielfoto’s van googleusercontent.com ontvangt Google rechtstreeks je IP-adres en browsergegevens. Zonder klik zie je alleen een link. Je kunt de pagina vernieuwen en afzien van verdere verzoeken.',
+        'Hvis funktionen er tilgængelig, giver du med “Hent anmeldelser” samtykke til én hentning. Serveren henter op til fem anmeldelser via Google Places med husets sted-id og sidens sprog. Når profilbilleder hentes fra googleusercontent.com, får Google din IP-adresse og browseroplysninger direkte. Uden dit klik vises kun et link. Du kan genindlæse siden og undlade at hente flere anmeldelser.',
+      ),
+      t(
+        'Für diesen Abruf gilt Art. 6 Abs. 1 lit. a DSGVO, für einwilligungspflichtige Gerätezugriffe § 25 Abs. 1 TDDDG. Google Maps ist die öffentliche Quelle für Profilnamen, Bilder, Texte, Sterne, Datum und Links. Diese Inhalte zeigen wir zur Information über das Haus für die Dauer des Seitenaufrufs an, ohne eigenes Bewertungsarchiv (Art. 6 Abs. 1 lit. f DSGVO). Ich prüfe nicht, ob die Bewertenden tatsächlich im Haus übernachtet haben.',
+        'Art. 6(1)(a) GDPR applies to this request, and section 25(1) TDDDG applies where device access requires consent. Public profiles, photos, review text, ratings, dates and links come from Google Maps. We display them to inform visitors about the property for this page view, without keeping our own review archive (Art. 6(1)(f) GDPR). I do not verify whether reviewers stayed here.',
+        'Voor dit verzoek geldt art. 6 lid 1 onder a AVG en waar toestemming voor apparaattoegang nodig is § 25 lid 1 TDDDG. Openbare profielnamen, foto’s, teksten, sterren, data en links komen van Google Maps. We tonen ze tijdens het bezoek aan deze pagina om je over het huis te informeren, zonder eigen recensiearchief (art. 6 lid 1 onder f AVG). Ik controleer niet of de schrijvers hier hebben overnacht.',
+        'GDPR art. 6, stk. 1, litra a, gælder for hentningen, og § 25, stk. 1, TDDDG gælder ved adgang til enheden, som kræver samtykke. Offentlige profilnavne, fotos, tekster, stjerner, datoer og links kommer fra Google Maps. De vises under besøget på siden for at informere om huset og arkiveres ikke hos os (GDPR art. 6, stk. 1, litra f). Jeg kontrollerer ikke, om anmelderne har overnattet her.',
+      ),
+      t(
+        'Google Ireland Limited kann Daten in die USA übermitteln. Google verweist auf den EU-US-Datenschutzrahmen für zertifizierte Empfänger und gegebenenfalls EU-Standardvertragsklauseln. Angaben zu Speicherdauer und Garantien findest du bei Google. Eine Kopie der maßgeblichen Garantien kannst du auch bei mir anfragen.',
+        'Google Ireland Limited may transfer data to the US. Google cites the EU-US Data Privacy Framework for certified recipients and EU standard contractual clauses where applicable. Google explains retention and safeguards below. You may also ask me for a copy of the relevant safeguards.',
+        'Google Ireland Limited kan gegevens naar de VS doorgeven. Google verwijst voor gecertificeerde ontvangers naar het EU-VS-kader voor gegevensbescherming en waar nodig naar de EU-modelcontractbepalingen. Google licht de bewaartermijnen en garanties hieronder toe. Je kunt ook bij mij een kopie van de relevante garanties opvragen.',
+        'Google Ireland Limited kan overføre oplysninger til USA. Google henviser til databeskyttelsesrammen mellem EU og USA for certificerede modtagere og i relevante tilfælde til EU’s standardkontraktbestemmelser. Google forklarer opbevaring og garantier nedenfor. Du kan også bede mig om en kopi af de relevante garantier.',
+      ),
+    ],
+    links: [
+      {
+        label: t(
+          'Datenschutz bei Google',
+          'Google privacy policy',
+          'Privacybeleid van Google',
+          'Googles privatlivspolitik',
+        ),
+        href: 'https://policies.google.com/privacy',
+      },
+      {
+        label: t(
+          'Datenübermittlungen bei Google',
+          'Google data transfers',
+          'Doorgifte door Google',
+          'Googles dataoverførsler',
+        ),
+        href: 'https://policies.google.com/privacy/frameworks',
+      },
+      {
+        label: t(
+          'Nutzungsbedingungen für Google Maps',
+          'Google Maps terms',
+          'Voorwaarden van Google Maps',
+          'Vilkår for Google Maps',
+        ),
+        href: 'https://www.google.com/intl/en/help/terms_maps/',
+      },
+    ],
+  },
+  ...(import.meta.env?.PUBLIC_STAGING !== 'false'
+    ? [
+        {
+          title: t('Testbetrieb', 'Test environment', 'Testomgeving', 'Testmiljø'),
+          paragraphs: [
+            t(
+              'In der gekennzeichneten Testvorschau versendet das Formular keine E-Mails. Die lokale Simulation speichert Reiseauswahl, Preise und Vorgangsnummern zur Fehlerprüfung in einer Testdatenbank, ohne Namen oder Kontaktdaten. Nutze nur Testdaten. Die Simulation führt zu keiner Reservierung oder Zahlung. Eine Live-Suche kann dennoch echte Verfügbarkeiten abrufen.',
+              'In the labelled test preview the form sends no emails. The local simulation stores trip details, prices and references in a test database for troubleshooting, without names or contact details. Use test data only. It creates no reservation or payment. A live search can still retrieve actual availability.',
+              'In de als test gemarkeerde versie verstuurt het formulier geen e-mails. De lokale simulatie bewaart reisgegevens, prijzen en referenties in een testdatabase voor foutopsporing, zonder namen of contactgegevens. Gebruik alleen testgegevens. De simulatie leidt niet tot een reservering of betaling. Een live zoekopdracht kan wel actuele beschikbaarheid ophalen.',
+              'I den markerede testversion sender formularen ingen e-mails. Den lokale simulering gemmer rejsevalg, priser og referencer i en testdatabase til fejlfinding uden navne og kontaktoplysninger. Brug kun testdata. Simuleringen medfører ingen reservation eller betaling. En livesøgning kan stadig hente aktuelle oplysninger om ledighed.',
+            ),
+          ],
+        },
+      ]
+    : []),
+  ...privacyRights,
+]
 const previewPrivacy: Section[] = [
-  privacy[0],
+  travellerData[0],
   {
     title: t(
       'Vorschau auf GitHub Pages',
@@ -934,22 +1237,28 @@ const previewPrivacy: Section[] = [
     ),
     paragraphs: [
       t(
-        'GitHub liefert diese Vorschau aus und protokolliert dafür deine IP-Adresse zu Sicherheitszwecken.',
-        'GitHub hosts this preview and logs your IP address for security purposes.',
-        'GitHub host deze voorbeeldsite en registreert je IP-adres voor beveiligingsdoeleinden.',
-        'GitHub hoster denne forhåndsvisning og registrerer din IP-adresse af sikkerhedshensyn.',
+        'GitHub stellt die Vorschau bereit und protokolliert dazu deine IP-Adresse aus Sicherheitsgründen. Mein berechtigtes Interesse ist der sichere Betrieb der Vorschau (Art. 6 Abs. 1 lit. f DSGVO). GitHub kann Daten auch in den USA verarbeiten. GitHub beschreibt Speicherfristen, den EU-US-Datenschutzrahmen und Standardvertragsklauseln in seinen Datenschutzhinweisen. Weitere Informationen zu den Garantien erhältst du auch bei mir.',
+        'GitHub hosts the preview and logs your IP address for security. My legitimate interest is to operate this preview securely (Art. 6(1)(f) GDPR). GitHub may also process data in the US. Its privacy statement explains retention, the EU-US Data Privacy Framework and standard contractual clauses. You can also ask me for details of the safeguards.',
+        'GitHub host het voorbeeld en registreert je IP-adres voor de beveiliging. Mijn gerechtvaardigd belang is een veilige werking van het voorbeeld (art. 6 lid 1 onder f AVG). GitHub kan ook gegevens verwerken in de VS. De privacyverklaring van GitHub licht bewaartermijnen, het EU-VS-kader voor gegevensbescherming en modelcontractbepalingen toe. Je kunt ook bij mij informatie over de garanties opvragen.',
+        'GitHub hoster forhåndsvisningen og logger din IP-adresse af sikkerhedshensyn. Min legitime interesse er sikker drift af forhåndsvisningen (GDPR art. 6, stk. 1, litra f). GitHub kan også behandle data i USA. GitHubs privatlivspolitik beskriver opbevaring, databeskyttelsesrammen mellem EU og USA og standardkontraktbestemmelser. Du kan også bede mig om oplysninger om garantierne.',
       ),
       t(
-        'Suche und Buchung verwenden Beispieldaten. Deine Auswahl bleibt im Sitzungsspeicher dieses Browser-Tabs. Du kannst sie durch Löschen der Websitedaten entfernen. Die Vorschau übermittelt keine Reisedaten, erfasst keine Nutzungsstatistik und nimmt keine Buchungen oder Zahlungen an.',
-        'Search and booking use sample data. Your choices stay in this tab’s session storage. Clear the site data to remove them. This preview does not transmit trip details, collect usage statistics or accept bookings or payments.',
-        'Zoeken en boeken werkt met voorbeeldgegevens. Je keuzes blijven in de sessieopslag van dit tabblad. Je kunt ze verwijderen door de websitegegevens te wissen. Dit voorbeeld verstuurt geen reisgegevens, verzamelt geen gebruiksstatistieken en accepteert geen boekingen of betalingen.',
-        'Søgning og booking bruger eksempeldata. Dine valg gemmes i denne fanes sessionslager. Du kan fjerne dem ved at slette webstedsdata. Forhåndsvisningen sender ingen rejseoplysninger, indsamler ingen brugsstatistik og modtager hverken bookinger eller betalinger.',
+        'Diese Vorschau nimmt keine Buchungen oder Zahlungen an, versendet keine Formulare und führt keine eigene Nutzungsstatistik. Für eine verbindliche Buchung auf der bisherigen Hausseite gelten die dort vor der Buchung angezeigten Bedingungen. Ob du über einen Kontaktlink persönliche Angaben sendest, entscheidest du selbst.',
+        'This preview accepts no bookings or payments, sends no forms and collects no usage statistics of its own. If you book on the existing property website, the terms displayed there before booking apply. You decide whether to share information using a contact link.',
+        'Dit voorbeeld accepteert geen boekingen of betalingen, verstuurt geen formulieren en houdt geen eigen gebruiksstatistieken bij. Boek je via de bestaande website van het huis, dan gelden de voorwaarden die je daar vooraf ziet. Je bepaalt zelf of je gegevens verstuurt via een contactlink.',
+        'Forhåndsvisningen modtager ikke bookinger eller betalinger, sender ikke formularer og fører ikke egen statistik over brug. Ved booking på husets nuværende hjemmeside gælder de vilkår, du ser der før booking. Du vælger selv, om du sender oplysninger via et kontaktlink.',
       ),
       t(
-        'Telefon, E-Mail und WhatsApp öffnen echte Kontaktwege. Wenn du einen externen Link öffnest, gelten die Datenschutzhinweise des jeweiligen Anbieters.',
-        'Phone, email and WhatsApp links open real contact channels. External sites have their own privacy policies.',
-        'Telefoon, e-mail en WhatsApp openen echte contactkanalen. Voor externe websites geldt het privacybeleid van de aanbieder.',
-        'Telefon, e-mail og WhatsApp åbner rigtige kontaktkanaler. Eksterne hjemmesider har deres egne privatlivspolitikker.',
+        'Damit du deine Daten nur einmal eingibst, speichert dieser Tab Reisedaten, Gäste nach Altersgruppen, Hunde, Extras, Ermäßigungen und die gewählte Wohnung im Sitzungsspeicher (aq:share:trip und aq:share:selection). Der E-Mail-Entwurf übernimmt die Reise ohne Angaben zu Ermäßigungen oder Befreiungen. Beim Schließen des Tabs endet die Sitzung. Die Speicherung dient deiner Anfrage (§ 25 Abs. 2 Nr. 2 TDDDG, Art. 6 Abs. 1 lit. b DSGVO).',
+        'This tab remembers dates, age groups, dogs, extras, reductions and your apartment in session storage (aq:share:trip and aq:share:selection) to avoid re-entry. Email drafts omit reductions and exemptions. The session ends when the tab closes. Storage supports your enquiry (section 25(2) no. 2 TDDDG, Art. 6(1)(b) GDPR).',
+        'Dit tabblad onthoudt reisdata, leeftijdsgroepen, honden, extra’s, kortingen en appartement in de sessieopslag (aq:share:trip en aq:share:selection). Kortingen en vrijstellingen staan niet in het e-mailconcept. De sessie eindigt bij het sluiten van het tabblad. Opslag is nodig voor je aanvraag (§ 25 lid 2 nr. 2 TDDDG, art. 6 lid 1 onder b AVG).',
+        'Fanen husker datoer, aldersgrupper, hunde, tilvalg, rabatter og bolig i sessionslageret (aq:share:trip og aq:share:selection). Rabatter og fritagelser udelades i mailudkastet. Sessionen slutter, når fanen lukkes. Lagring er nødvendig for din forespørgsel (§ 25, stk. 2, nr. 2, TDDDG, art. 6, stk. 1, litra b, GDPR).',
+      ),
+      t(
+        'Der Reiseplaner merkt sich die Kennungen deiner ausgewählten Ziele für diesen Tab im Sitzungsspeicher (sessionStorage, aq:share:travel). Du kannst deine Auswahl dort entfernen oder die Websitedaten löschen. Das Speichern ist für die von dir angeforderte Merkliste notwendig (§ 25 Abs. 2 Nr. 2 TDDDG). Mein berechtigtes Interesse ist es, dir diese Liste bereitzustellen (Art. 6 Abs. 1 lit. f DSGVO).',
+        'The planner saves the IDs of your selected places in this tab’s session storage (sessionStorage, aq:share:travel). Remove them in the planner or clear site data. Storage is necessary to provide the list you request under section 25(2) no. 2 TDDDG. My legitimate interest is providing your saved list under Art. 6(1)(f) GDPR.',
+        'De reisplanner bewaart de codes van je geselecteerde plekken tijdens deze tabbladsessie (sessionStorage, aq:share:travel). Verwijder ze in de planner of wis de sitegegevens. Deze opslag is nodig voor de gevraagde favorietenlijst (§ 25 lid 2 nr. 2 TDDDG). Mijn gerechtvaardigd belang is je die lijst aanbieden (art. 6 lid 1 onder f AVG).',
+        'Rejseplanen gemmer id’er for de valgte steder i fanens sessionslager (sessionStorage, aq:share:travel). Du kan fjerne dem i rejseplanen eller rydde webstedsdata. Lagring er nødvendig for den ønskede huskeliste (§ 25, stk. 2, nr. 2, TDDDG). Min legitime interesse er at stille listen til rådighed for dig (GDPR art. 6, stk. 1, litra f).',
       ),
     ],
     links: [
@@ -964,8 +1273,10 @@ const previewPrivacy: Section[] = [
       },
     ],
   },
-  privacy[privacy.length - 1],
+  travellerData[2],
+  ...privacyRights,
 ]
+
 export const sections: Record<InfoPage, Section[]> = {
   guide,
   arrival,

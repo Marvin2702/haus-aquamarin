@@ -1,0 +1,312 @@
+---
+import { sections } from '../data/info'
+import { homes } from '../data/homes'
+import { distance, filters, labels, places } from '../data/travel'
+import { cartography } from '../data/travelMap'
+import { pages, url } from '../lib/routes'
+import type { Lang } from '../lib/contract'
+import { strings } from '../lib/strings'
+import Icon from './Icon.astro'
+import '../styles/travel.css'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = strings(lang)
+const { paths, ...projection } = cartography
+const fields = [
+  'adults',
+  'teens',
+  'children',
+  'infants',
+  'dogs',
+  'linen',
+  'towels',
+  'cot',
+  'chair',
+  'reduced',
+  'exempt',
+] as const
+const tripLabels = Object.fromEntries(fields.map((key) => [key, t[key]]))
+const rooms = sections.guide.flatMap((s) => {
+  const home = homes.find((h) => h.slug === s.home?.slug)
+  if (!s.home || !home) return []
+  const photo =
+    home.photos.find((p) => p.src.includes('opal-balcony-view') || p.src.includes('saphir-bunk-room')) ||
+    home.photos[0]
+  return [{ topic: s.id, home, photo, reason: s.home.reason }]
+})
+---
+
+<section
+  id="ausfluege"
+  class="aq-guide"
+  aria-label={labels.group[lang]}
+  data-store={pages ? 'aq:share:' : 'aq:'}
+>
+  <div class="travel-toolbar" hidden data-controls>
+    <div role="tablist" aria-label={labels.group[lang]} class="travel-tabs">
+      {(['map', 'list', 'trip'] as const).map((id, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={'view-' + id}
+          aria-controls={'travel-' + id}
+          data-tab={id}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          <Icon name={(['pin', 'list', 'calendar'] as const)[i]} size={18} />
+          {labels[id][lang]}
+          {id === 'trip' && <span data-count hidden></span>}
+        </button>
+      ))}
+    </div>
+    <a class="under" href="#wege">
+      {labels.route[lang]}
+      <Icon name="down" size={17} />
+    </a>
+  </div>
+  <div data-filters class="travel-filters" hidden role="group" aria-label={labels.filter[lang]}>
+    {Object.entries(filters).map(([id, label]) => (
+      <button type="button" aria-pressed={id === 'all' ? 'true' : 'false'} data-filter={id}>
+        {label[lang]}
+      </button>
+    ))}
+  </div>
+  <p hidden data-blocked role="alert">
+    {labels.blocked[lang]}
+  </p>
+
+  <div role="tabpanel" aria-labelledby="view-map" id="travel-map" hidden>
+    <div class="travel-map-layout">
+      <div>
+        <div class="travel-map" data-map>
+          <div
+            class="travel-canvas"
+            tabindex="0"
+            role="group"
+            aria-label={labels.mapTitle[lang]}
+            aria-describedby="map-hint"
+            data-canvas
+          >
+            <svg
+              data-base
+              aria-hidden="true"
+              xmlns="http://www.w3.org/2000/svg"
+              data-projection={JSON.stringify(projection)}
+            >
+              {Object.entries(paths).map(([key, path]) => (
+                <path data-layer={key} d={path} vector-effect="non-scaling-stroke" />
+              ))}
+            </svg>
+            <div
+              aria-hidden="true"
+              class="travel-labels"
+              data-labels
+              data-sea={labels.coast[lang]}
+              data-harbour={labels.harbour[lang]}
+            ></div>
+            <div data-pins data-group={labels.choose[lang]}></div>
+          </div>
+          <span aria-hidden="true" class="travel-north">
+            <span>↑</span>N
+          </span>
+          <span aria-hidden="true" class="travel-scale" data-scale></span>
+        </div>
+        <div class="travel-map-tools">
+          <button type="button" data-town>
+            Büsum
+          </button>
+          <button type="button" data-fit>
+            {labels.fit[lang]}
+          </button>
+          <span>
+            <button type="button" data-less aria-label={labels.less[lang]}>
+              −
+            </button>
+            <button type="button" data-more aria-label={labels.more[lang]}>
+              +
+            </button>
+          </span>
+        </div>
+        <div data-map-credits></div>
+      </div>
+      <div data-active class="travel-detail" tabindex="-1" aria-live="polite" aria-atomic="true"></div>
+    </div>
+    <p class="fine" id="map-hint">
+      {labels.hint[lang]} {labels.guideNote[lang]}
+    </p>
+    <template data-home>
+      <div class="travel-card">
+        <p class="eyebrow">Große Tiefe 31 · Büsum</p>
+        <h3>Haus Aquamarin</h3>
+        <p>{labels.homeIntro[lang]}</p>
+        <div class="travel-actions">
+          <a class="under" href="#wege">
+            {labels.route[lang]}
+            <Icon name="down" size={18} />
+          </a>
+          <a class="under" href={url(lang, 'arrival')}>
+            {labels.arrival[lang]}
+            <Icon name="right" size={18} />
+          </a>
+        </div>
+      </div>
+    </template>
+    {rooms.map(({ topic, home, photo, reason }) => (
+      <template data-stay={topic} data-capacity={home.capacity}>
+        <a class="travel-stay" href={url(lang, home.slug)}>
+          <img
+            src={photo.small}
+            alt={photo.alt[lang]}
+            width={photo.width}
+            height={photo.height}
+            loading="lazy"
+            decoding="async"
+          />
+          <span>
+            <small>{labels.stay[lang]}</small>
+            <strong>
+              {home.name} <Icon name="right" size={18} />
+            </strong>
+            <span>{reason[lang]}</span>
+          </span>
+        </a>
+      </template>
+    ))}
+  </div>
+
+  <div role="tabpanel" aria-labelledby="view-trip" id="travel-trip" hidden>
+    <div
+      class="travel-stay-summary"
+      data-summary
+      data-fields={JSON.stringify(tripLabels)}
+      data-dog={t.dog}
+      data-in={t.arrivalDate}
+      data-out={t.departure}
+    >
+      <div>
+        <h2>{labels.trip[lang]}</h2>
+        <p data-dates></p>
+        <p data-party></p>
+      </div>
+      <a class="btn" href={url(lang, 'apartments')}>
+        {labels.booking[lang]} <Icon name="right" size={18} />
+      </a>
+    </div>
+    <p class="fine" data-empty>
+      {labels.empty[lang]}
+    </p>
+    <p class="eyebrow" data-saved-label hidden>
+      {labels.savedHere[lang]}
+    </p>
+    <div data-saved class="travel-cards"></div>
+    <button type="button" class="under" data-browse>
+      {labels.onward[lang]}
+      <Icon name="right" size={18} />
+    </button>
+  </div>
+
+  <div role="tabpanel" aria-labelledby="view-list" id="travel-list">
+    <h2>
+      {labels.count[lang]}{' '}
+      <span data-list-count aria-live="polite">
+        {places.length}
+      </span>
+    </h2>
+    <p class="fine">{labels.guideNote[lang]}</p>
+    <div class="travel-cards">
+      {places.map((place) => (
+        <article
+          class="travel-card"
+          data-place={place.id}
+          data-lat={place.lat}
+          data-lon={place.lon}
+          data-tags={place.tags.join(' ')}
+        >
+          <p class="travel-distance">
+            <Icon name="pin" size={17} />
+            <span>
+              {place.location} · {distance(place, lang)}
+            </span>
+          </p>
+          <h3>{place.title[lang]}</h3>
+          <p>{place.tip[lang]}</p>
+          <div class="travel-actions">
+            <button
+              type="button"
+              class="travel-save"
+              hidden
+              data-save={place.id}
+              data-add={labels.add[lang]}
+              data-saved-label={labels.saved[lang]}
+              data-remove={labels.remove[lang]}
+              aria-pressed="false"
+            >
+              <svg
+                aria-hidden="true"
+                width="17"
+                height="19"
+                viewBox="0 0 17 19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              >
+                <path d="M3 2h11v15l-5.5-4-5.5 4Z" />
+              </svg>
+              <span>{labels.add[lang]}</span>
+            </button>
+            <button
+              class="under"
+              type="button"
+              hidden
+              data-show={place.id}
+              aria-label={labels.show[lang] + ' · ' + place.title[lang]}
+            >
+              {labels.show[lang]}
+            </button>
+            <a
+              class="under"
+              href={place.link}
+              rel="noreferrer noopener"
+              target="_blank"
+              aria-label={labels.presenter[lang] + ' · ' + place.title[lang]}
+            >
+              {labels.presenter[lang]} <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+  <div data-credits>
+    <div class="travel-source">
+      <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">
+        © OpenStreetMap contributors
+      </a>
+      <a href={projection.license} rel="noopener noreferrer" target="_blank">
+        ODbL 1.0
+      </a>
+      <button type="button" data-download hidden>
+        {labels.source[lang]} ↓ JSON
+      </button>
+    </div>
+  </div>
+  <dialog aria-labelledby="travel-group-title" class="travel-group" data-popup>
+    <div class="row">
+      <h2 id="travel-group-title">{labels.choose[lang]}</h2>
+      <button class="round" type="button" aria-label={t.close} data-close>
+        <Icon name="close" />
+      </button>
+    </div>
+    <div data-options></div>
+  </dialog>
+</section>
+<script>
+  import { startTravel } from '../lib/travel'
+  const guide = document.querySelector<HTMLElement>('#ausfluege')
+  if (guide) startTravel(guide)
+</script>

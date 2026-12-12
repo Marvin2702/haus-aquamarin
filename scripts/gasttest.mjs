@@ -7,7 +7,8 @@ mkdirSync('.work', { recursive: true })
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
-const origin = 'http://127.0.0.1:4322'
+const origin = process.env.AQ_TEST_ORIGIN || 'http://127.0.0.1:4322'
+if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin)) throw Error('Local test server required')
 const browser = await chromium.launch({ headless: true })
 
 async function walk(width) {
@@ -158,7 +159,7 @@ async function walk(width) {
     await heading('Deine Reise').waitFor()
     await shot('tuerkis')
     console.log(width, await text(main))
-    assert.match(await text(main), /Türkis.*27.12.2026.*30.12.2026.*1 (?:× )?Hund.*523,00 €.*245,50 €/s)
+    assert.match(await text(main), /Türkis.*27.12.2026.*30.12.2026.*1 (?:× )?Hund.*523,00 €.*441,90 €/s)
     await link('← Reise ändern').tap()
     await settle()
     await setDates(dates1)

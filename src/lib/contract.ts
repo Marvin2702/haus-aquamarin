@@ -1,3 +1,5 @@
+import { policy } from './policy'
+
 export const langs = ['de', 'en', 'nl', 'da'] as const
 export type Lang = (typeof langs)[number]
 export type Local = Record<Lang, string>
@@ -51,8 +53,9 @@ export const limits = {
   adults: 6,
   teens: 5,
   children: 5,
-  infants: 2,
-  dogs: 2,
+  // Technical input width only. No house limit for infants or dogs.
+  infants: 999,
+  dogs: 999,
   linen: 5,
   towels: 8,
   cot: 1,
@@ -60,15 +63,7 @@ export const limits = {
   reduced: 5,
   exempt: 5,
 } as const satisfies Omit<Trip, 'arrival' | 'departure'>
-export const extrasCents = {
-  linen: 1200,
-  towels: 900,
-  cot: 500,
-  chair: 500,
-  firstDog: 4600,
-  secondDog: 2300,
-  short: 8500,
-} as const
+export const extrasCents = policy.extrasCents
 export type Source = 'fixture' | 'live'
 export interface Price {
   nights: number

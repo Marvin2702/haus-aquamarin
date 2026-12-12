@@ -1,6 +1,7 @@
 import { units, limits, extrasCents, type Trip, type Price, type Slug } from '../lib/contract'
+import { policy } from '../lib/policy'
 
-export const VERSION = 'HA-2026-12-12.1'
+export const VERSION = policy.version
 export const slugs = Object.keys(units) as Slug[]
 export const isSlug = (x: unknown): x is Slug => typeof x === 'string' && Object.hasOwn(units, x)
 export const record = (x: unknown): x is Record<string, unknown> =>
@@ -45,7 +46,8 @@ const berlin = new Intl.DateTimeFormat('sv-SE', {
 export function windowAt(now: Date) {
   const part = Object.fromEntries(berlin.formatToParts(now).map(({ type, value }) => [type, value]))
   const today = [part.year, part.month, part.day].join('-')
-  const after = [part.hour, part.minute, part.second, part.fractionalSecond].join('') > '160000000'
+  const cutoff = String(policy.cutoffHourBerlin).padStart(2, '0') + '0000000'
+  const after = [part.hour, part.minute, part.second, part.fractionalSecond].join('') > cutoff
   return { today, earliest: addDays(today, after ? 2 : 1) }
 }
 
@@ -78,15 +80,17 @@ export function parseTrip(raw: unknown, now: Date): Trip {
 // Verified horizon of the local tariff table, not a claimed end date of the statute.
 // Sources and exceptional cases in docs/Preise.md. Do not retain eligibility reasons.
 export function visitorTax(trip: Trip): number | null {
+  const { tax } = policy
+  if (trip.arrival < tax.from || trip.departure > tax.through) return null
   const years = new Map<string, { standard: number; reduced: number }>()
   for (let date = trip.arrival; date <= trip.departure; date = addDays(date, 1)) {
-    if (date < '2026-01-01' || date > '2027-01-07') return null
     const year = date.slice(0, 4)
     const md = date.slice(5)
-    const high = md <= '01-07' || md >= '12-25' || (md >= '04-01' && md <= '10-31')
+    const high = tax.peak.some(([from, through]) => md >= from && md <= through)
+    const rates = high ? tax.peakCents : tax.lowCents
     const sums = years.get(year) ?? { standard: 0, reduced: 0 }
-    sums.standard = Math.min(11200, sums.standard + (high ? 400 : 280))
-    sums.reduced = Math.min(7840, sums.reduced + (high ? 280 : 200))
+    sums.standard = Math.min(tax.annualCapCents.standard, sums.standard + rates.standard)
+    sums.reduced = Math.min(tax.annualCapCents.reduced, sums.reduced + rates.reduced)
     years.set(year, sums)
   }
   const adults = trip.adults + trip.teens - trip.reduced - trip.exempt
@@ -104,8 +108,8 @@ export function calculate(trip: Trip, base: number, now: Date): Price {
   if (!validBase(base)) throw new Problem(502, 'invalid_price')
   const { today } = windowAt(now)
   const nights = duration(trip)
-  const short = nights < 5 ? extrasCents.short : 0
-  const dogs = (trip.dogs ? extrasCents.firstDog : 0) + (trip.dogs === 2 ? extrasCents.secondDog : 0)
+  const short = nights <= policy.shortStayMaxNights ? extrasCents.short : 0
+  const dogs = trip.dogs ? extrasCents.firstDog + (trip.dogs - 1) * extrasCents.secondDog : 0
   const linen = trip.linen * extrasCents.linen
   const towels = trip.towels * extrasCents.towels
   const cot = trip.cot * extrasCents.cot
@@ -113,13 +117,16 @@ export function calculate(trip: Trip, base: number, now: Date): Price {
   const stay = base + short + dogs + linen + towels + cot + chair
   const tax = visitorTax(trip)
   const total = tax === null ? null : stay + tax
-  const cancelDate = addDays(trip.arrival, -30)
-  const cancelRate = today <= cancelDate ? 0 : today < addDays(trip.arrival, -14) ? 50 : 90
-  const cancelBasis = stay
+  const { cancellation, payment } = policy
+  const cancelDate = addDays(trip.arrival, -cancellation.freeDaysBeforeArrival)
+  const cancelRate = today <= cancelDate ? 0 : cancellation.latePercent
+  const cancelBasis = { stay }[cancellation.basis]
   const cancelCost = Math.floor((cancelBasis * cancelRate + 50) / 100)
-  const deposit = today >= cancelDate ? 0 : Math.min(stay, 5000)
-  const balanceDate = today >= cancelDate ? today : cancelDate
-  const depositDate = deposit && addDays(today, 7) < balanceDate ? addDays(today, 7) : balanceDate
+  const due = addDays(trip.arrival, -payment.balanceDaysBeforeArrival)
+  const deposit = today >= due ? 0 : Math.min(stay, payment.depositCents)
+  const balanceDate = today >= due ? today : due
+  const depositDue = addDays(today, payment.daysAfterConfirmation)
+  const depositDate = deposit && depositDue < balanceDate ? depositDue : balanceDate
   return {
     nights,
     base,
@@ -142,4 +149,41 @@ export function calculate(trip: Trip, base: number, now: Date): Price {
     cancelBasis,
     version: VERSION,
   }
+}
+
+// Keys describe the normalized bill. The public availability response only supplies 'base'.
+// A future provider adapter must map its own line items independently before comparing.
+export const chargeSource = {
+  base: 'house-service',
+  short: 'house-policy',
+  dogs: 'house-policy',
+  linen: 'house-policy',
+  towels: 'house-policy',
+  cot: 'house-policy',
+  chair: 'house-policy',
+  tax: 'municipal-tariff',
+} as const satisfies Partial<Record<keyof Price, string>>
+
+export function matchesBreakdown(price: Price, items: unknown): boolean {
+  if (price.version !== VERSION || price.tax === null || price.total === null || !Array.isArray(items))
+    return false
+  const required = new Map<string, number>()
+  for (const key of Object.keys(chargeSource) as (keyof typeof chargeSource)[]) {
+    const cents = price[key]
+    if (cents === null || !Number.isSafeInteger(cents) || cents < 0) return false
+    if (cents) required.set(key, cents)
+  }
+  let sum = 0
+  for (const item of items) {
+    if (
+      !record(item) ||
+      typeof item.key !== 'string' ||
+      typeof item.cents !== 'number' ||
+      required.get(item.key) !== item.cents
+    )
+      return false
+    required.delete(item.key)
+    sum += item.cents
+  }
+  return required.size === 0 && validBase(price.base) && sum === price.total && sum - price.tax === price.stay
 }

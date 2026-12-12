@@ -1,5 +1,5 @@
 import { units, type Result, type Search, type Slug, type Trip, type Source } from './contract'
-import { url, staging, pages } from './routes'
+import { url, staging, pages, direct } from './routes'
 import {
   t,
   lang,
@@ -20,8 +20,35 @@ import {
   lines,
 } from './browser'
 const form = get<HTMLFormElement>('#search')
-const demo = pages ? get<HTMLButtonElement>('#demo-stay') : null
 const field = (key: string) => form.elements.namedItem(key) as HTMLInputElement
+for (const key of ['infants', 'dogs'] as const) {
+  const fieldSelect = form.querySelector<HTMLSelectElement>('[name=' + key + ']')!
+  const number = document.createElement('input')
+  number.type = 'number'
+  number.min = '0'
+  number.max = '999'
+  number.inputMode = 'numeric'
+  number.required = true
+  number.hidden = true
+  number.disabled = true
+  number.setAttribute('aria-label', t[key])
+  fieldSelect.after(number)
+  function expand(value: string) {
+    fieldSelect.removeAttribute('name')
+    fieldSelect.disabled = fieldSelect.hidden = true
+    number.name = key
+    number.disabled = number.hidden = false
+    number.value = value
+  }
+  fieldSelect.onchange = () => {
+    if (fieldSelect.value === 'more') {
+      expand('6')
+      number.focus()
+      number.select()
+    }
+  }
+  if ((read<Trip>('trip')?.[key] ?? 0) > 5) expand('0')
+}
 const slug = form.dataset.unit as Slug | undefined
 const dlg = get<HTMLDialogElement>('#party')
 const results = get('#results'),
@@ -31,6 +58,8 @@ const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-slug]'))
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date())
 const from = field('arrival'),
   to = field('departure')
+if (pages || !staging) from.min = today
+let automatic: ReturnType<typeof setTimeout> | undefined
 function values(): Trip {
   return Object.fromEntries(
     [...new FormData(form)].map(([k, v]) => [k, k === 'arrival' || k === 'departure' ? v : Number(v)]),
@@ -59,6 +88,7 @@ function visible() {
   if (current?.arrival && current.departure) void run(false)
 }
 function reset() {
+  clearTimeout(automatic)
   ++seq
   controller?.abort()
   report.replaceChildren()
@@ -66,6 +96,7 @@ function reset() {
   get('[data-invalid]').textContent = ''
   for (const node of cards) {
     get('[data-price]', node).replaceChildren()
+    node.querySelector('[data-summary]')?.replaceChildren()
     delete node.dataset.status
   }
 }
@@ -82,15 +113,20 @@ function valid(r: Trip) {
 }
 let before: Trip
 get('#group').onclick = () => {
+  clearTimeout(automatic)
   before = values()
   dlg.returnValue = ''
   dlg.showModal()
 }
 dlg.onclose = () => {
-  if (dlg.returnValue !== 'ok') fill(before)
+  if (dlg.returnValue !== 'ok') {
+    fill(before)
+    if (!report.textContent) schedule()
+  }
   get('#party-warning').textContent = ''
 }
 get('#apply').onclick = () => {
+  for (const key of ['infants', 'dogs']) if (!field(key).reportValidity()) return
   const r = values()
   if (!valid(r)) {
     get('#party-warning').textContent = t.invalid
@@ -101,12 +137,20 @@ get('#apply').onclick = () => {
   reset()
   persist(r)
   if (slug && r.arrival && r.departure && form.checkValidity()) void run(true)
+  else schedule()
+}
+function schedule() {
+  clearTimeout(automatic)
+  if (!dlg.open && from.value && to.value > from.value && form.checkValidity())
+    automatic = setTimeout(() => void run(false, true), 450)
 }
 for (const input of [from, to]) {
   input.oninput = () => {
     reset()
+    if (input === from && from.value && to.value <= from.value) to.value = ''
     sync()
     persist(values())
+    schedule()
   }
   input.parentElement!.onclick = () => {
     try {
@@ -118,22 +162,15 @@ for (const input of [from, to]) {
 }
 form.onsubmit = (e) => {
   e.preventDefault()
+  if (dlg.open) {
+    get('#apply').click()
+    return
+  }
   void run(true)
 }
 function choose(r: Trip) {
   fill(r)
   void run(true)
-}
-function tryExample() {
-  form.reset()
-  choose({ ...values(), arrival: '2027-03-15', departure: '2027-03-20' })
-}
-if (demo) demo.onclick = tryExample
-function showExample(out: HTMLElement) {
-  if (!demo) return
-  const notice = el('span', demo.dataset.missing)
-  notice.append(el('br'), button(demo.textContent!.trim(), tryExample))
-  out.replaceChildren(notice)
 }
 async function suggest(r: Trip, id: number, source: Source, only?: Result) {
   const n = (Date.parse(r.departure) - Date.parse(r.arrival)) / 86400000
@@ -190,8 +227,7 @@ async function suggest(r: Trip, id: number, source: Source, only?: Result) {
     }
   }
   if (seq === id) {
-    if (failed && demo) showExample(out)
-    else out.replaceChildren(el('p', failed ? t.error : t.noAlt))
+    out.replaceChildren(el('p', failed ? t.error : t.noAlt))
   }
 }
 function card(node: HTMLElement, x: Result, r: Trip, id: number, source: Source) {
@@ -215,7 +251,9 @@ function card(node: HTMLElement, x: Result, r: Trip, id: number, source: Source)
   const info = el('details')
   info.append(el('summary', t.breakdown), lines(p, r, true), link(t.terms, url(lang, 'terms')))
   if (slug) info.setAttribute('open', '')
-  box.append(sum(p), info)
+  const summary = node.querySelector('[data-summary]') ?? box
+  summary.append(sum(p))
+  box.append(info)
   if (p.nights === 4) {
     const fifth = el('div')
     fifth.dataset.fifth = ''
@@ -223,7 +261,8 @@ function card(node: HTMLElement, x: Result, r: Trip, id: number, source: Source)
     box.append(fifth)
   }
   if (slug) box.append(button(t.extras, () => get('#options').click()))
-  const go = link(staging ? t.review : t.inquire, url(lang, staging ? 'checkout' : 'contact'), 'btn')
+  const review = staging || (direct && source === 'live' && p.total !== null)
+  const go = link(review ? t.review : t.inquire, url(lang, review ? 'checkout' : 'contact'), 'btn')
   go.onclick = (e) => {
     if (!save('selection', { slug: x.slug, trip: r, price: p, source })) {
       e.preventDefault()
@@ -231,29 +270,82 @@ function card(node: HTMLElement, x: Result, r: Trip, id: number, source: Source)
       return
     }
     save('offer', null)
+    if (direct) save('direct-offer', null)
     event('select')
   }
   box.append(go)
 }
-async function run(interactive: boolean) {
+function showEnquiries(r: Trip) {
+  const [book, note] = {
+    de: [
+      'Zur Buchungsseite ↗',
+      'Für Live-Preise den Zeitraum dort erneut wählen. Für eine Anfrage übernehmen wir deine Angaben.',
+    ],
+    en: [
+      'Open booking site ↗',
+      'Select your dates again there to see live prices. Enquiries keep your travel details.',
+    ],
+    nl: [
+      'Naar de boekingssite ↗',
+      'Kies daar opnieuw je reisdata voor actuele prijzen. Bij een aanvraag nemen we je gegevens over.',
+    ],
+    da: [
+      'Åbn booking ↗',
+      'Vælg datoerne igen dér for at se aktuelle priser. Ved forespørgsler følger rejsedata med.',
+    ],
+  }[lang]
+  const fits = (node: HTMLElement) =>
+    units[node.dataset.slug as Slug].capacity >= r.adults + r.teens + r.children
+  const matching = cards.filter(fits)
+  const bookLink = link(book, 'https://www.nordsee-buesum-fewo.de/')
+  report.classList.add('external-booking')
+  report.replaceChildren(
+    el('strong', range(r) + ' · ' + group(r)),
+    el('span', matching.length ? note : t.capacity, 'fine'),
+    matching.length ? bookLink : link(t.contact, url(lang, 'contact')),
+  )
+  for (const node of [...matching, ...cards.filter((n) => !fits(n))]) {
+    if (!slug) node.parentElement!.append(node)
+    const box = get('[data-price]', node)
+    if (!fits(node)) {
+      node.dataset.status = 'capacity'
+      box.append(el('p', t.capacity, 'notice'))
+      continue
+    }
+    const request = link(t.inquire, url(lang, 'contact'), 'btn')
+    request.onclick = (e) => {
+      if (!save('selection', { slug: node.dataset.slug, trip: r })) {
+        e.preventDefault()
+        box.replaceChildren(el('p', t.saveError, 'notice'), link(t.contact, url(lang, 'contact')))
+      }
+    }
+    box.append(request)
+  }
+}
+async function run(interactive: boolean, userAction = interactive) {
   reset()
   const r = values()
-  if (!r.arrival || r.departure <= r.arrival || !valid(r)) {
+  if (!r.arrival || r.arrival < from.min || r.departure <= r.arrival || !valid(r)) {
     get('[data-invalid]').textContent = t.invalid
     return
   }
   persist(r)
   const id = seq
+  if (interactive) {
+    results.focus({ preventScroll: true })
+    if (slug || form.getBoundingClientRect().bottom < 0) results.scrollIntoView({ block: 'start' })
+  }
+  document.body.classList.toggle('with-dogs', r.dogs > 0)
+  if (pages) {
+    showEnquiries(r)
+    return
+  }
   controller = new AbortController()
   const timer = setTimeout(() => {
     if (id === seq) controller?.abort()
   }, 25000)
   report.textContent = t.checking
-  if (interactive) {
-    results.focus({ preventScroll: true })
-    results.scrollIntoView({ block: 'start' })
-    event('search')
-  }
+  if (userAction) event('search')
   try {
     const { source, results: records } = await post<Search>('search', { trip: r }, controller.signal)
     if (id !== seq) return
@@ -274,14 +366,13 @@ async function run(interactive: boolean) {
     report.replaceChildren(
       el('strong', title),
       el('span', range(r) + ' · ' + group(r)),
-      el('span', t[source], 'fine'),
+      ...(direct && source === 'live' ? [] : [el('span', t[source], 'fine')]),
       button(t.change, () => {
         form.scrollIntoView({ block: 'center' })
         from.focus({ preventScroll: true })
       }),
     )
     if (slug && !available.length) report.append(link(t.comparison, url(lang, 'apartments') + '#results'))
-    document.body.classList.toggle('with-dogs', r.dogs > 0)
     for (const x of shown.sort((a, b) => order(a) - order(b))) {
       const node = cards.find((n) => n.dataset.slug === x.slug)
       if (!node) continue
@@ -289,14 +380,13 @@ async function run(interactive: boolean) {
       card(node, x, r, id, source)
     }
     if (available.length) {
-      if (interactive) event('available')
+      if (userAction) event('available')
     } else if (!fail && shown.some((x) => x.status !== 'capacity' && x.status !== 'request')) {
       alt.dataset.minimum = String(shown.find((x) => x.status === 'minimum')?.minimum || 0)
       await suggest(r, id, source)
     }
   } catch (e) {
-    if (id === seq && demo && e instanceof Error && e.message === 'no_fixture') showExample(report)
-    else if (id === seq)
+    if (id === seq)
       report.replaceChildren(
         el('strong', e instanceof Error && e.message === '400' ? t.invalid : t.error),
         button(t.retry, () => void run(true)),
@@ -327,15 +417,20 @@ if (calendar) {
     out = get('[role=status]', calendar)
   let version = 0
   async function loadMonth(value: string) {
-    if (import.meta.env.PUBLIC_PAGES_PREVIEW === 'true') {
-      const { demoCalendar } = await import('./pages-demo')
-      return demoCalendar(value)
-    }
     const resp = await fetch('/api/calendar?apartment=saphir&month=' + encodeURIComponent(value))
     if (!resp.ok) throw Error()
     return resp.json()
   }
+  let loading = ''
   async function show() {
+    if (!/^\d{4}-(0[1-9]|1[012])$/.test(month.value)) {
+      ++version
+      loading = ''
+      out.replaceChildren()
+      return
+    }
+    if (loading === month.value) return
+    loading = month.value
     const token = ++version
     out.textContent = t.checking
     try {
@@ -362,11 +457,15 @@ if (calendar) {
       }
       out.append(grid)
     } catch {
-      if (token === version) out.textContent = demo?.dataset.months ?? t.error
+      if (token === version) {
+        loading = ''
+        out.textContent = t.error
+      }
     }
   }
   function openCalendar() {
-    month.value = (from.value || (demo ? '2027-03' : today)).slice(0, 7)
+    // toggle is asynchronous and may arrive after the visitor picked a month.
+    month.value ||= (from.value || today).slice(0, 7)
     void show()
   }
   calendar.ontoggle = () => {
@@ -374,5 +473,5 @@ if (calendar) {
   }
   // The native details element can be opened before this module finishes loading.
   if (calendar.open) openCalendar()
-  month.onchange = () => void show()
+  month.oninput = month.onchange = () => void show()
 }
