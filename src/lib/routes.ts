@@ -5,6 +5,7 @@ export const paths: Record<Exclude<Page, keyof typeof units>, string> = {
   checkout: 'buchung',
   contact: 'kontakt',
   guide: 'reisefuehrer',
+  about: 'ueber-mich',
   arrival: 'anreise',
   longstay: 'langzeit',
   faq: 'faq',
@@ -13,7 +14,16 @@ export const paths: Record<Exclude<Page, keyof typeof units>, string> = {
   terms: 'bedingungen',
   '404': '404',
 }
-export const infoPages: InfoPage[] = ['guide', 'arrival', 'longstay', 'faq', 'legal', 'privacy', 'terms']
+export const infoPages: InfoPage[] = [
+  'guide',
+  'about',
+  'arrival',
+  'longstay',
+  'faq',
+  'legal',
+  'privacy',
+  'terms',
+]
 export const pages = import.meta.env?.PUBLIC_PAGES_PREVIEW === 'true'
 export const site = pages ? 'https://marvin2702.github.io' : 'https://www.nordsee-buesum-fewo.de'
 export const staging = pages || import.meta.env?.PUBLIC_STAGING !== 'false'

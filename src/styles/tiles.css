@@ -437,3 +437,210 @@
     align-items: center;
   }
 }
+
+#wohnungen .heading:has(+ .rate-notes) {
+  margin-bottom: 0.55rem;
+}
+#wohnungen .rate-notes {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  margin: 0 0 1.3rem;
+  max-width: 85ch;
+}
+.apartment-tile [data-start-rate] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin-bottom: 0.75rem;
+}
+.apartment-tile [data-start-rate] strong {
+  font: 800 1.42rem/1.35 var(--sans);
+  color: var(--sea);
+  font-variant-numeric: tabular-nums;
+}
+.apartment-tile [data-start-rate] span,
+.apartment-tile [data-book-start] small,
+.rate-disclaimer {
+  font-size: 0.87rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.apartment-tile [data-book-start] {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+.apartment-tile [data-book-start] .btn {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.apartment-tile [data-book-start] small,
+.rate-disclaimer {
+  display: block;
+  text-align: center;
+  margin-top: 6px;
+}
+.apartment-tile:has([data-summary]:not(:empty)) [data-start-rate],
+.apartment-tile[data-status] [data-book-start],
+.apartment-tile [data-summary]:empty {
+  display: none;
+}
+.apartment-tile .price-kind {
+  font-size: 0.87rem;
+  color: var(--sea);
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+#wohnungen .apartment-tiles.list [data-book-start] {
+  grid-column: 1/-1;
+}
+#wohnungen .apartment-tiles.list [data-start-rate] {
+  grid-column: 2;
+  grid-row: 2;
+}
+#results:has([data-compared]) {
+  scroll-margin-block-start: 18px;
+}
+#report [data-compared] {
+  color: var(--ink);
+}
+#report:has([data-compared]) {
+  background: var(--aqua, #eef8f7);
+  border-radius: 16px;
+  margin-block: 1rem 0;
+  padding: 16px 20px;
+}
+#report:has([data-compared]) .fine {
+  flex-basis: 100%;
+}
+.apartment-tile [data-price] .extras-shortcut {
+  margin: 0.5rem 0 1rem;
+}
+@container site (width < 46rem) {
+  #wohnungen .apartment-tiles.list [data-start-rate] strong {
+    font-size: 1.14rem;
+  }
+  .apartment-tile [data-start-rate] span {
+    font-size: 0.8rem;
+  }
+  #report:has([data-compared]) {
+    padding: 14px;
+  }
+}
+
+.compare-table {
+  max-width: 970px;
+  margin: 1.1rem auto 1.65rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 6px 26px #1e375a0a;
+}
+.compare-title,
+.compare-table > small {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px clamp(12px, 2vw, 24px);
+  background: var(--sand);
+}
+.compare-table .compare-title h2 {
+  font-size: clamp(1.05rem, 3vw, 1.42rem);
+}
+.compare-table .compare-title a {
+  font-size: 0.92rem;
+  text-align: right;
+}
+.compare-table > small,
+.compare-row small {
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+.compare-row {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1.4fr) minmax(0, 1fr) 32px;
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+  font: 500 1.11rem/1.35 var(--sans);
+  padding: 8px clamp(12px, 2vw, 24px);
+  gap: 16px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+.compare-row:focus-visible {
+  outline-offset: -3px;
+}
+.compare-row:is(:hover, :focus-visible) {
+  background: var(--aqua);
+}
+.compare-row img {
+  width: 66px;
+  height: 50px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.compare-row small {
+  display: block;
+}
+.compare-price {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.compare-price strong {
+  color: var(--sea);
+}
+.compare-arrow {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--aqua);
+  border-radius: 50%;
+  color: var(--sea);
+}
+.apartment-tile:focus {
+  outline: 2px solid var(--sea);
+  outline-offset: 3px;
+  scroll-margin-block: 12px;
+}
+@container site (width < 42rem) {
+  .compare-row {
+    grid-template-columns: 46px minmax(0, 1.3fr) minmax(0, 1fr) 12px;
+    gap: 9px;
+    font-size: 1rem;
+  }
+  .compare-row img {
+    width: 46px;
+    height: 46px;
+  }
+  .compare-arrow {
+    width: auto;
+    height: auto;
+    background: none;
+  }
+  .compare-table > small,
+  .compare-row small {
+    font-size: 0.8rem;
+  }
+  .compare-title a {
+    display: none;
+  }
+}
+@container site (width < 22rem) {
+  .compare-row {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 12px;
+    padding: 10px 12px;
+  }
+  .compare-row img {
+    display: none;
+  }
+}

@@ -1,9 +1,10 @@
-import { units, type Trip, type Search, type Result, type Source } from '../lib/contract'
+import { units, type Slug, type Trip, type Search, type Result, type Source } from '../lib/contract'
 import {
   addDays,
   calculate,
   duration,
   guests,
+  isSlug,
   Problem,
   record,
   slugs,
@@ -119,12 +120,12 @@ type Day = {
   priceCents: number | null
   minimumNights: number | null
 }
-function readCalendar(raw: unknown, month: string, source: Source) {
+function readCalendar(raw: unknown, month: string, source: Source, apartment: Slug) {
   // The IONOS service also returns the legacy dailyBase schema without an occupancy.
-  // Only Saphir is mapped to two guests (calendar-bases.mjs + five-night comparison).
+  // Two-person totals were independently verified per unit in December and March. See docs/Kalender.md.
   if (
     !record(raw) ||
-    raw.apartment !== 'saphir' ||
+    raw.apartment !== apartment ||
     raw.month !== month ||
     raw.currency !== 'EUR' ||
     (raw.baseGuests !== 2 && !(raw.baseGuests === undefined && raw.priceBasis === 'dailyBase')) ||
@@ -153,10 +154,19 @@ function readCalendar(raw: unknown, month: string, source: Source) {
           : null,
     }
   })
-  return { apartment: 'saphir', currency: 'EUR', baseGuests: 2, source, month, days }
+  return {
+    apartment,
+    currency: 'EUR',
+    baseGuests: 2,
+    source,
+    month,
+    days,
+    ...(source === 'live' && typeof raw.expiresAt === 'string' ? { expiresAt: raw.expiresAt } : {}),
+  }
 }
 
-export async function calendar(month: string, c: Inventory, fallback = true) {
+export async function calendar(month: string, c: Inventory, fallback = true, apartment: Slug = 'saphir') {
+  if (!isSlug(apartment)) throw new Problem(400, 'invalid_apartment')
   const current = windowAt(c.now()).today.slice(0, 7)
   const upper = new Date(current + '-01')
   upper.setUTCMonth(upper.getUTCMonth() + 18)
@@ -164,13 +174,13 @@ export async function calendar(month: string, c: Inventory, fallback = true) {
     throw new Problem(400, 'invalid_month')
   if (c.source === 'live') {
     try {
-      return readCalendar(await get(c, 'calendar', { apartment: 'saphir', month }), month, 'live')
+      return readCalendar(await get(c, 'calendar', { apartment, month }), month, 'live', apartment)
     } catch (error) {
       if (!(error instanceof Offline) || !fallback || !c.preview) throw error
     }
   }
   if (!c.preview) throw new Problem(403, 'fixture_disabled')
-  return readCalendar(recordedCalendar(month), month, 'fixture')
+  return readCalendar(recordedCalendar(month, apartment), month, 'fixture', apartment)
 }
 
 // A submit always passes its original source. No failover during final validation.
@@ -200,18 +210,29 @@ export async function search(trip: Trip, c: Inventory, original?: Source): Promi
   const now = c.now()
   if (trip.arrival < windowAt(now).earliest) return { source, results: restricted() }
   const results = normalize(raw, trip, now)
-  const saphir = results.find((item) => item.slug === 'saphir')
-  if (!original && guests(trip) === 2 && saphir?.status === 'restriction') {
-    try {
-      const month = await calendar(trip.arrival.slice(0, 7), { ...c, source }, false)
-      const day = month.days.find((d) => d.date === trip.arrival)
-      if (day?.availability === 'available' && day.minimumNights && day.minimumNights > duration(trip)) {
-        saphir.status = 'minimum'
-        saphir.minimum = day.minimumNights
-      }
-    } catch {
-      /* No independent proof of a minimum. Keep the provider's general restriction. */
-    }
+  // A generic restriction is not proof of a minimum. Query only restricted units
+  // on the verified occupancy, never for a direct quote or a booking confirmation.
+  if (!original && guests(trip) === 2) {
+    await Promise.all(
+      results
+        .filter((item) => item.status === 'restriction')
+        .map(async (item) => {
+          try {
+            const month = await calendar(trip.arrival.slice(0, 7), { ...c, source }, false, item.slug)
+            const day = month.days.find((d) => d.date === trip.arrival)
+            if (
+              day?.availability === 'available' &&
+              day.minimumNights &&
+              day.minimumNights > duration(trip)
+            ) {
+              item.status = 'minimum'
+              item.minimum = day.minimumNights
+            }
+          } catch {
+            // Keep the original restriction when this particular calendar cannot confirm a minimum.
+          }
+        }),
+    )
   }
   if (trip.arrival < windowAt(c.now()).earliest) return { source, results: restricted() }
   results.sort((a, b) => Number(b.status === 'available') - Number(a.status === 'available'))

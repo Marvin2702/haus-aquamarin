@@ -1,5 +1,7 @@
 ---
 import '../styles/date-picker.css'
+import Extras from './Extras.astro'
+import { extrasCopy } from '../lib/extras-copy'
 import Icon from './Icon.astro'
 import { strings } from '../lib/strings'
 import { pages, url } from '../lib/routes'
@@ -19,11 +21,17 @@ const stepLabels = {
 }[lang]
 const clearDates = { de: 'Daten löschen', en: 'Clear dates', nl: 'Datums wissen', da: 'Ryd datoer' }[lang]
 const group = ['adults', 'teens', 'children', 'infants', 'dogs'] as const
-const extras = ['linen', 'towels', 'cot', 'chair'] as const
 const discounts = ['reduced', 'exempt'] as const
 ---
 
-<form id="search" class="finder" data-unit={slug} method="dialog">
+<form
+  data-compare={pages && !slug ? '' : undefined}
+  id="search"
+  autocomplete="off"
+  class="finder"
+  data-unit={slug}
+  method="dialog"
+>
   <div class="bar" id={slug ? 'buchen-' + slug : 'reise'}>
     {(['arrival', 'departure'] as const).map((key) => (
       <div class="date-field">
@@ -57,21 +65,6 @@ const discounts = ['reduced', 'exempt'] as const
         <Icon name="search" />
         {pages ? (slug ? t.inquire : t.comparison) : t.search}
       </button>
-      {pages && (
-        <p class="house-booking">
-          <a href="https://www.nordsee-buesum-fewo.de/">
-            {
-              {
-                de: 'Live-Preise & Buchung',
-                en: 'Live prices & booking',
-                nl: 'Actuele prijzen & boeken',
-                da: 'Aktuelle priser og booking',
-              }[lang]
-            }{' '}
-            ↗
-          </a>
-        </p>
-      )}
     </div>
   </div>
   <dialog id="date-picker" aria-labelledby="range-title">
@@ -116,6 +109,14 @@ const discounts = ['reduced', 'exempt'] as const
       </button>
     </div>
     <div class="party-options">
+      <details class="extra extras-panel" data-party-extras>
+        <summary>
+          <span>{t.extras}</span>
+          <span data-extras-summary>{extrasCopy(lang).optional}</span>
+          <Icon name="down" size={18} />
+        </summary>
+        <Extras lang={lang} />
+      </details>
       <p>{t.occupancy}</p>
       {group.map((key) => (
         <div class="counter party-row">
@@ -161,20 +162,6 @@ const discounts = ['reduced', 'exempt'] as const
           .replace('{b}', extrasCents.secondDog / 100 + ' €')}
       </p>
       <details class="extra">
-        <summary>{t.extras}</summary>
-        <p>{t.own}</p>
-        {extras.map((key) => (
-          <label class="counter">
-            {t[key]} · {extrasCents[key] / 100} €
-            <select name={key}>
-              {Array.from({ length: max[key] + 1 }, (_, i) => (
-                <option value={i}>{i}</option>
-              ))}
-            </select>
-          </label>
-        ))}
-      </details>
-      <details class="extra">
         <summary>{t.discounts}</summary>
         <p>
           {t.discountHelp}{' '}
@@ -198,6 +185,10 @@ const discounts = ['reduced', 'exempt'] as const
         ))}
       </details>
     </div>
+    <div class="extra-total" role="status" aria-atomic="true">
+      <span>{extrasCopy(lang).total}</span>
+      <strong data-extras-total></strong>
+    </div>
     <p id="party-warning" role="alert"></p>
     <button id="apply" type="button" class="btn">
       {t.apply}
@@ -214,4 +205,6 @@ const discounts = ['reduced', 'exempt'] as const
 </noscript>
 <script>
   import '../lib/search'
+  import { installPartyExtras } from '../lib/extras'
+  installPartyExtras()
 </script>

@@ -12,7 +12,7 @@
 
 ## Wo Gäste buchen oder anfragen
 
-- **Statische GitHub-Vorschau.** Die neue Exportfassung hat keine Beispielsuchen, Preissimulation oder eigene Buchung. Die Reise bleibt im Tab. Sie kann als Entwurf an iris_borck@mac.com übergeben werden. Erst der Gast verschickt die Nachricht im eigenen Mailprogramm. Der Link zur [bisherigen Hausseite](https://www.nordsee-buesum-fewo.de/) öffnet den dortigen Weg ohne Vorbefüllung. Eine fertige lokale Exportfassung belegt keine Veröffentlichung.
+- **Statische GitHub-Vorschau.** Die Reise bleibt im Tab. Der Wohnungsvergleich und die Tagespreise verwenden einen datierten öffentlichen Tarif für zwei Personen. Unbekannte Preise bleiben offen. Die Auswahl wird in eine E-Mail-Anfrage übernommen. Der Gast prüft und versendet sie selbst. Die Oberfläche führt durchgehend über die eigenen Seiten.
 - **Server.** Bei einem Ausfall oder im Anfragemodus führt die Reise zum Kontakt. Der [Kontaktbereich](../src/components/Contact.astro) verwendet bei passender Auswahl die Wohnung, sonst „Haus Aquamarin“. Zeitraum, Gäste nach Altersgruppen, Hunde und ausgewählte Extras sollen in der sichtbaren Reise und im Mailentwurf übereinstimmen. Preis, Gründe für Ermäßigungen, Zahlung oder eine Zusage gehören nicht in diesen Entwurf. Das externe Formular benötigt eine eigene technische Freigabe und einen Zustelltest.
 - **Direktbetrieb.** Nur der freigegebene eigene Serverabschluss darf über Smoobu reservieren und nach Rücklesen bestätigen. Das [bisherige Buchungsformular](Smoobu.md) übernimmt die Reise nicht vollständig und weicht bei Zuschlägen ab. Bis zur Abnahme bleibt der alte Auftritt bestehen. Auf der neuen Hausdomain keinen zweiten öffentlichen Abschluss neben dem eigenen Buchungsweg anbieten.
 

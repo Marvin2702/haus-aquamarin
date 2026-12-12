@@ -4,53 +4,53 @@
   "setup": "Local fixture server. Cold browser contexts. No network or CPU throttling. Initial LCP and CLS, longest recorded interaction during the initial search. 0 ms denotes no Event Timing entry >=16 ms. No field data.",
   "runs": [
     {
-      "lcpMs": 200,
-      "cls": 0.014831114331795452,
-      "longestRecordedEventMs": 24,
-      "encodedBytes": {
-        "js": 20148,
-        "images": 431320,
-        "total": 844200
-      }
-    },
-    {
-      "lcpMs": 148,
-      "cls": 0.01695973873554485,
+      "lcpMs": 212,
+      "cls": 0,
       "longestRecordedEventMs": 32,
       "encodedBytes": {
-        "js": 20148,
-        "images": 431320,
-        "total": 844200
+        "js": 71131,
+        "images": 391758,
+        "total": 661013
       }
     },
     {
-      "lcpMs": 136,
-      "cls": 0.01695973873554485,
+      "lcpMs": 188,
+      "cls": 0,
       "longestRecordedEventMs": 24,
       "encodedBytes": {
-        "js": 20148,
-        "images": 431320,
-        "total": 844200
+        "js": 71131,
+        "images": 391758,
+        "total": 661013
       }
     },
     {
-      "lcpMs": 140,
-      "cls": 0.01695973873554485,
+      "lcpMs": 188,
+      "cls": 0.00014834183695507566,
+      "longestRecordedEventMs": 32,
+      "encodedBytes": {
+        "js": 71131,
+        "images": 391758,
+        "total": 661013
+      }
+    },
+    {
+      "lcpMs": 196,
+      "cls": 0.00014834183695507566,
+      "longestRecordedEventMs": 32,
+      "encodedBytes": {
+        "js": 71131,
+        "images": 391758,
+        "total": 661013
+      }
+    },
+    {
+      "lcpMs": 204,
+      "cls": 0.00014834183695507566,
       "longestRecordedEventMs": 24,
       "encodedBytes": {
-        "js": 20148,
-        "images": 431320,
-        "total": 844200
-      }
-    },
-    {
-      "lcpMs": 136,
-      "cls": 0.01695973873554485,
-      "longestRecordedEventMs": 16,
-      "encodedBytes": {
-        "js": 20148,
-        "images": 431320,
-        "total": 844200
+        "js": 71131,
+        "images": 391758,
+        "total": 661013
       }
     }
   ]

@@ -1,6 +1,7 @@
 ---
 import { homes } from '../data/homes'
-import { url } from '../lib/routes'
+import { rateCopy, startingRate, priceStamp } from '../lib/rates'
+import { url, pages } from '../lib/routes'
 import type { Lang } from '../lib/contract'
 import { strings } from '../lib/strings'
 import Icon from './Icon.astro'
@@ -11,6 +12,15 @@ interface Props {
 }
 const { lang, home } = Astro.props
 const t = strings(lang)
+const labels = rateCopy(lang)
+const now = new Date()
+const prices = new Map(homes.map(({ slug }) => [slug, startingRate(slug, now)]))
+const fmt = new Intl.NumberFormat(lang === 'en' ? 'en-IE' : lang, {
+  style: 'currency',
+  currency: 'EUR',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+})
 // The two ground-floor family apartments share the same size, layout and view.
 const features = {
   saphir: {
@@ -40,6 +50,9 @@ const features = {
         ))}
       </div>
     </div>
+    <p class="rate-notes" id="price-basis">
+      {labels.terms} {labels.stamp} {priceStamp(lang)}.
+    </p>
     <div class="cards apartment-tiles">
       {homes.map(({ name, slug, capacity, area, bedrooms, floor, beds, outdoor, access, photos }) => (
         <article class="card apartment-tile" data-slug={slug} aria-labelledby={'unit-' + slug}>
@@ -118,6 +131,14 @@ const features = {
                 <Icon name="right" size={18} />
               </a>
             </div>
+            <div data-start-rate aria-describedby="price-basis">
+              <strong>
+                {prices.get(slug)
+                  ? labels.from + ' ' + fmt.format(Number(prices.get(slug)) / 100)
+                  : t.request}
+              </strong>
+              <span>{labels.basis}</span>
+            </div>
             <div data-summary></div>
             <ul class="facts">
               <li>
@@ -140,6 +161,17 @@ const features = {
                 {access[lang]}
                 {(slug === 'saphir' || slug === 'rubin') && <> · {features[slug][lang]}</>}
               </p>
+            </div>
+            <div data-book-start>
+              <a
+                class="btn"
+                href={url(lang, slug) + '#buchen-' + slug}
+                aria-label={labels.book + ' · ' + name}
+              >
+                {labels.book}
+                <Icon name="right" size={18} />
+              </a>
+              {pages && <small>{labels.draft}</small>}
             </div>
             <div data-price></div>
           </div>

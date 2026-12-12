@@ -1,4 +1,4 @@
-import type { Trip } from '../lib/contract'
+import type { Slug, Trip } from '../lib/contract'
 import { guests, slugs, Problem } from './pricing'
 
 // Captured IONOS projections, not generated rates. See docs/Preise.md.
@@ -7,13 +7,15 @@ const order = ['saphir', 'rubin', 'opal', 'tuerkis', 'topas', 'bernstein', 'smar
 const R = 'restriction',
   U = 'unavailable',
   C = 'capacity'
-type Cell = number | typeof R | typeof U | typeof C
+const minFive = { status: 'minimum_stay', minimumNights: 5 } as const
+type Cell = number | typeof R | typeof U | typeof C | typeof minFive
 const recorded: Record<string, [Cell, Cell, Cell, Cell, Cell, Cell, Cell]> = {
   // 09.12.2026 Playwright traces, reconfirmed 12.12.2026
   '2026-12-14/2026-12-17/2': [33000, 27600, R, 36000, R, R, 16500],
   '2026-12-29/2027-01-01/2': [R, R, U, U, R, R, U],
   '2026-12-27/2026-12-30/2': [R, R, R, 36000, R, R, R],
   // 12.12.2026 GET /availability
+  '2026-12-29/2027-01-02/2': [minFive, U, U, U, minFive, minFive, U],
   '2026-12-14/2026-12-15/2': [R, R, R, R, R, R, R],
   '2026-12-14/2026-12-17/3': [37500, 33600, R, 40500, R, C, C],
   '2026-12-14/2026-12-17/4': [42000, 39600, R, 45000, R, C, C],
@@ -37,6 +39,7 @@ export function recordedStay(trip: Trip) {
     travel: { arrival, departure, guests: guests(trip) },
     apartments: slugs.map((id) => {
       const cell = cells[order.indexOf(id)]!
+      if (typeof cell === 'object') return { id, ...cell }
       return typeof cell === 'number'
         ? { id, status: 'available', baseCents: cell, currency: 'EUR' }
         : { id, status: cell }
@@ -44,32 +47,92 @@ export function recordedStay(trip: Trip) {
   }
 }
 
-// Lossless run-length encoding of the two 31-day Saphir snapshots, 12.12.2026.
-export function recordedCalendar(month: string) {
-  if (month !== '2026-12' && month !== '2027-03') throw new Problem(503, 'no_fixture')
-  const march = month === '2027-03'
-  const days = Array.from({ length: 31 }, (_, i) => {
-    const n = i + 1
-    const priceCents = march
-      ? 12000
-      : n === 1
-        ? 10000
-        : n <= 20
-          ? 11000
-          : n <= 26
-            ? 12000
-            : n < 30
-              ? 10000
-              : n === 30
-                ? 11500
-                : 13000
-    return {
-      date: month + '-' + String(n).padStart(2, '0'),
-      availability: !march && n >= 26 ? 'unavailable' : 'available',
-      minimumNights: march || (n >= 21 && n <= 29) ? 5 : 2,
-      priceStatus: 'known',
+// Publicly verified calendar reads on 12 December 2026. Each run stores
+// [number of days, nightly cents or null for a closed night, minimum nights].
+// Prices of closed nights are deliberately not published.
+const recordedMonths: Record<string, Record<Slug, Array<[number, number | null, number]>>> = {
+  '2026-12': {
+    saphir: [
+      [1, 10000, 2],
+      [19, 11000, 2],
+      [5, 12000, 5],
+      [4, null, 5],
+      [2, null, 2],
+    ],
+    rubin: [
+      [18, 9200, 2],
+      [1, 9300, 2],
+      [1, 9200, 2],
+      [3, 9200, 5],
+      [1, 9500, 5],
+      [2, 8500, 4],
+      [2, 13500, 4],
+      [1, 15500, 4],
+      [2, null, 4],
+    ],
+    opal: [
+      [19, 7500, 5],
+      [6, null, 5],
+      [2, 6500, 5],
+      [1, 7000, 5],
+      [1, 7000, 3],
+      [2, null, 2],
+    ],
+    tuerkis: [
+      [29, 12000, 2],
+      [2, null, 2],
+    ],
+    topas: [
+      [4, 9000, 5],
+      [2, 9000, 2],
+      [21, 9000, 5],
+      [4, null, 5],
+    ],
+    bernstein: [
+      [23, 6900, 5],
+      [4, 7500, 5],
+      [1, 5900, 5],
+      [1, null, 5],
+      [2, null, 2],
+    ],
+    smaragd: [
+      [3, 5500, 3],
+      [1, 5500, 2],
+      [2, 8000, 2],
+      [5, 5500, 3],
+      [2, 7500, 2],
+      [5, 5500, 3],
+      [2, 7500, 2],
+      [3, 6900, 5],
+      [5, null, 5],
+      [1, 13000, 1],
+      [1, null, 3],
+      [1, null, 2],
+    ],
+  },
+  '2027-03': {
+    saphir: [[31, 12000, 5]],
+    rubin: [[31, 9200, 5]],
+    opal: [[31, 7500, 5]],
+    tuerkis: [[31, 12000, 4]],
+    topas: [[31, 9000, 5]],
+    bernstein: [[31, 6900, 5]],
+    smaragd: [[31, 6900, 5]],
+  },
+}
+
+export function recordedCalendar(month: string, apartment: Slug = 'saphir') {
+  const entries = Object.hasOwn(recordedMonths, month) && recordedMonths[month]?.[apartment]
+  if (!entries) throw new Problem(503, 'no_fixture')
+  let day = 0
+  const days = entries.flatMap(([count, priceCents, minimumNights]) =>
+    Array.from({ length: count }, () => ({
+      date: month + '-' + String(++day).padStart(2, '0'),
+      availability: priceCents === null ? 'unavailable' : 'available',
+      minimumNights,
+      priceStatus: priceCents === null ? 'unknown' : 'known',
       priceCents,
-    }
-  })
-  return { apartment: 'saphir', month, currency: 'EUR', baseGuests: 2, days }
+    })),
+  )
+  return { apartment, month, currency: 'EUR', baseGuests: 2, days }
 }

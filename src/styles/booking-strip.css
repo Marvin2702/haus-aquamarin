@@ -148,29 +148,6 @@
   min-height: 60px;
   font-size: 1rem;
 }
-.search-actions:has(.house-booking) .btn {
-  min-height: 48px;
-}
-.house-booking {
-  text-align: center;
-  font-size: 0.81rem;
-  font-weight: 720;
-}
-.house-booking a {
-  min-height: 30px;
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
-.finder:has(+ #results #report.external-booking:not(:empty)) .house-booking {
-  display: none;
-}
-.finder:has(+ #results #report.external-booking:not(:empty)) .search-actions {
-  grid-template-columns: 1fr;
-}
-.house-booking a:hover {
-  text-decoration: underline;
-}
 @media (prefers-reduced-motion: no-preference) {
   .bar :is(.date-trigger, .field, .btn) {
     transition:
@@ -194,12 +171,6 @@
   }
   .search-actions .btn {
     min-height: 48px;
-  }
-  .search-actions:has(.house-booking) {
-    grid-template-columns: 1fr 1fr;
-  }
-  .search-actions .house-booking a {
-    min-height: 44px;
   }
 }
 @container site (width < 42rem) {
@@ -245,13 +216,6 @@
   }
   .bar .date-field + .date-field:before {
     left: -4px;
-  }
-  .search-actions:has(.house-booking) {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
-  .search-actions .house-booking a {
-    min-height: 34px;
   }
   .search-actions .btn {
     padding-inline: 10px;
@@ -312,20 +276,6 @@ main .booking-strip #report:not(:empty) {
   margin: 14px 0 0;
   padding: 0 6px;
   background: none;
-}
-main #report.external-booking:not(:empty) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-}
-#report.external-booking .fine {
-  flex: 1 1 270px;
-  color: var(--ink);
-}
-#report.external-booking a {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
 }
 main .booking-strip:has(#report:not(:empty)) + .hero {
   display: none;

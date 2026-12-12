@@ -7,7 +7,6 @@ import { resolve, sep } from 'node:path'
 const remote = process.argv.includes('--public')
 const base = 'https://marvin2702.github.io/haus-aquamarin/'
 const root = resolve('.work/pages/client')
-const official = 'https://www.nordsee-buesum-fewo.de/'
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date())
 const offset = (days) => new Date(Date.parse(today) + days * 86400000).toISOString().slice(0, 10)
 const trip = { arrival: offset(30), departure: offset(35), adults: 2, dogs: 1, linen: 2 }
@@ -79,7 +78,7 @@ async function checkPage(page, lang) {
   assert.equal(
     await page
       .locator(
-        '#demo-stay,#calendar,#statistics,#contact,#review,#direct,[data-status=available],[data-price] .sum,[data-price] .price-row',
+        '#demo-stay,#statistics,#contact,#review,#direct,[data-status=available],[data-price] .sum:not([data-estimate]),[data-price] a[href^="https:"]',
       )
       .count(),
     0,
@@ -184,6 +183,8 @@ async function run(browser, lang, width) {
       'Search must be immediately below the header and ahead of the hero',
     )
     assert.equal(await page.locator('.apartment-tile').count(), 7)
+    assert.equal(await page.locator('[data-start-rate] strong').count(), 7)
+    assert.equal(await page.locator('[data-book-start] a.btn').count(), 7)
     await press(page.locator('#heroNext'))
     assert.equal(await photo(page.locator('#panorama')), base + 'haus.webp')
     for (const slug of Object.keys(units)) {
@@ -199,6 +200,11 @@ async function run(browser, lang, width) {
       await press(card.locator('.tile-prev'))
       assert.equal(await photo(image), original)
     }
+    await press(page.locator('#search [type=submit]'))
+    await page.locator('#report [data-compared]').waitFor()
+    assert.equal(await page.locator('[data-compare-unit]').count(), 7)
+    assert(await page.locator('#report').evaluate((e) => e.getBoundingClientRect().top < innerHeight))
+    assert.equal(await page.locator('#date-picker[open]').count(), 0)
     await page.locator('[name=arrival]').fill(trip.arrival)
     await page.locator('[name=departure]').fill(trip.departure)
     await press(page.locator('#group'))
@@ -212,7 +218,9 @@ async function run(browser, lang, width) {
     await page.selectOption('[name=linen]', '2')
     await press(page.locator('#apply'))
     await press(page.locator('#search [type=submit]'))
-    await page.locator('#report a[href="' + official + '"]').waitFor()
+    await page.locator('#report [data-compared]').waitFor()
+    assert.equal(await page.locator('[data-compare-unit]').count(), 7)
+    assert(await page.locator('#report').evaluate((e) => e.getBoundingClientRect().top < innerHeight))
     await checkPage(page, lang)
     await checkTravel(page)
     assert.equal(await page.locator('.apartment-tile [data-price] a.btn').count(), 7)
@@ -250,8 +258,23 @@ async function run(browser, lang, width) {
       await checkPage(page, lang)
       await checkTravel(page)
       await checkMail(page, lang, name, dates)
+      if (slug === 'smaragd') {
+        await press(page.locator('[data-inquiry-edit] button'))
+        await press(page.locator('[data-extra-clear]'))
+        await Promise.all([page.waitForEvent('load'), press(page.locator('[data-extras-apply]'))])
+        await page.locator('#itinerary:not(:empty)').waitFor()
+        assert(!(await page.locator('#itinerary').textContent()).includes(languages[lang][3]))
+      }
       await page.goBack()
       await page.waitForURL(start + 'wohnungen/')
+      if (slug === 'smaragd') {
+        await press(page.locator('#group'))
+        assert.equal(await page.inputValue('[name=linen]'), '0')
+        assert.equal(await page.inputValue('[name=dogs]'), '1')
+        await press(page.locator('#apply'))
+        await tile(slug).locator('[data-price] a.btn').waitFor()
+        assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem('aq:share:trip')).linen), 0)
+      }
     }
     assert.deepEqual(errors, [])
     console.log(remote ? 'Public' : 'Local', start, width, 'OK · 7 apartments, guide and enquiry drafts')

@@ -5,6 +5,20 @@ import { policy } from '../lib/policy'
 const t = (de: string, en: string, nl: string, da: string): Local => ({ de, en, nl, da })
 
 export const infoMeta: Record<InfoPage, { title: Local; description: Local }> = {
+  about: {
+    title: t(
+      'Über mich · Iris Borck-Martin',
+      'About me · Iris Borck-Martin',
+      'Over mij · Iris Borck-Martin',
+      'Om mig · Iris Borck-Martin',
+    ),
+    description: t(
+      'Lerne Iris Borck-Martin und ihre Hündin Mia kennen. Deine Gastgeberin im Haus Aquamarin in Büsum hilft dir bei der Wohnungswahl und erzählt vom Meeresschutz.',
+      'Meet Iris Borck-Martin, your host at Haus Aquamarin in Büsum, and her dog Mia. Find the right apartment and learn why protecting the sea matters to Iris.',
+      'Maak kennis met Iris Borck-Martin, je gastvrouw in Haus Aquamarin in Büsum, en haar hond Mia. Iris helpt je kiezen en vertelt waarom ze de zee wil beschermen.',
+      'Mød Iris Borck-Martin, din vært på Haus Aquamarin i Büsum, og hendes hund Mia. Iris hjælper dig med at vælge lejlighed og fortæller om at passe på havet.',
+    ),
+  },
   guide: {
     title: t(
       'Büsum ab der Haustür',
@@ -102,6 +116,39 @@ export interface Section {
 }
 
 export const infoLabels = {
+  host: t('Deine Gastgeberin', 'Your host', 'Je gastvrouw', 'Din vært'),
+  hello: t('Moin, ich bin Iris.', 'Hello, I’m Iris.', 'Hoi, ik ben Iris.', 'Hej, jeg hedder Iris.'),
+  irisPhoto: t(
+    'Iris Borck-Martin mit ihrer Hündin Mia',
+    'Iris Borck-Martin with her dog Mia',
+    'Iris Borck-Martin met haar hond Mia',
+    'Iris Borck-Martin med sin hund Mia',
+  ),
+  introduction: t(
+    'Schön, dass du da bist! Ich bin Iris Borck-Martin, deine Gastgeberin im Haus Aquamarin. Die kleine Nase auf dem Foto gehört meiner Hündin Mia.',
+    'I’m glad you found us! I’m Iris Borck-Martin, your host at Haus Aquamarin. That little nose in the photo belongs to my dog Mia.',
+    'Wat leuk dat je er bent! Ik ben Iris Borck-Martin, je gastvrouw in Haus Aquamarin. Dat kleine neusje op de foto is van mijn hond Mia.',
+    'Hvor er det dejligt, at du har fundet vej hertil! Jeg hedder Iris Borck-Martin og er din vært på Haus Aquamarin. Den lille snude på billedet tilhører min hund Mia.',
+  ),
+  invitation: t(
+    'Vielleicht weißt du schon, wann es dich ans Meer zieht, aber noch nicht, welche meiner sieben Wohnungen zu euch passt. Erzähl mir ein bisschen von euch. Dann schauen wir gemeinsam.',
+    'Perhaps you’ve picked a date for your trip to the sea but aren’t sure which of my seven apartments will suit you. Tell me a little about your plans and we’ll work it out together.',
+    'Misschien weet je al wanneer je naar zee wilt, maar nog niet welk van mijn zeven appartementen bij jullie past. Vertel me iets over jullie plannen, dan kijken we samen.',
+    'Måske ved du allerede, hvornår du vil til havet, men er i tvivl om, hvilken af mine syv lejligheder der passer til jer. Fortæl mig lidt om jeres planer, så finder vi ud af det sammen.',
+  ),
+  personalContact: t(
+    'Schreib mir gerne',
+    'Send me a message',
+    'Stuur me gerust een bericht',
+    'Skriv gerne til mig',
+  ),
+  signature: t(
+    'Mit maritimen Grüßen',
+    'Warm wishes from the coast',
+    'Hartelijke groeten van de kust',
+    'Varme hilsner fra kysten',
+  ),
+  fontLicences: t('Schriftlizenzen', 'Font licences', 'Lettertypelicenties', 'Skrifttypelicenser'),
   index: t('Themen im Reiseführer', 'In this guide', 'In deze gids', 'I denne guide'),
   guide: t('Reiseführer', 'Local guide', 'Reisgids', 'Rejseguide'),
   image: t(
@@ -161,6 +208,67 @@ const taxLink: Link = {
     'Gæstekort og takster i Büsum',
   ),
 }
+
+const about: Section[] = [
+  {
+    title: t(
+      'Bei mir ist Platz für dich',
+      'You’re welcome here',
+      'Je bent hier welkom',
+      'Her er plads til dig',
+    ),
+    paragraphs: [
+      t(
+        'Ob du allein an die Nordsee kommst, mit deinem Lieblingsmenschen oder mit der ganzen Familie, du bist herzlich willkommen. Mir ist wichtig, dass du dich bei mir wohlfühlst, ganz gleich, woher du kommst, wie alt du bist oder wie du lebst.',
+        'Whether it’s a few days by yourself, time with someone special or a trip with the whole family, you’re welcome here. I want you to feel at home, whatever your age, background or way of life.',
+        'Of je nu alleen naar de Noordzee komt, met je lief of met de hele familie, je bent van harte welkom. Ik wil graag dat je je thuis voelt, ongeacht je afkomst, je leeftijd of hoe je leeft.',
+        'Uanset om du kommer alene, med én du holder af eller med hele familien, er du hjertelig velkommen. Jeg ønsker, at du føler dig hjemme her, uanset hvor du kommer fra, hvor gammel du er, eller hvordan du lever.',
+      ),
+      t(
+        'Manchmal macht eine einzige Stufe den Unterschied. Wenn Treppen für dich oder deinen Hund schwierig sind oder du wissen möchtest, wo noch ein Kinderbett hinpasst, frag mich gern vor der Buchung.',
+        'Even a single step can make a difference. If you or your dog find stairs tricky, or you need to know where a cot would fit, just ask me before you book.',
+        'Soms maakt één opstapje al verschil. Zijn trappen lastig voor jou of je hond? Of wil je weten waar een kinderbedje past? Vraag het me gerust voordat je boekt.',
+        'Nogle gange gør et enkelt trin en forskel. Hvis du eller din hund har svært ved trapper, eller du gerne vil vide, hvor der er plads til en barneseng, så spørg mig endelig inden du booker.',
+      ),
+    ],
+    links: [{ page: 'apartments', label: infoLabels.homes }],
+  },
+  {
+    title: t(
+      'Die Nordsee liegt mir am Herzen',
+      'The North Sea is close to my heart',
+      'De Noordzee ligt me na aan het hart',
+      'Vesterhavet ligger mit hjerte nær',
+    ),
+    paragraphs: [
+      t(
+        'Wenn du in Büsum über den Deich gehst, liegt das Wattenmeer direkt vor dir. Dass wir diesen besonderen Ort mit all seinen Tieren schützen, ist mir als Gastgeberin wichtig. Drei Projekte zum Schutz der Meere möchte ich dir ans Herz legen.',
+        'Walk over the dyke in Büsum and you’re looking out over the Wadden Sea. As your host, I care about protecting this special place and the wildlife that lives here. There are three marine conservation projects I’d love you to get to know.',
+        'Loop in Büsum de dijk op en de Waddenzee ligt voor je. Als gastvrouw vind ik het belangrijk om deze bijzondere plek en de dieren die hier leven te beschermen. Graag laat ik je kennismaken met drie projecten die zich voor de zee inzetten.',
+        'Når du går op på diget i Büsum, ligger Vadehavet lige foran dig. Som vært er det vigtigt for mig at passe på dette særlige sted og dyrene her. Jeg vil gerne fortælle dig om tre projekter, der beskytter havet.',
+      ),
+    ],
+    links: [
+      {
+        label: t('Mission Erde', 'Mission Erde', 'Mission Erde', 'Mission Erde'),
+        href: 'https://missionerde.de/',
+      },
+      {
+        label: t('Heroes of the Sea', 'Heroes of the Sea', 'Heroes of the Sea', 'Heroes of the Sea'),
+        href: 'https://www.heroesofthesea.com/',
+      },
+      {
+        label: t(
+          'Captain Paul Watson Foundation Germany',
+          'Captain Paul Watson Foundation Germany',
+          'Captain Paul Watson Foundation Germany',
+          'Captain Paul Watson Foundation Germany',
+        ),
+        href: 'https://www.cpwf.de/',
+      },
+    ],
+  },
+]
 
 const guide: Section[] = [
   {
@@ -1279,6 +1387,7 @@ const previewPrivacy: Section[] = [
 
 export const sections: Record<InfoPage, Section[]> = {
   guide,
+  about,
   arrival,
   longstay,
   faq,

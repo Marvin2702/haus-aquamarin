@@ -3,6 +3,7 @@ import { url, staging, direct, pages } from '../lib/routes'
 import { bookingCopy } from '../lib/booking-copy'
 import type { Lang } from '../lib/contract'
 import { strings } from '../lib/strings'
+import ExtrasDialog from './ExtrasDialog.astro'
 interface Props {
   lang: Lang
 }
@@ -26,6 +27,7 @@ const t = strings(lang)
     </a>
   )}
 </section>
+{!pages && (staging || direct) && <ExtrasDialog lang={lang} />}
 <script>
   if (
     import.meta.env.PUBLIC_STAGING === 'false' &&
@@ -35,6 +37,7 @@ const t = strings(lang)
     void import('../lib/direct-checkout')
   import { units, type Booking, type Quote } from '../lib/contract'
   import { url } from '../lib/routes'
+  import { checkoutExtras, storeQuote } from '../lib/checkout-extras'
   import {
     t,
     lang,
@@ -53,13 +56,13 @@ const t = strings(lang)
     lines,
   } from '../lib/browser'
   const root = get('#review')
-  const selected = read<Pick<Quote, 'slug' | 'trip' | 'price' | 'source'>>('selection')
+  type Selection = Pick<Quote, 'slug' | 'trip' | 'source'> & Partial<Pick<Quote, 'price'>>
+  let selected = read<Selection>('selection')
   function current() {
     const s = read<Quote>('selection')
     return (
       !!s &&
       !!selected &&
-      !!selected.price &&
       s.slug === selected.slug &&
       sameTrip(s.trip, selected.trip) &&
       sameTrip(s.trip, read('trip'))
@@ -104,12 +107,20 @@ const t = strings(lang)
     label.prepend(ok)
     const submit = button(t.book, () => {}, 'btn')
     submit.type = 'submit'
+    const extras = checkoutExtras(
+      q,
+      () => {
+        selected = read<Selection>('selection')
+        void load()
+      },
+      empty,
+    )
     const expiry = el(
       'p',
       t.expiry + ' ' + new Date(q.expires).toLocaleTimeString(lang) + ' · ' + t.sim,
       'fine',
     )
-    form.append(expiry, label, submit)
+    form.append(extras, expiry, label, submit)
     root.append(form, state)
     let busy = false
     async function send() {
@@ -119,7 +130,7 @@ const t = strings(lang)
         return
       }
       busy = true
-      ok.disabled = submit.disabled = true
+      extras.disabled = ok.disabled = submit.disabled = true
       save(id, 'pending')
       state.textContent = t.checking
       let status: Booking['status'] = 'pending',
@@ -150,7 +161,7 @@ const t = strings(lang)
     }
     if (prior === 'pending') {
       ok.checked = true
-      ok.disabled = submit.disabled = true
+      extras.disabled = ok.disabled = submit.disabled = true
       state.append(
         t.pending,
         button(t.retry, () => void send()),
@@ -182,13 +193,14 @@ const t = strings(lang)
     try {
       const { slug, trip } = selected
       const q = await post<Quote>('quote', { slug, trip })
-      save('offer', q)
-      draw(
-        q,
-        q.source !== selected.source || JSON.stringify(q.price) !== JSON.stringify(selected.price)
-          ? t.changed
-          : '',
-      )
+      if (q.slug !== slug || !sameTrip(q.trip, trip) || !current() || !storeQuote(q)) return empty()
+      const changed =
+        selected.price &&
+        (q.source !== selected.source || JSON.stringify(q.price) !== JSON.stringify(selected.price))
+      const edited = !selected.price
+      selected = q
+      draw(q, changed ? t.changed : '')
+      if (edited) root.querySelector('.sum')?.scrollIntoView({ block: 'center' })
     } catch (e) {
       issue(e instanceof Error && e.message === '409' ? t.unavailable : t.error)
     }

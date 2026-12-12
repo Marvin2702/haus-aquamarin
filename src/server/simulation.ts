@@ -99,15 +99,15 @@ export class Simulation {
     return data
   }
 
-  async calendar(month: string) {
-    const data = await calendar(month, this.config)
+  async calendar(month: string, apartment: Slug = 'saphir') {
+    const data = await calendar(month, this.config, true, apartment)
     if (this.config.source !== 'fixture') return data
     const holds = this.db
       .prepare(
         `SELECT l.night, o.state FROM locks l JOIN offers o ON o.id = l.operation
-      WHERE l.slug = 'saphir' AND l.night BETWEEN ? AND ?`,
+      WHERE l.slug = ? AND l.night BETWEEN ? AND ?`,
       )
-      .all(month + '-01', month + '-31')
+      .all(apartment, month + '-01', month + '-31')
     for (const day of data.days) {
       const hold = holds.find((item) => item.night === day.date)
       if (!hold) continue

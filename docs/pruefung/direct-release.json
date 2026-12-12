@@ -1,8 +1,18 @@
 {
   "system": "local production build, requests intercepted, no provider write",
-  "pages": 72,
-  "indexable": 68,
+  "pages": 76,
+  "indexable": 72,
   "directUI": true,
+  "apartments": [
+    "saphir",
+    "rubin",
+    "opal",
+    "tuerkis",
+    "topas",
+    "bernstein",
+    "smaragd"
+  ],
+  "paths": 28,
   "realWrite": false,
   "langs": [
     "de",

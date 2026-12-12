@@ -4,7 +4,7 @@
 
 ## Drei getrennte Wege
 
-- Die statische GitHub-Fassung zeigt Originalfotos, sieben Wohnungskacheln, eine kompakte Liste, Karte und Reiseplan. Sie übernimmt Daten in einen lokalen E-Mail-Entwurf. Live-Preise und Buchung sind dort nur über den direkten Link zur [bisherigen Hausseite](https://www.nordsee-buesum-fewo.de/) erreichbar. Der externe Anbieter übernimmt keine Reisedaten aus dem Link.
+- Die GitHub-Vorschau enthält alle sieben Wohnungen, Tagespreise mit Datum, Preisvergleich, Extras, Iris’ Profil und den Reiseführer. Der Einstieg „Jetzt buchen“ übernimmt die Reisedaten in die interne Übersicht und bereitet dort eine unverbindliche E-Mail-Anfrage vor. Eine Reservierung ist auf GitHub ausgeschlossen. [Preise](docs/Kalender.md) · [SEO und KI-Suche](docs/Sichtbarkeit.md).
 - Die Node-Fassung liest die aktuelle Belegung und die Grundpreise serverseitig. Nach Auswahl der Reisedaten erscheinen die Kosten in den Kacheln. Bei unbekannter Kurabgabe bleibt nur die Anfrage. Der eigene verbindliche Abschluss ist vorbereitet und standardmäßig gesperrt. Der Nachweis im Smoobu-Konto fehlt.
 - Ausschließlich die lokale Testfassung erlaubt einen simulierten Abschluss und arbeitet mit einer separaten Datenbank. Die fachliche Uhr bei festen Prüfdaten steht auf 09.12.2026.
 

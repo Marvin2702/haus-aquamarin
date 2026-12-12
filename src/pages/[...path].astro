@@ -43,33 +43,131 @@ const heading = unit
     : page === 'home'
       ? t.intro
       : t[page as 'contact' | 'apartments' | 'checkout']
-const title = heading + ' | Haus Aquamarin'
-const desc = unit?.description[lang] || (info ? infoMeta[info].description[lang] : t.intro + '. ' + t.sub)
-const canonical = site + url(lang, page),
-  ogImage = site + (unit?.photos[0].src || asset('/kueste.webp'))
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': unit ? 'Apartment' : 'LodgingBusiness',
-  name: unit ? 'Haus Aquamarin · ' + unit.name : 'Haus Aquamarin',
-  url: canonical,
-  image: ogImage,
-  description: desc,
-  telephone: '+491727952082',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Große Tiefe 31',
-    postalCode: '25761',
-    addressLocality: 'Büsum',
-    addressCountry: 'DE',
-  },
-  ...(unit
-    ? {
-        numberOfBedrooms: unit.bedrooms,
-        floorSize: { '@type': 'QuantitativeValue', value: unit.area, unitCode: 'MTK' },
-        occupancy: { '@type': 'QuantitativeValue', maxValue: unit.capacity },
-      }
-    : { petsAllowed: true }),
+const localized = {
+  de: [
+    'Ferienwohnung',
+    'Sieben Ferienwohnungen in Büsum vergleichen. Schau dir Bilder, Betten, Etagen und Preise an. Hunde sind bei mir willkommen.',
+    'Frag Iris direkt nach deiner Ferienwohnung in Büsum. Hier findest du meine Telefonnummer, E-Mail und die Adresse vom Haus Aquamarin.',
+  ],
+  en: [
+    'Holiday apartment',
+    'Compare seven apartments in Büsum by photos, beds, floor and prices. Your dog is welcome here.',
+    'Contact Iris about your holiday apartment in Büsum. Find my phone number, email and address at Haus Aquamarin.',
+  ],
+  nl: [
+    'Vakantieappartement',
+    'Vergelijk zeven appartementen in Büsum op foto’s, bedden, verdieping en prijzen. Je hond is welkom.',
+    'Vraag Iris naar je vakantieappartement in Büsum. Hier vind je mijn telefoonnummer, e-mailadres en het adres van Haus Aquamarin.',
+  ],
+  da: [
+    'Ferielejlighed',
+    'Sammenlign syv ferielejligheder i Büsum efter billeder, senge, etage og priser. Din hund er velkommen her.',
+    'Spørg Iris om din feriebolig i Büsum. Find mit telefonnummer, min e-mail og adressen på Haus Aquamarin.',
+  ],
+}[lang]
+const title =
+  (unit ? localized[0] + ' ' + unit.name + ' · Büsum · ' + unit.capacity + ' ' + t.guests : heading) +
+  ' | Haus Aquamarin'
+const desc = unit
+  ? unit.description[lang]
+  : info
+    ? infoMeta[info].description[lang]
+    : page === 'apartments'
+      ? localized[1]
+      : page === 'contact'
+        ? localized[2]
+        : t.sub
+const canonical = site + url(lang, page)
+const ogImage =
+  site +
+  (unit?.photos[0].src || asset(page === 'about' || page === 'contact' ? '/iris.webp' : '/kueste.webp'))
+const propertyId = site + '/#haus-aquamarin'
+const website = { '@type': 'WebSite', '@id': site + '/#website', name: 'Haus Aquamarin', url: site + '/' }
+const address = {
+  '@type': 'PostalAddress',
+  streetAddress: 'Große Tiefe 31',
+  postalCode: '25761',
+  addressLocality: 'Büsum',
+  addressRegion: 'Schleswig-Holstein',
+  addressCountry: 'DE',
 }
+const basic = { '@context': 'https://schema.org', url: canonical, image: ogImage, description: desc }
+const ref = (slug: (typeof homes)[number]['slug']) => ({
+  '@type': 'Apartment',
+  '@id': site + url('de', slug) + '#wohnung',
+  name: 'Haus Aquamarin · ' + homes.find((u) => u.slug === slug)!.name,
+  url: site + url(lang, slug),
+})
+const host = {
+  '@type': 'Person',
+  '@id': site + url('de', 'about') + '#iris',
+  name: 'Iris Borck-Martin',
+  url: site + url(lang, 'about'),
+  image: site + asset('/iris.webp'),
+}
+const property = {
+  '@type': 'LodgingBusiness',
+  '@id': propertyId,
+  name: 'Haus Aquamarin',
+  url: site + url(lang, 'home'),
+  telephone: '+491727952082',
+  email: 'iris_borck@mac.com',
+  address,
+  petsAllowed: true,
+  geo: { '@type': 'GeoCoordinates', latitude: 54.1376163, longitude: 8.8448759 },
+}
+const documentInfo = {
+  '@type': 'WebPage',
+  '@id': canonical + '#page',
+  inLanguage: lang,
+  name: title,
+  isPartOf: website,
+  url: canonical,
+}
+const schema = unit
+  ? {
+      ...basic,
+      ...ref(unit.slug),
+      address,
+      petsAllowed: true,
+      containedInPlace: property,
+      mainEntityOfPage: documentInfo,
+      numberOfBedrooms: unit.bedrooms,
+      floorSize: { '@type': 'QuantitativeValue', value: unit.area, unitCode: 'MTK' },
+      occupancy: { '@type': 'QuantitativeValue', maxValue: unit.capacity },
+      photo: unit.photos
+        .filter((p) => !p.plan)
+        .map((p) => ({ '@type': 'ImageObject', contentUrl: site + p.src, caption: p.alt[lang] })),
+    }
+  : page === 'home'
+    ? { ...basic, ...property, mainEntityOfPage: documentInfo, containsPlace: homes.map((u) => ref(u.slug)) }
+    : {
+        ...basic,
+        ...documentInfo,
+        '@type':
+          page === 'about'
+            ? 'AboutPage'
+            : page === 'contact'
+              ? 'ContactPage'
+              : page === 'apartments'
+                ? 'CollectionPage'
+                : 'WebPage',
+        about: { '@id': propertyId },
+        mainEntity:
+          page === 'about'
+            ? host
+            : page === 'apartments'
+              ? {
+                  '@type': 'ItemList',
+                  numberOfItems: homes.length,
+                  itemListElement: homes.map((u, i) => ({
+                    '@type': 'ListItem',
+                    position: i + 1,
+                    item: ref(u.slug),
+                  })),
+                }
+              : property,
+      }
 ---
 
 <!doctype html>
@@ -89,13 +187,20 @@ const schema = {
     ))}
     <link rel="alternate" hreflang="x-default" href={site + url('de', page)} />
     <link rel="icon" href={asset('/favicon.png')} />
-    <meta name="theme-color" content="#112f41" />
+    <meta name="theme-color" content="#1e375a" />
+    <meta property="og:site_name" content="Haus Aquamarin" />
+    <meta property="og:locale" content={{ de: 'de_DE', en: 'en_GB', nl: 'nl_NL', da: 'da_DK' }[lang]} />
+    <meta
+      property="og:image:alt"
+      content={unit?.photos[0].alt[lang] || (page === 'about' || page === 'contact' ? 'Iris & Mia' : t.intro)}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={desc} />
     <meta property="og:type" content="website" />
     <meta property="og:image" content={ogImage} />
-    {!pages && (unit || page === 'home') && (
+    {!pages && page !== 'checkout' && page !== '404' && (
       <script
         type="application/ld+json"
         set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')}

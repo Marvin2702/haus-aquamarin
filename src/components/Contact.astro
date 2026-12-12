@@ -1,4 +1,5 @@
 ---
+import ExtrasDialog from './ExtrasDialog.astro'
 import { asset, pages, url, staging } from '../lib/routes'
 import type { Lang } from '../lib/contract'
 import { strings } from '../lib/strings'
@@ -117,18 +118,62 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
   ) : (
     <section id="inquiry">
       <h2>{t.inquire}</h2>
-      <p>{direct}</p>
+      <p data-inquiry-intro>{direct}</p>
       <p id="itinerary"></p>
-      <a href="mailto:iris_borck@mac.com" class="btn">
+      <div data-inquiry-price></div>
+      <div data-inquiry-edit></div>
+      <a data-mail href="mailto:iris_borck@mac.com" class="btn">
         iris_borck@mac.com
       </a>
     </section>
   )}
 </div>
+{!ready && <ExtrasDialog {lang} />}
+<style>
+  #itinerary {
+    white-space: pre-line;
+  }
+  #inquiry.with-trip {
+    align-self: start;
+    scroll-margin: 20px;
+    padding: clamp(16px, 3vw, 34px);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--sand);
+  }
+  #inquiry [data-inquiry-edit]:not(:empty) {
+    display: flex;
+    gap: 12px 20px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 8px 0 16px;
+  }
+  #inquiry [data-inquiry-price]:not(:empty) {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    font-size: 1rem;
+  }
+  #inquiry [data-mail] {
+    font-size: 1rem;
+    width: 100%;
+  }
+  @media (max-width: 760px) {
+    .contact:has(.with-trip) {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+    .contact #inquiry.with-trip {
+      width: 100%;
+    }
+  }
+</style>
 <script>
+  import { editExtras } from '../lib/extras'
+  import { estimate, rateCopy, priceStamp } from '../lib/rates'
   import { units, type Quote } from '../lib/contract'
   import { pages, url } from '../lib/routes'
-  import { sameTrip, lang, get, read, range, t } from '../lib/browser'
+  import { sameTrip, lang, get, read, range, t, save, sum, el, lines, link, button } from '../lib/browser'
   const anchors: Record<string, 'legal' | 'terms' | 'privacy'> = {
     impressum: 'legal',
     agbundbuchungsbedingungen: 'terms',
@@ -155,7 +200,45 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
     const text = name + ' · ' + range(r) + '\n' + choices + '\n'
     if (form) get<HTMLTextAreaElement>('textarea', form).value = text
     else {
+      const key =
+        selection && Object.hasOwn(units, selection.slug) && sameTrip(selection.trip, r)
+          ? selection.slug
+          : null
+      const inquiry = get('#inquiry')
       get('#itinerary').textContent = text
+      const copy = rateCopy(lang)
+      if (key) {
+        inquiry.classList.add('with-trip')
+        const amount = get('[data-inquiry-price]', inquiry)
+        const price = pages ? estimate(key, r) : selection?.price
+        if (price) {
+          const total = sum(price)
+          total.dataset.estimate = ''
+          const detail = el('details')
+          detail.append(el('summary', t.breakdown), lines(price, r))
+          const basis = pages ? copy.estimate + ' · ' + copy.stamp + ' ' + priceStamp(lang) : copy.estimate
+          amount.append(el('strong', basis), total, detail)
+        }
+        const controls = get('[data-inquiry-edit]', inquiry)
+        const edit = button(t.extras, () =>
+          editExtras(r, (next) => {
+            if (!save('trip', next) || !save('selection', { slug: key, trip: next })) {
+              amount.replaceChildren(el('p', t.saveError, 'notice'))
+              return
+            }
+            if (!pages) {
+              location.assign(url(lang, key) + '#reise-preis')
+              return
+            }
+            location.reload()
+          }),
+        )
+        edit.type = 'button'
+        controls.append(edit, link(copy.change, url(lang, key) + '#reise-preis'))
+        get('[data-inquiry-intro]', inquiry).textContent = copy.ask
+        get('[data-mail]', inquiry).textContent = copy.send
+        if (matchMedia('(max-width:760px)').matches) inquiry.scrollIntoView({ block: 'start' })
+      }
       document.querySelectorAll<HTMLAnchorElement>('.contact a[href^="mailto:"]').forEach((a) => {
         // Only a local mail draft, with the same non-identifying selection as the visible itinerary.
         a.onclick = () => {

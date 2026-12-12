@@ -1,0 +1,93 @@
+import type { Lang } from './contract'
+
+export const extraKeys = ['linen', 'towels', 'cot', 'chair'] as const
+export const extraEuro = (lang: Lang, cents: number) =>
+  new Intl.NumberFormat(lang === 'en' ? 'en-IE' : lang, {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(cents / 100)
+export const extrasCopy = (lang: Lang) =>
+  ({
+    de: {
+      intro:
+        'Reist du gern mit leichtem Gepäck? Ich lege die Wäsche für dich bereit. Du kannst sie natürlich auch selbst mitbringen.',
+      linen: 'Bett- und Kissenbezüge',
+      towels: '1 Handtuch und 1 Duschtuch',
+      cot: 'Für die Kleinsten, auf Anfrage',
+      chair: 'Für gemeinsame Mahlzeiten, auf Anfrage',
+      person: 'pro Person',
+      set: 'pro Paket',
+      once: 'einmalig',
+      less: 'Weniger',
+      more: 'Hinzufügen',
+      optional: 'Optional',
+      total: 'Extras pro Aufenthalt',
+      clear: 'Extras entfernen',
+      bundle: 'Wäsche und Handtücher für {n} Gäste',
+      adjusted: 'Ich habe die Menge der Bettwäsche an die kleinere Reisegruppe angepasst.',
+      update: 'Preis neu prüfen',
+      edit: 'Extras ändern',
+    },
+    en: {
+      intro:
+        'Travelling light? I can have linen and towels ready for you. You’re also welcome to bring your own.',
+      linen: 'Duvet cover and pillowcase',
+      towels: '1 hand towel and 1 bath towel',
+      cot: 'For little ones, on request',
+      chair: 'For family meals, on request',
+      person: 'per person',
+      set: 'per set',
+      once: 'once',
+      less: 'Remove one',
+      more: 'Add one',
+      optional: 'Optional',
+      total: 'Extras per stay',
+      clear: 'Remove extras',
+      bundle: 'Bed linen and towels for {n} guests',
+      adjusted: 'I’ve adjusted the number of linen sets to your smaller group.',
+      update: 'Check new price',
+      edit: 'Edit extras',
+    },
+    nl: {
+      intro:
+        'Reis je graag met weinig bagage? Dan leg ik beddengoed en handdoeken voor je klaar. Je mag ze natuurlijk ook zelf meenemen.',
+      linen: 'Dekbedovertrek en kussensloop',
+      towels: '1 handdoek en 1 badhanddoek',
+      cot: 'Voor de kleintjes, op aanvraag',
+      chair: 'Samen aan tafel, op aanvraag',
+      person: 'per persoon',
+      set: 'per pakket',
+      once: 'eenmalig',
+      less: 'Minder',
+      more: 'Toevoegen',
+      optional: 'Optioneel',
+      total: 'Extra’s per verblijf',
+      clear: 'Extra’s verwijderen',
+      bundle: 'Beddengoed en handdoeken voor {n} gasten',
+      adjusted: 'Ik heb het aantal sets beddengoed aangepast aan de kleinere groep.',
+      update: 'Nieuwe prijs bekijken',
+      edit: 'Extra’s wijzigen',
+    },
+    da: {
+      intro:
+        'Vil du rejse let? Jeg lægger gerne sengelinned og håndklæder frem til dig. Du er selvfølgelig også velkommen til at tage dit eget med.',
+      linen: 'Dynebetræk og pudebetræk',
+      towels: '1 håndklæde og 1 badehåndklæde',
+      cot: 'Til de mindste, efter aftale',
+      chair: 'Til familiens måltider, efter aftale',
+      person: 'pr. person',
+      set: 'pr. sæt',
+      once: 'én gang',
+      less: 'Færre',
+      more: 'Tilføj',
+      optional: 'Valgfrit',
+      total: 'Tilvalg pr. ophold',
+      clear: 'Fjern tilvalg',
+      bundle: 'Sengelinned og håndklæder til {n} gæster',
+      adjusted: 'Jeg har tilpasset antallet af sengesæt til den mindre gruppe.',
+      update: 'Se ny pris',
+      edit: 'Ret tilvalg',
+    },
+  })[lang]

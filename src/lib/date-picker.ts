@@ -1,4 +1,6 @@
 import { date, el, get, lang, shift, t } from './browser'
+import { popupRates } from './nightly'
+import type { Slug } from './contract'
 
 type Side = 'arrival' | 'departure'
 const copy = {
@@ -36,6 +38,7 @@ export function installDatePicker(
 ) {
   const panel = get<HTMLDialogElement>('#date-picker', form)
   const months = get('[data-months]', panel)
+  const rates = form.dataset.unit ? popupRates(panel, form.dataset.unit as Slug) : null
   const title = get('#range-title', panel)
   const info = get('[data-range-info]', panel)
   const back = get<HTMLButtonElement>('[data-month-prev]', panel)
@@ -87,6 +90,7 @@ export function installDatePicker(
     }
     const stay = a && b && b > a ? nights(a, b) : 0
     const label = stay ? stay + ' ' + (stay === 1 ? t.night : t.nights) : ''
+    rates?.feedback(hover)
     if (info.textContent !== label) info.textContent = label
   }
   function ensureCursor() {
@@ -156,10 +160,12 @@ export function installDatePicker(
       content.append(block)
     }
     months.replaceChildren(content)
+    rates?.show(cells, first, side)
     highlight()
     if (focus) focusDay()
   }
   function choose(iso: string) {
+    if (rates && !rates.allows(iso, opened === 'departure' ? last : '')) return
     if (side === 'arrival') {
       first = iso
       if (opened === 'departure' && last > iso && nights(iso, last) <= 366) return finish()
@@ -244,8 +250,10 @@ export function installDatePicker(
   }
   function open(key: Side) {
     if (panel.open) return
-    first = from.value >= today ? from.value : ''
-    last = to.value > today ? to.value : ''
+    const draft = form.dataset.draftArrival
+    delete form.dataset.draftArrival
+    first = draft || (from.value >= today ? from.value : '')
+    last = !draft && to.value > today ? to.value : ''
     side = opened = key
     cursor =
       selected(side) || (side === 'departure' ? shift(first || today, 1) : last ? shift(last, -1) : today)
@@ -329,6 +337,7 @@ export function installDatePicker(
   })
   panel.onclose = () => {
     if (!panel.open) {
+      rates?.close()
       restore()
       document.documentElement.style.removeProperty('--scrollbar-gap')
     }
@@ -343,6 +352,11 @@ export function installDatePicker(
     if (panel.open) locate()
   })
   get<HTMLButtonElement>('[type=submit]', form).addEventListener('click', (e) => {
+    if (form.hasAttribute('data-compare') && !from.value && !to.value) {
+      e.preventDefault()
+      form.dispatchEvent(new Event('compare'))
+      return
+    }
     if (from.validity.valid && to.validity.valid) return
     e.preventDefault()
     open(from.validity.valid ? 'departure' : 'arrival')

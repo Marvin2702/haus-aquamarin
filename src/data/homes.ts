@@ -114,10 +114,10 @@ const saphir: Home = {
     'Fra stuen lige ud på terrassen',
   ),
   description: t(
-    'Am Fenster steht der Tisch für vier. Von der offenen Küche aus hast du den Essplatz im Blick und für den Kaffee geht’s durch die Glastür auf die Terrasse. Die Kinder schlafen im eigenen Zimmer im Etagenbett.',
-    'The table for four sits by the window, in sight of the open kitchen. Take your coffee through the glass doors onto the terrace. The children have a bunk bed in their own room.',
-    'Bij het raam staat een tafel voor vier, in het zicht van de open keuken. Met je koffie loop je door de glazen deuren zo het terras op. De kinderen slapen in een stapelbed in hun eigen kamer.',
-    'Fra det åbne køkken kan du se spisebordet med fire pladser ved vinduet. Tag kaffen med ud gennem glasdøren til terrassen. Børnene sover i køjeseng på deres eget værelse.',
+    'Nimm den ersten Kaffee gleich mit nach draußen. Durch die Glastür geht’s direkt auf deine Terrasse. Vom offenen Küchenbereich schaust du zum Tisch für vier am Fenster. Die Kinder haben ein eigenes Zimmer mit Etagenbett.',
+    'Take your first coffee straight out through the glass doors onto your terrace. From the open kitchen you can see the table for four by the window. The children have their own room with bunk beds.',
+    'Met je eerste kop koffie loop je door de glazen deur zo je eigen terras op. Vanuit de open keuken zie je de tafel voor vier bij het raam. De kinderen hebben een eigen kamer met stapelbed.',
+    'Tag morgenkaffen med ud gennem glasdøren til din egen terrasse. Fra det åbne køkken kan du se bordet til fire ved vinduet. Børnene har deres eget værelse med køjeseng.',
   ),
   notes: [
     t(
@@ -239,10 +239,10 @@ const rubin: Home = {
     'Morgenmad mellem to vinduer',
   ),
   description: t(
-    'Am Küchentisch könnt ihr euch zu viert zum Spieleabend treffen. Vom Sofa im Wohnzimmer schaust du auf die Terrasse. Für Kinder gibt es ein separates Zimmer mit Etagenbett.',
-    'Pull up a seat at the kitchen table for a family game night. The living room sofa looks out onto the terrace. The children have their own room with a bunk bed.',
-    'Schuif aan voor een spelletjesavond aan de keukentafel. Vanaf de bank in de woonkamer kijk je uit op het terras. De kinderen hebben een eigen kamer met een stapelbed.',
-    'Saml familien om køkkenbordet til en spilleaften. Fra sofaen i stuen har du udsigt til terrassen. Børnene har deres eget værelse med køjeseng.',
+    'Bring euer Lieblingsspiel mit! Am Küchentisch ist Platz für euch vier. Und wenn die Kinder in ihrem Etagenbett im eigenen Zimmer schlafen, könnt ihr es euch auf dem Sofa mit Blick auf die Terrasse gemütlich machen.',
+    'Pack a favourite board game. The kitchen table seats all four of you. Once the children are tucked into their bunk beds next door, settle on the sofa overlooking the terrace.',
+    'Neem jullie favoriete spel mee! Aan de keukentafel is plek voor vier. Zodra de kinderen in hun eigen kamer in het stapelbed liggen, kun je op de bank met uitzicht op het terras nog even napraten.',
+    'Tag jeres yndlingsspil med! Der er plads til alle fire ved køkkenbordet. Når børnene er puttet i køjesengen på deres eget værelse, kan I slappe af i sofaen med udsigt til terrassen.',
   ),
   notes: [
     t(
@@ -344,10 +344,10 @@ const opal: Home = {
     'To altaner til fire',
   ),
   description: t(
-    'In Opal hast du die Wahl zwischen zwei Balkonen. Vom einen schaust du über den Campingplatz zum Deich, vom anderen siehst du ihn seitlich. Abends könnt ihr euch im Wohnzimmer auf dem Sofa und den Sesseln verteilen.',
-    'Take your pick of two balconies. One looks across the campsite towards the dyke, the other has a side view. In the evenings there’s room to spread out on the sofa and armchairs.',
-    'Je hebt de keuze uit twee balkons. Vanaf het ene kijk je over de camping naar de dijk, vanaf het andere zie je hem van opzij. ’s Avonds is er plek voor iedereen op de bank en in de fauteuils.',
-    'Du kan vælge mellem to altaner. Fra den ene ser du hen over campingpladsen mod diget, fra den anden ser du det fra siden. Om aftenen kan I slå jer ned i sofaen og lænestolene.',
+    'Auf welchem Balkon möchtest du frühstücken? In Opal hast du gleich zwei. Von einem schaust du über den Campingplatz zum Deich, vom anderen siehst du ihn seitlich. Abends ist auf dem Sofa und in den Sesseln Platz für euch vier.',
+    'Which balcony will you choose for breakfast? Opal has two. One looks across the campsite towards the dyke, the other has a side view. In the evenings there’s room for four on the sofa and in the armchairs.',
+    'Op welk balkon wil je ontbijten? Opal heeft er twee. Vanaf het ene kijk je over de camping naar de dijk, vanaf het andere zie je de dijk van opzij. ’s Avonds is er op de bank en in de fauteuils plek voor jullie vieren.',
+    'Hvilken altan vil du spise morgenmad på? I Opal er der to. Fra den ene kan du se hen over campingpladsen til diget, fra den anden ser du diget fra siden. Om aftenen er der plads til alle fire i sofaen og lænestolene.',
   ),
   notes: [
     t(
@@ -467,10 +467,10 @@ const tuerkis: Home = {
     'En plads ved vinduet og udsigt til diget',
   ),
   description: t(
-    'Der Tisch für vier steht unterm Dachfenster, gleich neben der offenen Küche. Nach dem Essen räumt ihr alles in den großen Geschirrspüler. Vom kleinen Balkon schaust du zum Deich.',
-    'The table for four sits beneath a skylight beside the open kitchen. After dinner, load the full-size dishwasher and step out onto the small balcony to look towards the dyke.',
-    'De tafel voor vier staat onder het dakraam naast de open keuken. Na het eten gaat de vaat in de grote vaatwasser. Vanaf het kleine balkon kijk je uit op de dijk.',
-    'Spisebordet med fire pladser står under tagvinduet ved det åbne køkken. Efter maden kan du fylde den store opvaskemaskine og nyde udsigten til diget fra den lille altan.',
+    'Frische Brötchen auf den Tisch und den Himmel direkt darüber. In Türkis frühstückt ihr zu viert unterm Dachfenster neben der offenen Küche. Den Abwasch übernimmt die große Spülmaschine, während du auf dem kleinen Balkon zum Deich schaust.',
+    'Put the rolls on the table and look up at the sky through the skylight. There’s room for four beside the open kitchen. Let the full-size dishwasher do the work while you enjoy the view towards the dyke from the small balcony.',
+    'Verse broodjes op tafel en de lucht boven je. In Türkis ontbijt je met z’n vieren onder het dakraam naast de open keuken. Terwijl de grote vaatwasser zijn werk doet, kijk jij vanaf het kleine balkon naar de dijk.',
+    'Friske rundstykker på bordet og himlen lige over jer. I Türkis er der plads til fire under tagvinduet ved det åbne køkken. Lad den store opvaskemaskine klare opvasken, mens du nyder udsigten til diget fra den lille altan.',
   ),
   notes: [
     t(
@@ -584,10 +584,10 @@ const topas: Home = {
     'Under taget med udsigt til havet',
   ),
   description: t(
-    'Vom kleinen Balkon im zweiten Stock blickst du über den Campingplatz zum Deich. Dahinter siehst du die Nordsee. Im zweiten Schlafzimmer stehen drei einzelne Betten. So findet ihr auch zu fünft Platz, ohne ein Etagenbett zu nutzen.',
-    'From the small second-floor balcony you can see across the campsite to the dyke and the North Sea beyond. With three separate single beds in the second bedroom, all five of you can sleep without anyone having to climb into a top bunk.',
-    'Vanaf het kleine balkon op de tweede verdieping kijk je over de camping naar de dijk met daarachter de Noordzee. In de tweede slaapkamer staan drie losse eenpersoonsbedden. Zo kun je met z’n vijven logeren zonder stapelbed.',
-    'Fra den lille altan på anden sal kan du se hen over campingpladsen til diget med Nordsøen bagved. Med tre separate enkeltsenge i det andet soveværelse er der plads til fem, uden at nogen skal op i en overkøje.',
+    'Du möchtest von der Wohnung aus das Meer sehen? Vom kleinen Balkon im zweiten Stock blickst du über den Campingplatz und den Deich bis zur Nordsee. Im zweiten Schlafzimmer stehen drei Einzelbetten. So habt ihr zu fünft Platz.',
+    'Would you like to see the sea from your apartment? The little second-floor balcony looks across the campsite and over the dyke to the North Sea. With three single beds in the second bedroom, there’s room for five of you.',
+    'Wil je vanuit je appartement de zee zien? Vanaf het kleine balkon op de tweede verdieping kijk je over de camping en de dijk tot aan de Noordzee. In de tweede slaapkamer staan drie losse bedden. Zo is er plek voor vijf.',
+    'Vil du gerne se havet fra din lejlighed? Fra den lille altan på anden sal kan du se hen over campingpladsen og diget til Vesterhavet. Med tre enkeltsenge i det andet soveværelse er der plads til fem.',
   ),
   notes: [
     t(
@@ -717,10 +717,10 @@ const bernstein: Home = {
     'Egen indgang og plads til to',
   ),
   description: t(
-    'Über eine Stufe kommst du durch den eigenen Eingang in die Wohnung. Am Tisch neben der Terrassentür ist Platz für zwei. Das Schlafzimmer ist vom Wohnbereich getrennt. Praktisch, wenn einer von euch gern länger liest.',
-    'One step leads to your own front door. There’s a table for two by the terrace doors and a separate bedroom, handy if one of you likes to stay up reading.',
-    'Via één trede kom je bij je eigen voordeur. Naast de terrasdeuren staat een tafel voor twee. De slaapkamer is apart. Handig als een van jullie ’s avonds nog wil lezen.',
-    'Der er ét trin op til din egen indgang. Ved terrassedøren står et bord til to. Soveværelset er adskilt fra stuen, så den ene af jer kan blive oppe og læse lidt længere.',
+    'Eine Stufe am eigenen Eingang, dann seid ihr da. An der Terrassentür steht der Tisch für zwei. Und falls du abends noch ein Kapitel lesen möchtest, kann der andere im separaten Schlafzimmer schon schlafen.',
+    'One step up at your own front door and you’re in. There’s a table for two by the terrace doors. If you feel like reading one more chapter, your partner can already be asleep in the separate bedroom.',
+    'Eén trede bij jullie eigen voordeur en je bent binnen. Naast de terrasdeur staat een tafel voor twee. Wil je nog een hoofdstuk lezen? Dan kan de ander alvast gaan slapen in de aparte slaapkamer.',
+    'Ét trin ved jeres egen indgang, så er I indenfor. Ved terrassedøren står et bord til to. Vil du læse et kapitel mere, kan den anden allerede gå til ro i det separate soveværelse.',
   ),
   notes: [
     t(
@@ -828,10 +828,10 @@ const smaragd: Home = {
     'Etværelseslejlighed med egen indgang',
   ),
   description: t(
-    'Eine offene Stahltreppe führt außen am Haus zu deiner Tür. Unter der Dachschräge liegen Sofa, Küchenzeile und zwei Einzelbetten in einem Raum. Auf dem Balkon sitzt ihr zu zweit und seht seitlich zum Deich.',
-    'An open steel staircase outside leads to your door. The sofa, kitchenette and twin beds share one room under the sloping roof. The balcony seats two with a side view of the dyke.',
-    'Een open stalen buitentrap leidt naar je eigen voordeur. Onder het schuine dak staan de bank, het keukenblok en twee eenpersoonsbedden in één ruimte. Vanaf het balkon voor twee zie je de dijk van opzij.',
-    'En åben udvendig ståltrappe fører op til din dør. Sofa, tekøkken og to enkeltsenge er samlet i ét rum under skråvæggene. På altanen kan I sidde to og kigge skråt ud mod diget.',
+    'Auf dem Balkon ist Platz für euch zwei und seitlich siehst du den Deich. Unter der Dachschräge teilen sich Sofa, Küchenzeile und zwei Einzelbetten einen Raum. Wenn du deinen Hund mitbringst, denk bitte an die offene Stahltreppe außen am Haus. Sie führt direkt zu deiner Tür.',
+    'The balcony seats two with a side view of the dyke. The sofa, kitchenette and twin beds share one room under the sloping roof. If you’re bringing your dog, bear in mind that an open steel staircase outside leads up to your door.',
+    'Op het balkon is plek voor twee en zie je de dijk van opzij. Onder het schuine dak staan bank, keukenblok en twee losse bedden in één ruimte. Reis je met je hond? Houd dan rekening met de open stalen buitentrap naar je voordeur.',
+    'På altanen kan I sidde to og kigge skråt ud mod diget. Sofa, tekøkken og to enkeltsenge er samlet i ét rum under skråvæggene. Har du hund med, så husk, at der er en åben udvendig ståltrappe op til din dør.',
   ),
   notes: [
     t(

@@ -41,7 +41,7 @@ const files = readdirSync(root, { recursive: true, withFileTypes: true })
       .replaceAll('\\', '/'),
   )
 const htmlFiles = files.filter((p) => p.endsWith('.html'))
-if (htmlFiles.length !== 73 || !htmlFiles.includes('404.html')) throw Error('Expected 72 pages and 404.html')
+if (htmlFiles.length !== 77 || !htmlFiles.includes('404.html')) throw Error('Expected 76 pages and 404.html')
 for (const file of files) {
   if (
     !/^(?:_astro\/[\w.-]+\.(?:js|css|woff2)|[\w/-]+\.html|(?:photos\/)?[\w-]+\.webp|favicon\.png|robots\.txt|sitemap\.xml)$/.test(
@@ -66,7 +66,7 @@ for (const file of htmlFiles) {
     const expected = origin + base + '/' + file.replace(/index\.html$/, '')
     if (
       !html.includes('rel="canonical" href="' + expected + '"') ||
-      /id="(?:demo-stay|review|direct|calendar)"|Beispiel testen|pages-demo/.test(html)
+      /id="(?:demo-stay|review|direct)"|Beispiel testen|pages-demo/.test(html)
     )
       throw Error('Missing preview metadata: ' + file)
   }

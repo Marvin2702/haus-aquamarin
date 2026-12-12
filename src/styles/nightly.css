@@ -1,0 +1,286 @@
+/* A rate belongs to the night starting on each date. Keep the two lines together. */
+#calendar {
+  width: min(100%, 40rem);
+}
+#calendar > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: fit-content;
+}
+#calendar > summary::-webkit-details-marker {
+  display: none;
+}
+#calendar[open] > summary svg:last-child {
+  transform: rotate(180deg);
+}
+.night-view {
+  background: white;
+  color: var(--ink);
+  padding: clamp(7px, 2vw, 20px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.night-controls {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px;
+}
+.night-controls label {
+  display: grid;
+  place-items: center;
+  font-weight: 740;
+  min-width: 0;
+}
+#calendar .night-controls input {
+  text-align: center;
+  background: transparent;
+  font-weight: 650;
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--ink);
+  width: 100%;
+  max-width: 13rem;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  border: none;
+}
+
+#calendar .night-controls label {
+  position: relative;
+  min-height: 44px;
+  text-align: center;
+}
+#calendar.native-month .night-controls label {
+  border-radius: 8px;
+  cursor: pointer;
+}
+#calendar.native-month .night-controls label:focus-within {
+  outline: 2px solid var(--sea);
+}
+#calendar.native-month .night-controls input {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  opacity: 0;
+  margin-inline: auto;
+  max-width: 100%;
+}
+#calendar.native-month .night-controls label::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  left: 45%;
+  width: 10%;
+  height: 2px;
+  background: var(--line);
+}
+#calendar .night-controls [data-night-title] {
+  display: inline-block;
+}
+#calendar [data-rates] > .under {
+  display: block;
+  margin: 0.75rem auto;
+}
+
+.night-controls input:focus-visible {
+  outline: 2px solid var(--sea);
+}
+.night-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 3px;
+  text-align: center;
+  margin-top: 0.75rem;
+}
+.night-grid b {
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--muted);
+  padding-block: 4px;
+}
+#calendar .day,
+.priced-picker .month-days button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  line-height: 1.15;
+  gap: 2px;
+  min-height: 50px;
+  padding: 3px 0;
+  border-radius: 12px;
+  font-weight: 720;
+  font-size: 0.98rem;
+  font-variant-numeric: tabular-nums;
+}
+#calendar .day {
+  min-height: 56px;
+  border: none;
+  background: #edf6f5;
+}
+.night-note,
+#calendar [data-basis],
+#calendar [role='status'] {
+  font-size: 0.81rem;
+  margin: 0;
+  line-height: 1.42;
+  color: var(--muted);
+  text-align: center;
+}
+#calendar [role='status']:not(:empty) {
+  margin-top: 5px;
+}
+.night-note .night-source:not(:empty) {
+  display: block;
+}
+.night-notice {
+  min-height: 1.42em;
+  font-weight: 740;
+  color: var(--sea);
+}
+.priced-picker .month-days {
+  --day-size: 50px;
+}
+.priced-picker .month-days button span {
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+  display: block;
+}
+.priced-picker .month-days button[aria-current='date'] span {
+  box-shadow: none;
+}
+.priced-picker .month-days button[aria-current='date'] {
+  box-shadow: inset 0 0 0 1px var(--sea);
+}
+.priced-picker .month-days button[aria-pressed='true'] span,
+.priced-picker .month-days .preview-day span,
+.priced-picker .month-days button:enabled:hover span {
+  background: transparent;
+  color: inherit;
+}
+#calendar .day small,
+.priced-picker .month-days button small {
+  display: block;
+  font-size: clamp(0.75rem, 3.2vw, 0.83rem);
+  font-weight: 680;
+  color: var(--sea);
+  letter-spacing: -0.02em;
+  min-width: 0;
+  max-width: 100%;
+}
+.priced-picker .month-days [data-rate='unknown'] small,
+#calendar [data-rate='unknown'] small {
+  color: var(--muted);
+}
+#calendar .day[data-rate='closed'],
+.priced-picker .month-days [aria-disabled='true'] {
+  background: #f0f0ef;
+  color: #646d71;
+  cursor: not-allowed;
+}
+#calendar .day[data-rate='closed'] small,
+.priced-picker .month-days [data-rate='closed'] small {
+  color: inherit;
+}
+#calendar .day:disabled,
+.priced-picker .month-days button:disabled {
+  color: var(--muted);
+  background: transparent;
+  opacity: 0.65;
+  cursor: default;
+}
+#calendar .day:disabled small,
+.priced-picker .month-days button:disabled small {
+  color: inherit;
+}
+
+.priced-picker .month-days button:enabled:not([aria-disabled='true']):hover {
+  background: #dceeea;
+  color: var(--ink);
+}
+#calendar .day:not(:disabled):is(:hover, :focus-visible),
+.priced-picker
+  .month-days
+  button:enabled:not([aria-disabled='true']):is([aria-pressed='true'], .preview-day) {
+  color: white;
+  background: var(--sea);
+}
+#calendar .day:not(:disabled):is(:hover, :focus-visible) small,
+.priced-picker
+  .month-days
+  button:enabled:not([aria-disabled='true']):is([aria-pressed='true'], .preview-day)
+  small {
+  color: inherit;
+}
+@media (max-width: 380px) {
+  .night-grid {
+    gap: 2px;
+  }
+  #calendar .day,
+  .priced-picker .month-days button {
+    border-radius: 8px;
+  }
+  #calendar .day small {
+    font-size: clamp(11px, 3.5vw, 12px);
+  }
+}
+@media (max-height: 700px) {
+  .priced-picker .month-days {
+    --day-size: 44px;
+  }
+  .priced-picker .month-days button {
+    min-height: 44px;
+  }
+  .priced-picker .range-pair {
+    margin-block: 3px;
+  }
+  .priced-picker .range-pair button {
+    padding-block: 4px;
+  }
+  .priced-picker .night-note {
+    font-size: 0.77rem;
+  }
+}
+
+@media (max-height: 630px) {
+  #date-picker.priced-picker {
+    padding-block: 5px max(5px, env(safe-area-inset-bottom));
+  }
+  .priced-picker .month-days {
+    grid-template-rows: auto repeat(5, minmax(var(--day-size), auto));
+  }
+  .priced-picker .date-month h3 {
+    min-height: 44px;
+  }
+  .priced-picker .range-foot {
+    margin-top: 4px;
+  }
+  .priced-picker .month-days .weekday {
+    line-height: 1.75;
+  }
+}
+
+@container site (width < 18rem) {
+  #date-picker.priced-picker .range-pair {
+    grid-template-columns: 1fr;
+  }
+  .priced-picker .range-pair button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .priced-picker .range-pair svg {
+    display: none;
+  }
+  .priced-picker .month-days button small,
+  #calendar .day small {
+    font-size: clamp(12px, 4vw, 0.8rem);
+  }
+}

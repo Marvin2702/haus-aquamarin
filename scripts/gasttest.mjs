@@ -78,7 +78,7 @@ async function walk(width) {
   }
   const toOverview = async (loc) => {
     // Deliberately target only the navigation link, never the final action.
-    const next = loc.getByRole('link', { name: 'Zur Reiseübersicht', exact: true })
+    const next = loc.getByRole('link', { name: 'Jetzt buchen', exact: true })
     if (width === 320) {
       await tabTo(next)
       await key('Enter')
@@ -155,7 +155,7 @@ async function walk(width) {
     await page.getByText('1 / 7 · Verfügbar', { exact: true }).waitFor()
     await shot('alternative')
     assert.match(await text(status), /27.12.2026.*30.12.2026.*2 Gäste · 1 Hund/s)
-    await card('Türkis').getByRole('link', { name: 'Zur Reiseübersicht', exact: true }).tap()
+    await card('Türkis').getByRole('link', { name: 'Jetzt buchen', exact: true }).tap()
     await heading('Deine Reise').waitFor()
     await shot('tuerkis')
     console.log(width, await text(main))
@@ -172,7 +172,7 @@ async function walk(width) {
     await center(status)
     await shot('bernstein-status')
     console.log(width, await text(status))
-    assert.match(await text(status), /Bernstein.*nicht direkt buchbar/)
+    assert.match(await text(status), /Bernstein.*Mindestaufenthalt.*5 Nächte/)
     await status.getByRole('link', { name: 'Wohnungen vergleichen' }).tap()
     await page.getByText('4 / 7 · Verfügbar', { exact: true }).waitFor()
     await shot('zurueck')

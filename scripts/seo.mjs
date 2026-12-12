@@ -39,6 +39,7 @@ const paths = [
   'wohnungen',
   'kontakt',
   'reisefuehrer',
+  'ueber-mich',
   'anreise',
   'langzeit',
   'faq',
@@ -218,7 +219,7 @@ try {
           .every((src) => src.startsWith('/photos/' + slug + '-')),
         url + ' shows a different apartment',
       )
-    if (unit || !path) check(doc.schemas.length === 1, url + ' missing or repeated JSON-LD')
+    check(doc.schemas.length === (path === 'buchung' ? 0 : 1), url + ' missing or repeated JSON-LD')
     for (const block of doc.schemas) {
       let schema
       try {
@@ -228,7 +229,39 @@ try {
         continue
       }
       report.schemas++
-      if (!unit && path) continue
+      check(
+        schema?.url === canonical && schema?.description === doc.description[0],
+        url + ' mismatched structured description',
+      )
+      if (!unit && path) {
+        check(
+          schema.inLanguage === lang && schema.isPartOf?.url === domain + '/',
+          url + ' webpage language or parent',
+        )
+        if (path === 'ueber-mich')
+          check(
+            schema['@type'] === 'AboutPage' &&
+              schema.mainEntity?.['@type'] === 'Person' &&
+              schema.mainEntity.name.includes('Iris'),
+            url + ' host',
+          )
+        if (path === 'wohnungen')
+          check(
+            schema.mainEntity?.itemListElement?.length === Object.keys(units).length,
+            url + ' incomplete apartments',
+          )
+        continue
+      }
+      check(
+        schema.mainEntityOfPage?.inLanguage === lang && schema.petsAllowed === true,
+        url + ' language or pets',
+      )
+      if (unit)
+        check(
+          schema.containedInPlace?.['@id'] === domain + '/#haus-aquamarin' && schema.photo?.length > 0,
+          url + ' missing house or photos',
+        )
+      else check(schema.containsPlace?.length === Object.keys(units).length, url + ' missing units')
       check(
         schema?.['@context'] === 'https://schema.org' &&
           schema?.['@type'] === (unit ? 'Apartment' : 'LodgingBusiness') &&
@@ -282,6 +315,12 @@ try {
     report.images++
   })
 
+  const historicProfile = await get('/ueber-mich')
+  check(
+    historicProfile.status === 200 &&
+      (await historicProfile.text()).includes('rel="canonical" href="' + domain + '/ueber-mich/"'),
+    'Former profile must open the canonical host page',
+  )
   for (const slug of Object.keys(units)) {
     check(redirects['/' + slug] === '/wohnungen/' + slug + '/', 'Missing historic apartment: ' + slug)
     check(
@@ -290,7 +329,7 @@ try {
     )
   }
   check(
-    redirects['/ueber-mich'] === '/kontakt/' && redirects['/apartments'] === '/wohnungen/',
+    !redirects['/ueber-mich'] && redirects['/apartments'] === '/wohnungen/',
     'Missing historic directory or contact page',
   )
   await batches(Object.entries(redirects), async ([path, expected]) => {

@@ -1,4 +1,6 @@
 ---
+import manropeLicence from '../styles/fonts/manrope-LICENSE.txt?raw'
+import sourceLicence from '../styles/fonts/source-sans-3-LICENSE.txt?raw'
 import { homes } from '../data/homes'
 import { country, infoLabels as labels, infoMeta, sections, walkTitle, walkNote } from '../data/info'
 import { asset, url, staging } from '../lib/routes'
@@ -17,6 +19,7 @@ const { lang, page } = Astro.props
 const meta = infoMeta[page]
 const items = sections[page]
 const guide = page === 'guide'
+const about = page === 'about'
 const faq = page === 'faq'
 const arrival = page === 'arrival'
 const longstay = page === 'longstay'
@@ -30,14 +33,29 @@ const lounge = homes.find((h) => h.slug === 'saphir')?.photos[0]
 ---
 
 <article class:list={['wrap', 'ha-info', 'ha-info-' + page, { 'ha-info-narrow': legal || faq }]}>
-  <div class:list={['ha-info-top', { 'ha-info-split': arrival || longstay }]}>
+  <div class:list={['ha-info-top', { 'ha-info-split': arrival || longstay || about }]}>
     <div>
-      <p class="eyebrow">{guide ? labels.guide[lang] : 'Haus Aquamarin'} · Büsum</p>
-      <h1>{meta.title[lang]}</h1>
+      <p class="eyebrow">
+        {guide ? labels.guide[lang] : about ? labels.host[lang] : 'Haus Aquamarin'} · Büsum
+      </p>
+      <h1>{about ? labels.hello[lang] : meta.title[lang]}</h1>
       {page !== 'legal' && (
         <p class="ha-info-intro">
-          {guide ? travel.lead[lang].replace('{n}', String(places.length)) : meta.description[lang]}
+          {guide
+            ? travel.lead[lang].replace('{n}', String(places.length))
+            : about
+              ? labels.introduction[lang]
+              : meta.description[lang]}
         </p>
+      )}
+      {about && (
+        <>
+          <p>{labels.invitation[lang]}</p>
+          <a class="btn" href={url(lang, 'contact')}>
+            {labels.personalContact[lang]}
+            <Icon name="right" />
+          </a>
+        </>
       )}
       {legal && (
         <p class="ha-info-date">
@@ -47,6 +65,15 @@ const lounge = homes.find((h) => h.slug === 'saphir')?.photos[0]
         </p>
       )}
     </div>
+    {about && (
+      <img
+        src={asset('/iris.webp')}
+        width="640"
+        height="640"
+        fetchpriority="high"
+        alt={labels.irisPhoto[lang]}
+      />
+    )}
     {arrival && (
       <img
         class="ha-info-side"
@@ -204,17 +231,59 @@ const lounge = homes.find((h) => h.slug === 'saphir')?.photos[0]
       </dl>
     </section>
   )}
+  {page === 'legal' && (
+    <details>
+      <summary>{labels.fontLicences[lang]} · Manrope &amp; Source Sans 3</summary>
+      <h3>Manrope</h3>
+      <pre lang="en">{manropeLicence}</pre>
+      <h3>Source Sans 3</h3>
+      <pre lang="en">{sourceLicence}</pre>
+    </details>
+  )}
   {page !== 'privacy' && page !== 'legal' && (
     <div class="ha-info-action">
+      {about && (
+        <p>
+          {labels.signature[lang]}
+          <strong>
+            Iris <span aria-hidden="true">♥</span>
+          </strong>
+        </p>
+      )}
       {guide || arrival ? (
         <a class="btn" href={url(lang, 'apartments')}>
           {labels.homes[lang]} <Icon name="right" />
         </a>
       ) : (
         <a class="btn" href={url(lang, 'contact')}>
-          {longstay ? labels.longstay[lang] : labels.contact[lang]} <Icon name="right" />
+          {longstay ? labels.longstay[lang] : about ? labels.personalContact[lang] : labels.contact[lang]}{' '}
+          <Icon name="right" />
         </a>
       )}
     </div>
   )}
 </article>
+
+<script>
+  import type { Lang } from '../lib/contract'
+  import { url } from '../lib/routes'
+  // Old house links led to sections on Iris' combined profile and contact page.
+  if (document.querySelector('.ha-info-about')) {
+    const destinations = {
+      kontakt: 'contact',
+      agb: 'terms',
+      agbundbuchungsbedingungen: 'terms',
+      datenschutzerklaerung: 'privacy',
+      impressum: 'legal',
+    } as const
+    function followOldSection() {
+      const key = location.hash.slice(1).toLowerCase()
+      if (Object.hasOwn(destinations, key)) {
+        const lang = document.documentElement.lang as Lang
+        location.replace(url(lang, destinations[key as keyof typeof destinations]))
+      }
+    }
+    followOldSection()
+    window.addEventListener('hashchange', followOldSection)
+  }
+</script>

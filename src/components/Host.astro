@@ -2,6 +2,7 @@
 import { asset, url } from '../lib/routes'
 import type { Lang } from '../lib/contract'
 import { strings } from '../lib/strings'
+import { infoLabels } from '../data/info'
 import GuestReviews from './GuestReviews.astro'
 import Icon from './Icon.astro'
 interface Props {
@@ -9,32 +10,24 @@ interface Props {
 }
 const { lang } = Astro.props
 const t = strings(lang)
-const [title, copy, more, heading, tip] = {
+const [copy, heading, tip] = {
   de: [
-    'Moin, ich bin Iris.',
-    'Das ist Mia, meine Hündin. Wenn du wissen möchtest, welche Treppe dein Hund schafft oder wo noch ein Babybett hinpasst, frag mich einfach. Ich kenne jede der sieben Wohnungen.',
-    'Schreib mir',
+    'Und die kleine Nase hier gehört meiner Hündin Mia. Du überlegst, welche Treppe dein Hund schafft oder wo ein Babybett hinpasst? Frag mich gern, ich kenne jede meiner sieben Wohnungen.',
     'Vom Haus bis ans Wasser',
     'Einmal über den Deich und du bist an der Familienlagune. Zum Zugang sind es etwa 400 Meter. Zum Hundestrand Nord läufst du vom Haus ungefähr zwölf Minuten.',
   ],
   en: [
-    'Hello, I’m Iris.',
     'And this is my dog Mia. Wondering which stairs your dog could manage or where a cot would fit? I know all seven apartments and I’m happy to help.',
-    'Get in touch',
     'From your door to the water',
     'Cross the dyke to reach the family lagoon. The entrance is about 400 metres from the house. The northern dog beach is around twelve minutes away on foot.',
   ],
   nl: [
-    'Hoi, ik ben Iris.',
     'En dit is mijn hond Mia. Vraag je je af welke trap je hond aankan of waar een babybedje past? Ik ken alle zeven appartementen en help je graag.',
-    'Stuur me een bericht',
     'Van huis naar het water',
     'Steek de dijk over en je bent bij de familielagune. De ingang ligt op ongeveer 400 meter. Naar het noordelijke hondenstrand loop je in zo’n twaalf minuten.',
   ],
   da: [
-    'Hej, jeg hedder Iris.',
     'Og det her er min hund Mia. Er du i tvivl om, hvilken trappe din hund kan klare, eller hvor der er plads til en barneseng? Jeg kender alle syv lejligheder og hjælper dig gerne.',
-    'Skriv til mig',
     'Fra huset til vandet',
     'På den anden side af diget ligger familielagunen. Der er ca. 400 meter til indgangen og omkring tolv minutters gang fra huset til den nordlige hundestrand.',
   ],
@@ -43,14 +36,20 @@ const [title, copy, more, heading, tip] = {
 
 <section class="host">
   <div class="wrap feature">
-    <img src={asset('/iris.webp')} alt="Iris & Mia" width="640" height="640" loading="lazy" />
+    <img src={asset('/iris.webp')} alt={infoLabels.irisPhoto[lang]} width="640" height="640" loading="lazy" />
     <div>
-      <p class="eyebrow">Haus Aquamarin · Büsum</p>
-      <h2>{title}</h2>
+      <p class="eyebrow">{infoLabels.host[lang]}</p>
+      <h2>{infoLabels.hello[lang]}</h2>
       <p>{copy}</p>
-      <a href={url(lang, 'contact')} class="under">
-        {more} <Icon name="right" size={18} />
-      </a>
+      <div class="host-actions">
+        <a href={url(lang, 'about')} class="btn">
+          {t.about}
+          <Icon name="right" size={18} />
+        </a>
+        <a href={url(lang, 'contact')} class="under">
+          {infoLabels.personalContact[lang]}
+        </a>
+      </div>
     </div>
   </div>
 </section>

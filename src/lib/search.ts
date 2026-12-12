@@ -1,3 +1,5 @@
+import { installNightCalendar } from './nightly'
+import { estimate, rateCopy, priceStamp } from './rates'
 import { installDatePicker } from './date-picker'
 import { limits, units, type Result, type Search, type Slug, type Trip, type Source } from './contract'
 import { url, staging, pages, direct } from './routes'
@@ -188,7 +190,7 @@ installDatePicker(form, from, to, today, (arrival, departure) => {
   to.value = departure
   sync()
   persist(values())
-  if (arrival && departure) void run(false, true)
+  if (arrival && departure) void run(Boolean(slug), true)
 })
 form.onsubmit = (e) => {
   e.preventDefault()
@@ -290,9 +292,9 @@ function card(node: HTMLElement, x: Result, r: Trip, id: number, source: Source)
     fifth.append(button(t.compare5, () => void suggest(r, id, source, x)))
     box.append(fifth)
   }
-  if (slug) box.append(button(t.extras, () => get('#options').click()))
+  box.append(extrasLink())
   const review = staging || (direct && source === 'live' && p.total !== null)
-  const go = link(review ? t.review : t.inquire, url(lang, review ? 'checkout' : 'contact'), 'btn')
+  const go = link(labels.book, url(lang, review ? 'checkout' : 'contact'), 'btn')
   go.onclick = (e) => {
     if (!save('selection', { slug: x.slug, trip: r, price: p, source })) {
       e.preventDefault()
@@ -304,54 +306,148 @@ function card(node: HTMLElement, x: Result, r: Trip, id: number, source: Source)
     event('select')
   }
   box.append(go)
+  if (!review) box.append(el('small', labels.draft, 'rate-disclaimer'))
 }
-function showEnquiries(r: Trip) {
-  const [book, note] = {
-    de: [
-      'Zur Buchungsseite ↗',
-      'Für Live-Preise den Zeitraum dort erneut wählen. Für eine Anfrage übernehmen wir deine Angaben.',
-    ],
-    en: [
-      'Open booking site ↗',
-      'Select your dates again there to see live prices. Enquiries keep your travel details.',
-    ],
-    nl: [
-      'Naar de boekingssite ↗',
-      'Kies daar opnieuw je reisdata voor actuele prijzen. Bij een aanvraag nemen we je gegevens over.',
-    ],
-    da: [
-      'Åbn booking ↗',
-      'Vælg datoerne igen dér for at se aktuelle priser. Ved forespørgsler følger rejsedata med.',
-    ],
-  }[lang]
+const labels = rateCopy(lang)
+function focusResults() {
+  results.focus({ preventScroll: true })
+  results.scrollIntoView({
+    block: 'start',
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  })
+}
+function changeDates() {
+  form.scrollIntoView({ block: 'center', behavior: 'instant' })
+  get<HTMLButtonElement>('[data-open-date=arrival]', form).click()
+}
+function extrasLink() {
+  const trigger = button(t.extras, () => {}, 'under extras-shortcut')
+  trigger.dataset.openExtras = ''
+  return trigger
+}
+function compareOverview(r: Trip, hasDates: boolean) {
+  if (slug || !pages) return
+  const panel = el('section', '', 'compare-table')
+  panel.setAttribute('aria-label', t.comparison)
+  const heading = el('div', '', 'compare-title')
+  heading.append(el('h2', t.comparison), link(t.view, '#wohnungen'))
+  panel.append(heading)
+  const groupSize = r.adults + r.teens + r.children
+  if (!cards.some((card) => units[card.dataset.slug as Slug].capacity >= groupSize)) return
+  for (const node of cards) {
+    const key = node.dataset.slug as Slug
+    const u = units[key]
+    if (u.capacity < groupSize) continue
+    const quote = hasDates ? estimate(key, r) : null
+    const row = button(
+      '',
+      () => {
+        node.tabIndex = -1
+        node.focus({ preventScroll: true })
+        node.scrollIntoView({
+          block: 'start',
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        })
+      },
+      'compare-row',
+    )
+    row.dataset.compareUnit = key
+    const img = document.createElement('img')
+    img.src = get<HTMLImageElement>('.photo img', node).src
+    img.alt = ''
+    img.width = 66
+    img.height = 50
+    const name = el('span')
+    const facts = Array.from(node.querySelectorAll('.facts li'), (n) =>
+      n.textContent?.trim().replace(/\s+/g, ' '),
+    )
+    const floor = get('.tile-features .outdoor', node).dataset.floor
+    name.append(el('strong', u.name), el('small', [facts[0], facts[1], floor].filter(Boolean).join(' · ')))
+    const price = el('span', '', 'compare-price')
+    const amount = quote
+      ? money(quote.total ?? quote.stay)
+      : hasDates
+        ? t.request
+        : get('[data-start-rate] strong', node).textContent!
+    price.append(el('strong', amount))
+    if (quote) price.append(el('small', quote.total == null ? t.plus : t.incl))
+    else if (!hasDates) price.append(el('small', labels.basis))
+    const arrow = el('span', '↓', 'compare-arrow')
+    arrow.setAttribute('aria-hidden', 'true')
+    row.append(img, name, price, arrow)
+    panel.append(row)
+  }
+  panel.append(
+    el(
+      'small',
+      (hasDates ? labels.estimate + ' · ' : labels.terms + ' ') + labels.stamp + ' ' + priceStamp(lang),
+    ),
+  )
+  alt.replaceChildren(panel)
+}
+function showEnquiries(r: Trip, hasDates = true) {
   const fits = (node: HTMLElement) =>
     units[node.dataset.slug as Slug].capacity >= r.adults + r.teens + r.children
   const matching = cards.filter(fits)
-  const bookLink = link(book, 'https://www.nordsee-buesum-fewo.de/')
-  report.classList.add('external-booking')
-  report.replaceChildren(
-    el('strong', range(r) + ' · ' + group(r)),
-    el('span', matching.length ? note : t.capacity, 'fine'),
-    matching.length ? bookLink : link(t.contact, url(lang, 'contact')),
+  const summary = el(
+    'strong',
+    slug ? units[slug].name : labels.show + ' · ' + matching.length + ' / ' + cards.length,
   )
+  summary.dataset.compared = ''
+  report.replaceChildren(
+    summary,
+    el('span', hasDates ? range(r) + ' · ' + group(r) : group(r)),
+    button(hasDates ? labels.change : labels.dates, changeDates),
+    el('span', matching.length ? labels.ask : t.capacity, 'fine'),
+  )
+  if (slug) report.append(link(t.comparison, url(lang, 'apartments') + '#results'))
   for (const node of [...matching, ...cards.filter((n) => !fits(n))]) {
     if (!slug) node.parentElement!.append(node)
+    const key = node.dataset.slug as Slug
     const box = get('[data-price]', node)
     if (!fits(node)) {
       node.dataset.status = 'capacity'
-      box.append(el('p', t.capacity, 'notice'))
+      box.append(
+        el('p', t.capacity, 'notice'),
+        button(t.change, () => get('#group').click()),
+      )
       continue
     }
-    const request = link(t.inquire, url(lang, 'contact'), 'btn')
+    if (!hasDates) continue
+    node.dataset.status = 'request'
+    const price = estimate(key, r)
+    if (price) {
+      const summary = node.querySelector('[data-summary]') ?? box
+      const amount = sum(price)
+      amount.dataset.estimate = ''
+      summary.append(el('p', labels.estimate, 'price-kind'), amount)
+      const details = el('details')
+      details.append(
+        el('summary', t.breakdown),
+        lines(price, r),
+        el('p', labels.stamp + ' ' + priceStamp(lang), 'fine'),
+      )
+      box.append(details)
+    } else box.append(el('p', labels.noQuote, 'fine'))
+    const request = link(labels.book, url(lang, 'contact'), 'btn')
+    request.setAttribute('aria-label', labels.book + ' · ' + units[key].name)
     request.onclick = (e) => {
-      if (!save('selection', { slug: node.dataset.slug, trip: r })) {
+      if (!save('selection', { slug: key, trip: r })) {
         e.preventDefault()
         box.replaceChildren(el('p', t.saveError, 'notice'), link(t.contact, url(lang, 'contact')))
       }
     }
-    box.append(request)
+    box.append(extrasLink(), request, el('small', labels.draft, 'rate-disclaimer'))
   }
 }
+form.addEventListener('compare', () => {
+  reset()
+  const r = values()
+  persist(r)
+  showEnquiries(r, false)
+  compareOverview(r, false)
+  focusResults()
+})
 async function run(interactive: boolean, userAction = interactive) {
   reset()
   const r = values()
@@ -361,13 +457,14 @@ async function run(interactive: boolean, userAction = interactive) {
   }
   persist(r)
   const id = seq
-  if (interactive) {
-    results.focus({ preventScroll: true })
-    if (slug || form.getBoundingClientRect().bottom < 0) results.scrollIntoView({ block: 'start' })
-  }
+  if (interactive && !pages) focusResults()
   document.body.classList.toggle('with-dogs', r.dogs > 0)
   if (pages) {
     showEnquiries(r)
+    if (interactive) {
+      compareOverview(r, true)
+      focusResults()
+    }
     return
   }
   controller = new AbortController()
@@ -397,10 +494,7 @@ async function run(interactive: boolean, userAction = interactive) {
       el('strong', title),
       el('span', range(r) + ' · ' + group(r)),
       ...(direct && source === 'live' ? [] : [el('span', t[source], 'fine')]),
-      button(t.change, () => {
-        form.scrollIntoView({ block: 'center' })
-        from.focus({ preventScroll: true })
-      }),
+      button(t.change, changeDates),
     )
     if (slug && !available.length) report.append(link(t.comparison, url(lang, 'apartments') + '#results'))
     for (const x of shown.sort((a, b) => order(a) - order(b))) {
@@ -435,73 +529,22 @@ document.querySelectorAll<HTMLElement>('[data-layout]').forEach(
     }),
 )
 visible()
+if (slug && location.hash === '#buchen-' + slug && !from.value) requestAnimationFrame(changeDates)
 window.addEventListener('pageshow', (e) => {
-  if (e.persisted) {
+  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+  if (!e.persisted && nav?.type !== 'back_forward') return
+  // Form history is restored after pageshow. Reconcile from the current travel party,
+  // including changes in the checkout, only after the browser has finished restoring.
+  setTimeout(() => {
     current = read<Trip>('trip')
-    visible()
-  }
+    if (
+      current &&
+      Object.keys(current).some((key) => String(current![key as keyof Trip]) !== field(key)?.value)
+    ) {
+      reset()
+      visible()
+    } else if (e.persisted && current?.arrival && current.departure) void run(false)
+  }, 0)
 })
 const calendar = get<HTMLDetailsElement>('#calendar')
-if (calendar) {
-  const month = get<HTMLInputElement>('input', calendar),
-    out = get('[role=status]', calendar)
-  let version = 0
-  async function loadMonth(value: string) {
-    const resp = await fetch('/api/calendar?apartment=saphir&month=' + encodeURIComponent(value))
-    if (!resp.ok) throw Error()
-    return resp.json()
-  }
-  let loading = ''
-  async function show() {
-    if (!/^\d{4}-(0[1-9]|1[012])$/.test(month.value)) {
-      ++version
-      loading = ''
-      out.replaceChildren()
-      return
-    }
-    if (loading === month.value) return
-    loading = month.value
-    const token = ++version
-    out.textContent = t.checking
-    try {
-      const cal = await loadMonth(month.value)
-      if (token !== version) return
-      out.replaceChildren(el('p', t[cal.source as Source]))
-      const grid = el('div', '', 'days')
-      for (const d of cal.days) {
-        const available = d.availability === 'available' && d.priceCents != null
-        const b = button(
-          date(d.date) +
-            ' · ' +
-            (available ? money(d.priceCents) : '—') +
-            (d.minimumNights ? ' · ' + t.minimum + ' ' + d.minimumNights : ''),
-          () => {
-            from.value = d.date
-            from.dispatchEvent(new Event('input'))
-            to.focus()
-          },
-          'day',
-        )
-        b.disabled = !available || (cal.source === 'live' && d.date < today)
-        grid.append(b)
-      }
-      out.append(grid)
-    } catch {
-      if (token === version) {
-        loading = ''
-        out.textContent = t.error
-      }
-    }
-  }
-  function openCalendar() {
-    // toggle is asynchronous and may arrive after the visitor picked a month.
-    month.value ||= (from.value || today).slice(0, 7)
-    void show()
-  }
-  calendar.ontoggle = () => {
-    if (calendar.open) openCalendar()
-  }
-  // The native details element can be opened before this module finishes loading.
-  if (calendar.open) openCalendar()
-  month.oninput = month.onchange = () => void show()
-}
+if (calendar && slug) installNightCalendar(calendar, slug, form, from, today)

@@ -1,0 +1,167 @@
+/* Colours and two self-hosted typefaces from Iris' house style.
+   The full font licences are available in the legal notice. */
+@font-face {
+  font-family: Manrope;
+  src: url('./fonts/manrope.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('./fonts/source-sans-3.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+:root {
+  --navy: #1e375a;
+  --green: #43b5ae;
+  --aqua: #eef8f7;
+  --sand: #faf7f1;
+  --gold: #c9a24b;
+  --white: #fff;
+  --ink: var(--navy);
+  --paper: var(--white);
+  /* Sea green is a surface colour. Use a darker teal for small text on white. */
+  --sea: #006963;
+  --muted: #465e73;
+  --line: #1e375a26;
+  --shadow: 0 8px 32px #1e375a14;
+  --heading: Manrope, Arial, sans-serif;
+  --sans: 'Source Sans 3', Arial, sans-serif;
+  --serif: var(--heading);
+}
+body .apartment-tile .tile-title h3,
+body #range-title {
+  font-weight: 700;
+}
+body .host {
+  background: var(--aqua);
+}
+body .host-actions {
+  display: flex;
+  gap: 0 1.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+body .mast,
+body .btn,
+body .eyebrow,
+body .headline a,
+body .tile-link,
+body .travel-tabs,
+body .travel-filters {
+  font-family: var(--heading);
+}
+body footer {
+  background: var(--green);
+  color: var(--navy);
+}
+body footer a {
+  color: var(--ink);
+  font-weight: 600;
+}
+body footer small {
+  border-color: #1e375a52;
+}
+body footer strong {
+  font-weight: 800;
+  font-size: 1.3rem;
+}
+body .headline .eyebrow::before,
+body .feature .eyebrow::before,
+body .ha-info-top .eyebrow::before {
+  content: '';
+  display: inline-block;
+  flex: 0 0 26px;
+  height: 2px;
+  background: var(--green);
+}
+html[lang] body main .hero h1 {
+  font-weight: 800;
+  line-height: 1.08;
+  font-size: clamp(2.2rem, 4.3vw, 3.375rem);
+}
+body main .hero h1 + p {
+  font-size: 1.125rem;
+  line-height: 1.55;
+  max-width: 46ch;
+}
+body main .hero:after {
+  background:
+    linear-gradient(90deg, #1e375af0, #1e375aae 43%, #1e375a18 82%),
+    linear-gradient(0deg, #1e375a66, transparent 58%);
+}
+body .finder .bar {
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+body .finder .bar :is(.date-trigger, .field) b {
+  color: var(--ink);
+  font-weight: 600;
+}
+body .finder .bar .date-field:focus-within .date-trigger,
+body .finder .bar .date-trigger.editing,
+body .finder .bar .field:focus-visible,
+body .range-pair button[aria-pressed='true'] {
+  background: var(--aqua);
+  color: var(--navy);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+body .extra-tick {
+  background: var(--green);
+  color: var(--navy);
+}
+body #report:not(:empty),
+body #review .sum,
+body .switch button[aria-pressed='true'],
+body .ha-info .ha-info-walks {
+  background: var(--aqua);
+  color: var(--navy);
+}
+body .travel-filters [aria-pressed='true'],
+body .travel-tabs [data-count],
+body .travel-save[aria-pressed='true'] {
+  background: var(--green);
+  color: var(--navy);
+  border-color: var(--green);
+}
+body .travel-filters [aria-pressed='true'] .travel-symbol {
+  color: currentColor;
+}
+body .travel-pin[data-cluster]:not([aria-current]) {
+  background: var(--navy);
+}
+body .travel-pin[aria-current] {
+  background: var(--green);
+  color: var(--navy);
+  box-shadow:
+    0 0 0 5px #1e375a40,
+    0 2px 6px #1e375a44;
+}
+body .travel-pin.travel-house {
+  border-color: var(--gold);
+}
+@container site (width < 51rem) {
+  body main .hero:after {
+    background: linear-gradient(90deg, #1e375ae0, #1e375a73), linear-gradient(0deg, #1e375a9c, transparent);
+  }
+  html[lang] body main .hero h1 {
+    font-size: min(9.2vw, 2.85rem);
+  }
+  html[lang='nl'] body main .hero h1 {
+    font-size: min(7.5vw, 2.85rem);
+  }
+  body main .hero h1 + p {
+    font-size: 1rem;
+    line-height: 1.4;
+    max-width: 39ch;
+  }
+}
+@container site (width < 22rem) {
+  html[lang] body main .hero h1 {
+    font-size: min(8.7vw, 2.1rem);
+  }
+  html[lang='nl'] body main .hero h1 {
+    font-size: min(7vw, 2.1rem);
+  }
+}

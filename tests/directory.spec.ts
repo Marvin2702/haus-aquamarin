@@ -62,7 +62,7 @@ test('A delayed calendar toggle never resets a month already chosen by the guest
     field.dispatchEvent(new Event('input', { bubbles: true }))
     field.dispatchEvent(new Event('change', { bubbles: true }))
   })
-  await expect(calendar.locator('.day').filter({ hasText: '15.03.2027' })).toContainText('120,00')
+  await expect(calendar.locator('[data-day="2027-03-15"]')).toHaveAccessibleName(/15\.03\.2027.*120,00/)
   await expect(calendar.locator('input')).toHaveValue('2027-03')
   await calendar.locator('summary').click()
   await calendar.locator('summary').click()

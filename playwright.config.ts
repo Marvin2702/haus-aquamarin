@@ -18,7 +18,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: browsers.map((name, i) => ({ name, use: { browserName: name, baseURL: address(i) } })),
-  webServer: browsers.map((name, i) => ({
+  // Only the double-submit test commits to a fixture calendar. Keep its writes out of read-only specs.
+  webServer: [...browsers, 'orders'].map((name, i) => ({
     command: 'node dist/server/entry.mjs',
     url: address(i),
     timeout: 30000,

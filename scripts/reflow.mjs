@@ -131,10 +131,12 @@ try {
       for (const slug of slugs) {
         await go('wohnungen/' + slug + '/')
         await p.waitForSelector('.unit .sum')
-        if (slug === 'saphir') {
-          await p.click('#calendar summary')
-          await p.waitForSelector('.days')
-        }
+        await p.click('#calendar summary')
+        await p.waitForSelector('.night-grid .day')
+        await p.click('[data-open-date=arrival]')
+        await p.waitForSelector('#date-picker [data-rate]')
+        await inspect(p, 'picker-' + slug, lang)
+        await p.keyboard.press('Escape')
         await inspect(p, 'detail-' + slug, lang)
       }
       await p.click('.gallery .all')
@@ -145,6 +147,8 @@ try {
       await inspect(p, 'checkout', lang)
       await go('kontakt/')
       await inspect(p, 'contact', lang)
+      await go('ueber-mich/')
+      await inspect(p, 'about', lang)
       await c.close()
     }),
   )

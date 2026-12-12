@@ -18,6 +18,7 @@ import {
   event,
 } from './browser'
 import { url, direct } from './routes'
+import { checkoutExtras, storeQuote } from './checkout-extras'
 
 type Outcome = {
   id: string
@@ -45,7 +46,9 @@ if (host && direct) void start(host)
 async function start(root: HTMLElement) {
   const selection = read<Quote>('selection')
   const match = (q: Pick<Quote, 'slug' | 'trip'>) =>
-    q.slug === read<Quote>('selection')?.slug && sameTrip(q.trip, read<Trip>('trip'))
+    q.slug === read<Quote>('selection')?.slug &&
+    sameTrip(q.trip, read<Trip>('trip')) &&
+    sameTrip(q.trip, read<Quote>('selection')?.trip)
   const fallback = () => root.replaceChildren(link(t.view, url(lang, 'apartments'), 'btn'))
   const fail = (msg: string) =>
     root.replaceChildren(el('p', msg, 'notice'), link(t.inquire, url(lang, 'contact'), 'btn'))
@@ -157,6 +160,14 @@ async function start(root: HTMLElement) {
     const privacy = link(t.privacy, url(lang, 'privacy'))
     privacy.target = '_blank'
     privacy.rel = 'noopener'
+    const extras = checkoutExtras(
+      q,
+      (trip) => {
+        const fields = new FormData(form)
+        void offer({ slug: q.slug, trip }, fields)
+      },
+      fallback,
+    )
     form.append(
       privacy,
       el('h3', units[q.slug].name + ' · Büsum'),
@@ -164,6 +175,7 @@ async function start(root: HTMLElement) {
       el('p', party(q.trip)),
       sum(q.price),
       lines(q.price, q.trip, true),
+      extras,
     )
     const terms = link(t.terms + ' · ' + q.price.version, url(lang, 'terms'))
     terms.target = '_blank'
@@ -217,14 +229,24 @@ async function start(root: HTMLElement) {
   if (complete && match(complete)) return update(complete)
   const prior = read<Quote>('direct-offer')
   if (prior && match(prior) && Date.parse(prior.expires) > Date.now()) return draw(prior)
-  root.textContent = t.checking
   event('checkout')
-  try {
-    const q = await call<Quote>('offer', { slug: selection.slug, trip: selection.trip })
-    if (!save('direct-offer', q)) return fail(t.saveError)
-    draw(q, JSON.stringify(selection.price) !== JSON.stringify(q.price) ? selection : undefined)
-  } catch (e) {
-    fail(e instanceof Error && e.message === '409' ? t.unavailable : b.unpriced)
+  await offer(selection)
+  async function offer(request: Pick<Quote, 'slug' | 'trip'>, fields?: FormData) {
+    if (!match(request)) return fallback()
+    root.textContent = t.checking
+    try {
+      const q = await call<Quote>('offer', { slug: request.slug, trip: request.trip })
+      if (q.slug !== request.slug || !sameTrip(q.trip, request.trip) || !match(q)) return fallback()
+      if (q.source !== 'live' || q.price.total === null || q.price.tax === null) return fail(b.unpriced)
+      if (!storeQuote(q, true)) return fail(t.saveError)
+      const changed =
+        !fields && selection?.price && JSON.stringify(selection.price) !== JSON.stringify(q.price)
+      draw(q, changed ? selection : undefined, fields)
+      if (fields) root.querySelector('.sum')?.scrollIntoView({ block: 'center' })
+    } catch (e) {
+      fail(e instanceof Error && e.message === '409' ? t.unavailable : b.unpriced)
+      if (fields) root.append(button(t.retry, () => void offer(request, fields)))
+    }
   }
 }
 window.addEventListener('pageshow', (e) => {

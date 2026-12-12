@@ -79,7 +79,8 @@ test('no result, active alternative, Türkis, quote', async ({ page }) => {
 test('minimum only when proven, no tax guess, later payment', async ({ page }) => {
   await page.goto('/')
   await travel(page, '2027-03-15', '2027-03-18', false)
-  await expect(page.locator('.cards .notice').filter({ hasText: 'Mindestaufenthalt' })).toHaveCount(1)
+  await expect(page.locator('.cards .notice').filter({ hasText: 'Mindestaufenthalt' })).toHaveCount(7)
+  await expect(page.locator('[data-slug=tuerkis] .notice')).toContainText('4 Nächte')
   await expect(page.locator('#alternatives')).toContainText('600,00')
   await page.click('#alternatives button')
   await expect(page.locator('[data-status=available]')).toHaveCount(7)
@@ -203,9 +204,9 @@ test('the March calendar discloses its basis and carries arrival to the form', a
   await page.goto('/wohnungen/saphir/')
   await page.locator('#calendar summary').click()
   await page.locator('#calendar input').fill('2027-03')
-  const day = page.locator('.day').filter({ hasText: '15.03.2027' })
-  await expect(day).toContainText('120,00')
-  await expect(day).toContainText('Mindestaufenthalt 5')
+  const day = page.locator('#calendar [data-day="2027-03-15"]')
+  await expect(day.locator('small')).toHaveText('120€')
+  await expect(day).toHaveAccessibleName(/15\.03\.2027.*120,00.*Mindestaufenthalt 5/)
   await day.click()
   await expect(page.locator('[name=arrival]')).toHaveValue('2027-03-15')
 })
@@ -267,7 +268,8 @@ test('metrics are opt-in only, with no itinerary in the payload', async ({ page 
 })
 test('double submit stays isolated and unpaid', async ({ page }, info) => {
   const slug = { chromium: 'saphir', webkit: 'rubin', firefox: 'tuerkis' }[info.project.name]!
-  await page.goto('/')
+  // Each browser reserves a different unit on the isolated orders server.
+  await page.goto('http://127.0.0.1:4396/')
   await travel(page, '2027-03-15', '2027-03-22')
   await page.click(go(slug))
   await page.check('#review input')

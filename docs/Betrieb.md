@@ -54,7 +54,7 @@ Der Abgleich liest beim Anbieter und **ändert den lokalen Stand**. Er legt kein
 
 | Umgebung | Zweck und Grenze |
 |---|---|
-| GitHub Pages | Statischer Export unter `.work/pages/client/` mit `noindex`. Die Reise kann in einen E-Mail-Entwurf übernommen werden. Der Link zur bisherigen Website überträgt keine Reisedaten. Keine aktuelle Preisprüfung, Beispielangebote, Simulation oder Reservierung. Ein lokaler Build veröffentlicht nichts. |
+| GitHub Pages | Statischer Export mit noindex. Kalender, Preisvergleich mit Standdatum und lokal vorbereitete Anfrage. Keine Reservierung, Zahlung oder direkte Inventarprüfung. |
 | Lokale Lesevorschau | `PUBLIC_STAGING=true`, `INVENTORY=live`, `npm run preview` auf Port 4321. Aktuelle Hausdienste ohne eigenen Kontoschlüssel. Bei Verbindungsfehlern kann die Vorschau bekannte Prüfzeiträume als Testdaten kennzeichnen. Die Herkunft jeder Messung prüfen. Kein echter Abschluss. |
 | Fester Testbestand | `npm run fixture` auf Port 4322 mit fachlicher Uhr vom 09.12.2026 und separaten SQLite-Dateien. Simulation bleibt im Prüfbestand. |
 | Geschützte Vorabnahme | HTTPS, Zugangsschutz, eigene Datenverzeichnisse und keine Indexierung. Staging sperrt den echten Direktabschluss. Lokale Produktionsprüfungen fangen Anfragen ab. Sie ersetzen keinen freigegebenen Anbietertest. |
@@ -95,3 +95,7 @@ node scripts/check-pages.mjs
 ## Nachweislich abgelehnte Reservierung
 
 Eine ausdrücklich abgelehnte Neuanlage bleibt zunächst im Zustand `rejected` gesperrt. Iris prüft mit der HA-Referenz, Wohnung und Zeitraum im Smoobu-Konto, ob es wirklich keinen Eintrag, keine Nachricht und keine Zahlung gibt. Bei Zweifeln bleibt die Sperre bestehen. Der technische Betreiber kann ausschließlich nach ihrer konkreten Freigabe und dokumentierter Prüfung mit `node --import tsx scripts/operations.mjs close-rejection <UUID> verified-absent-and-unpaid:HA-<UUID>` die lokalen Nächte genau dieses Vorgangs lösen. Das erzeugt einen protokollierten Übergang auf `declined` und ändert keinen Anbieterbestand. Der Befehl überprüft die Erklärung des Bedieners nicht beim Anbieter. Er greift weder bei einer Zeitüberschreitung noch bei einer zugeordneten Reservierung. `pending`, `review` und fehlgeschlagene Abgleiche mit Iris abklären. Nach einem Tageswechsel vor dem Versand die Fristen und Stornokosten erneut prüfen und die Bestätigung kontrolliert im Anbieterpostfach abwickeln.
+
+## Tagespreise und Wohnungsauswahl
+
+Iris pflegt Preise und Sperren in Smoobu. Der eigene Server liest die Kalender und prüft Aufenthalte separat. Für einen freigegebenen statischen Export zuerst `npm run rates:refresh` ausführen. Der Abruf liest 18 Monate für jede der sieben Wohnungen und berücksichtigt die Wartezeit bei einer Drosselung. Danach `npm test`, `npm run build:pages` und `node scripts/check-pages.mjs` durchführen. Preisstand und zwei Aufenthalte pro Wohnung abgleichen. Erst nach Freigabe den geprüften Export aktualisieren. Kein automatischer Zeitplan oder neuer Dienst wurde eingerichtet. Die Übersichtspreise vor einer Terminauswahl beruhen auf demselben datierten Stand.

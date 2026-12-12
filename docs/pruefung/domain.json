@@ -1,0 +1,131 @@
+{
+  "domain": "https://www.nordsee-buesum-fewo.de",
+  "measured": "2026-12-12T19:09:48.269Z",
+  "robots": "# Sitemap is also available on /sitemap.xml\nSitemap: https://www.nordsee-buesum-fewo.de/sitemap.xml\nUser-agent: *\n\n",
+  "results": [
+    {
+      "path": "/",
+      "status": 200,
+      "header": null,
+      "title": "Haus Aquamarin Büsum – Ferienwohnungen & Apartments an der Nordsee",
+      "description": 133,
+      "canonical": "https://www.nordsee-buesum-fewo.de/",
+      "languages": 0,
+      "h1": 1,
+      "jsonld": [
+        "WebSite",
+        "LodgingBusiness",
+        "FAQPage"
+      ],
+      "robots": null
+    },
+    {
+      "path": "/ueber-mich",
+      "status": 200,
+      "header": null,
+      "title": "✉️ Kontakt & Fragen – Deine Gastgeberin Iris | Haus Aquamarin",
+      "description": 155,
+      "canonical": "https://www.nordsee-buesum-fewo.de/ueber-mich",
+      "languages": 0,
+      "h1": 1,
+      "jsonld": [],
+      "robots": null
+    },
+    {
+      "path": "/smaragd",
+      "status": 200,
+      "header": null,
+      "title": "✨ Studio-Apartment Smaragd Büsum | Loft mit Deichblick",
+      "description": 139,
+      "canonical": "https://www.nordsee-buesum-fewo.de/smaragd",
+      "languages": 0,
+      "h1": 1,
+      "jsonld": [],
+      "robots": null
+    },
+    {
+      "path": "/opal",
+      "status": 200,
+      "header": null,
+      "title": "💎 Ferienwohnung Opal Büsum | 2 Balkone & Deichblick",
+      "description": 149,
+      "canonical": "https://www.nordsee-buesum-fewo.de/opal",
+      "languages": 0,
+      "h1": 1,
+      "jsonld": [],
+      "robots": null
+    },
+    {
+      "path": "/bernstein",
+      "status": 200,
+      "header": null,
+      "title": "⚓ Erdgeschoss-Ferienwohnung Bernstein Büsum | Terrasse",
+      "description": 141,
+      "canonical": "https://www.nordsee-buesum-fewo.de/bernstein",
+      "languages": 0,
+      "h1": 1,
+      "jsonld": [],
+      "robots": null
+    },
+    {
+      "path": "/rubin",
+      "status": 200,
+      "header": null,
+      "title": "❤️ Ferienwohnung Rubin Büsum | Familien-Urlaub am Deich",
+      "description": 151,
+      "canonical": "https://www.nordsee-buesum-fewo.de/rubin",
+      "languages": 0,
+      "h1": 1,
+      "jsonld": [],
+      "robots": null
+    },
+    {
+      "path": "/tuerkis",
+      "status": 200,
+      "header": null,
+      "title": "🐚 Haus Aquamarin Büsum | Ferienwohnungen nahe Familienlagune",
+      "description": 151,
+      "canonical": "https://www.nordsee-buesum-fewo.de/tuerkis",
+      "languages": 0,
+      "h1": 1,
+      "jsonld": [],
+      "robots": null
+    },
+    {
+      "path": "/saphir",
+      "status": 200,
+      "header": null,
+      "title": "💙 Ferienwohnung Saphir Büsum | Terrasse & Gartenblick",
+      "description": 155,
+      "canonical": "https://www.nordsee-buesum-fewo.de/saphir",
+      "languages": 0,
+      "h1": 1,
+      "jsonld": [],
+      "robots": null
+    },
+    {
+      "path": "/apartments",
+      "status": 200,
+      "header": null,
+      "title": "🏘️ Ferienwohnungen Haus Aquamarin Büsum | Alle Apartments",
+      "description": 162,
+      "canonical": "https://www.nordsee-buesum-fewo.de/apartments",
+      "languages": 0,
+      "h1": 1,
+      "jsonld": [],
+      "robots": null
+    },
+    {
+      "path": "/topas",
+      "status": 200,
+      "header": null,
+      "title": "🔭 Ferienwohnung Topas Büsum | Meerblick & 2 Schlafzimmer",
+      "description": 148,
+      "canonical": "https://www.nordsee-buesum-fewo.de/topas",
+      "languages": 0,
+      "h1": 1,
+      "jsonld": [],
+      "robots": null
+    }
+  ]
+}

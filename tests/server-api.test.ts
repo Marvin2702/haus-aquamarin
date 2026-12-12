@@ -30,7 +30,7 @@ const march = { ...trip, arrival: '2027-03-15', departure: '2027-03-18', dogs: 0
 const fixtureEnv = { INVENTORY: 'fixture', PUBLIC_STAGING: 'true', FIXTURE_NOW: '2026-12-09T12:00:00+01:00' }
 const fixture = inventoryConfig(fixtureEnv)
 
-test('IONOS dailyBase without a guest field uses only the verified two-person Saphir mapping', async () => {
+test('IONOS dailyBase uses the verified two-person mapping only for the matching unit', async () => {
   const { baseGuests, ...snapshot } = recordedCalendar('2027-03')
   assert.equal(baseGuests, 2)
   const live = { ...fixture, source: 'live' as const }
@@ -59,11 +59,18 @@ test('IONOS dailyBase without a guest field uses only the verified two-person Sa
     await assert.rejects(() => read(patch), /invalid_provider_data/)
 })
 
-test('C · Originalaufzeichnung mit sieben Einschränkungen, Kalender nur für Saphir', async () => {
+test('C · Sieben Einschränkungen pro Wohnung mit aktuellen Kalendernachweisen', async () => {
   const data = recordedStay(march)
   assert.ok(data.apartments.length === 7 && data.apartments.every((row) => row.status === 'restriction'))
   const short = await search(march, fixture)
-  assert.equal(short.results.filter((row) => row.status === 'restriction').length, 6)
+  assert.deepEqual(
+    short.results.map((row) => [row.slug, row.status, row.minimum]),
+    ['saphir', 'rubin', 'opal', 'tuerkis', 'topas', 'bernstein', 'smaragd'].map((slug) => [
+      slug,
+      'minimum',
+      slug === 'tuerkis' ? 4 : 5,
+    ]),
+  )
   assert.deepEqual(
     short.results.find((row) => row.slug === 'saphir'),
     { slug: 'saphir', status: 'minimum', minimum: 5 },
@@ -151,7 +158,11 @@ test('B · Fünfte Nacht im aufgezeichneten Vergleich pro Wohnung', async () => 
 test('D · Keine Treffer, Ausweichtermin, nur Türkis', async () => {
   const none = await search({ ...trip, arrival: '2026-12-29', departure: '2027-01-01' }, fixture)
   assert.equal(none.results.filter((r) => r.status === 'occupied').length, 3)
-  assert.equal(none.results.filter((r) => r.status === 'restriction').length, 4)
+  assert.equal(none.results.filter((r) => r.status === 'restriction').length, 3)
+  assert.deepEqual(
+    none.results.find((r) => r.slug === 'rubin'),
+    { slug: 'rubin', status: 'minimum', minimum: 4 },
+  )
   const alternative = await search({ ...trip, arrival: '2026-12-27', departure: '2026-12-30' }, fixture)
   assert.deepEqual(
     alternative.results.filter((r) => r.status === 'available').map((r) => r.slug),
@@ -273,7 +284,13 @@ test('Astro-Routen · Suche, Kalender, Angebot, Simulation, Validierung und öff
     assert.equal(december.days[13].availability, 'unavailable')
     assert.equal(december.days[16].availability, 'available')
     assert.equal((await call(month, 'calendar?apartment=saphir&month=2027-03')).status, 200)
-    assert.equal((await call(month, 'calendar?apartment=rubin&month=2027-03')).status, 400)
+    for (const apartment of ['saphir', 'rubin', 'opal', 'tuerkis', 'topas', 'bernstein', 'smaragd']) {
+      const resp = await call(month, 'calendar?apartment=' + apartment + '&month=2027-03')
+      assert.equal(resp.status, 200)
+      assert.equal((await resp.json()).apartment, apartment)
+    }
+    for (const slug of ['other', 'constructor', '__proto__', ''])
+      assert.equal((await call(month, 'calendar?apartment=' + slug + '&month=2027-03')).status, 400)
     assert.equal((await call(month, 'calendar?apartment=saphir&month=2027-03&month=2027-04')).status, 400)
     assert.equal((await call(offer, 'quote', { trip, slug: 'opal' })).status, 409)
     assert.equal((await call(offer, 'quote', { trip, slug: 'constructor' })).status, 400)

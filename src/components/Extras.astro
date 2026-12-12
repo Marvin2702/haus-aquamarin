@@ -1,0 +1,85 @@
+---
+import '../styles/extras.css'
+import { strings } from '../lib/strings'
+import { limits, extrasCents, type Lang } from '../lib/contract'
+import { extrasCopy, extraKeys, extraEuro } from '../lib/extras-copy'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = strings(lang)
+const c = extrasCopy(lang)
+const paths = {
+  linen:
+    'M3 19v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8M3 16h18M5 9V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M5 13h14M12 9V7',
+  towels: 'M3 5h18M6 5V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17H6V5ZM6 15h12M6 18h12',
+  cot: 'M3 19V5m18 14V5M3 7h18M3 17h18M7 7v10M12 7v10M17 7v10M5 20v1m14-1v1',
+  chair: 'm6 3 2 7h9m-8 2-4 9m10-9 4 9M6 17h9M4 3h4m-1 4h13m-4 0v3M8 10v2h9v-2',
+}
+---
+
+<section class="stay-extras" data-extras aria-label={t.extras}>
+  <p class="extra-intro">{c.intro}</p>
+  <div class="extra-grid">
+    {extraKeys.map((key) => (
+      <div class="extra-choice" data-extra={key} role="group" aria-labelledby={'extra-' + key}>
+        <button
+          type="button"
+          class="extra-heading"
+          aria-pressed="false"
+          aria-describedby={'extra-detail-' + key + ' extra-price-' + key}
+        >
+          <svg
+            width="23"
+            height="23"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d={paths[key]} />
+          </svg>
+          <strong id={'extra-' + key}>{t[key]}</strong>
+          <span class="extra-tick" aria-hidden="true">
+            ✓
+          </span>
+        </button>
+        <span class="extra-detail" id={'extra-detail-' + key}>
+          {c[key]}
+        </span>
+        <div class="extra-action">
+          <span class="extra-price" id={'extra-price-' + key}>
+            <b>{extraEuro(lang, extrasCents[key])}</b>{' '}
+            {key === 'linen' ? c.person : key === 'towels' ? c.set : c.once}
+          </span>
+          <div class="extra-controls">
+            <button type="button" data-adjust-extra="-1" aria-label={t[key] + ' · ' + c.less}>
+              −
+            </button>
+            <select
+              name={key}
+              aria-label={t[key]}
+              aria-describedby={'extra-detail-' + key + ' extra-price-' + key}
+            >
+              {Array.from({ length: limits[key] + 1 }, (_, i) => (
+                <option value={i}>{i}</option>
+              ))}
+            </select>
+            <button type="button" data-adjust-extra="1" aria-label={t[key] + ' · ' + c.more}>
+              +
+            </button>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+  <button type="button" class="extra-bundle" data-extra-bundle></button>
+  <button type="button" data-extra-clear class="under" hidden>
+    {c.clear}
+  </button>
+  <span class="extra-note" data-extra-note role="status"></span>
+</section>

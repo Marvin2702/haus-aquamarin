@@ -1,5 +1,6 @@
 ---
-import { url, pages } from '../lib/routes'
+import { url } from '../lib/routes'
+import '../styles/nightly.css'
 import { strings } from '../lib/strings'
 import type { Home, Lang } from '../lib/contract'
 import Icon from './Icon.astro'
@@ -30,16 +31,30 @@ const t = strings(lang)
   <div id="reise-preis">
     <Search lang={lang} slug={u.slug} />
     <div data-price></div>
-    {!pages && u.slug === 'saphir' && (
-      <details id="calendar">
-        <summary>{t.calendar}</summary>
-        <p>{t.rates}</p>
-        <label>
-          {t.month} <input type="month" />
-        </label>
-        <div role="status"></div>
-      </details>
-    )}
+    <details id="calendar">
+      <summary>
+        <Icon name="calendar" size={20} />
+        {t.calendar}
+        <Icon name="down" size={18} />
+      </summary>
+      <div class="night-view">
+        <div class="night-controls">
+          <button type="button" class="round" data-night-prev aria-label={t.prev}>
+            <Icon name="left" />
+          </button>
+          <label>
+            <span data-night-title>{t.month}</span>
+            <input aria-label={t.month} type="month" />
+          </label>
+          <button type="button" class="round" data-night-next aria-label={t.next}>
+            <Icon name="right" />
+          </button>
+        </div>
+        <p data-basis>{t.rates}</p>
+        <p role="status"></p>
+        <div data-rates></div>
+      </div>
+    </details>
   </div>
   <div class="gallery">
     {u.photos.slice(0, 3).map((photo, j) => (

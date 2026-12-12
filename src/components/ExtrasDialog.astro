@@ -1,0 +1,32 @@
+---
+import Extras from './Extras.astro'
+import Icon from './Icon.astro'
+import { extrasCopy } from '../lib/extras-copy'
+import { strings } from '../lib/strings'
+import type { Lang } from '../lib/contract'
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = strings(lang)
+const c = extrasCopy(lang)
+---
+
+<dialog id="extras-dialog" aria-labelledby="extras-title">
+  <div class="dialogtitle">
+    <h2 id="extras-title">{t.extras}</h2>
+    <button class="round" type="button" data-extras-close aria-label={t.close}>
+      <Icon name="close" />
+    </button>
+  </div>
+  <div class="extras-body">
+    <Extras lang={lang} />
+  </div>
+  <div class="extra-total" role="status" aria-atomic="true">
+    <span>{c.total}</span>
+    <strong data-extras-total></strong>
+  </div>
+  <button type="button" class="btn" data-extras-apply>
+    {c.update}
+  </button>
+</dialog>
