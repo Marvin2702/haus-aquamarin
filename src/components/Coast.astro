@@ -1,5 +1,6 @@
 ---
 import { strings } from '../lib/strings'
+import { asset } from '../lib/routes'
 import { homes } from '../data/homes'
 import type { Lang } from '../lib/contract'
 import Icon from './Icon.astro'
@@ -14,8 +15,8 @@ const pic = homes[0].photos[0]
 <section class="hero">
   <img
     id="panorama"
-    src="/kueste.webp"
-    srcset="/kueste-klein.webp 960w, /kueste.webp 2048w"
+    src={asset('/kueste.webp')}
+    srcset={asset('/kueste-klein.webp') + ' 960w, ' + asset('/kueste.webp') + ' 2048w'}
     sizes="(max-width:760px) 1400px, 100vw"
     width="2048"
     height="659"
@@ -37,7 +38,7 @@ const pic = homes[0].photos[0]
         <Icon name="down" size={18} />
       </a>
     </div>
-    <div class="slides" data-photo={pic.src} data-title={pic.alt[lang]}>
+    <div class="slides" data-house={asset('/haus.webp')} data-photo={pic.src} data-title={pic.alt[lang]}>
       <span aria-live="polite" class="slide-count">
         01 <i></i> 03
       </span>
@@ -55,7 +56,7 @@ const pic = homes[0].photos[0]
   const slides = document.querySelector<HTMLElement>('.slides')!
   const photos = [
     [img.src, img.alt],
-    ['/haus.webp', 'Haus Aquamarin'],
+    [slides.dataset.house!, 'Haus Aquamarin'],
     [slides.dataset.photo!, slides.dataset.title!],
   ]
   let index = 0

@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro'
 import { strings } from '../lib/strings'
+import { pages, url } from '../lib/routes'
 import type { Lang, Slug } from '../lib/contract'
 import { limits as max, extrasCents } from '../lib/contract'
 interface Props {
@@ -12,6 +13,28 @@ const t = strings(lang)
 const group = ['adults', 'teens', 'children', 'infants', 'dogs'] as const
 const extras = ['linen', 'towels', 'cot', 'chair'] as const
 const discounts = ['reduced', 'exempt'] as const
+const [example, missing, months] = {
+  de: [
+    'Beispiel testen · 15.–20. März 2027 · 2 Gäste',
+    'Für diese Reisedaten und Gästezahl liegen keine Beispieldaten vor.',
+    'Der Beispielkalender zeigt nur Dezember 2026 und März 2027.',
+  ],
+  en: [
+    'Try an example · 15–20 March 2027 · 2 guests',
+    'No sample data is available for these dates and guest count.',
+    'The sample calendar only covers December 2026 and March 2027.',
+  ],
+  nl: [
+    'Probeer een voorbeeld · 15–20 maart 2027 · 2 gasten',
+    'Voor deze reisdata en dit aantal gasten zijn geen voorbeeldgegevens beschikbaar.',
+    'De voorbeeldkalender toont alleen december 2026 en maart 2027.',
+  ],
+  da: [
+    'Prøv et eksempel · 15.–20. marts 2027 · 2 gæster',
+    'Der er ingen eksempeldata for disse datoer og dette antal gæster.',
+    'Eksempelkalenderen viser kun december 2026 og marts 2027.',
+  ],
+}[lang]
 ---
 
 <form id="search" class="finder" data-unit={slug} method="dialog">
@@ -110,12 +133,17 @@ const discounts = ['reduced', 'exempt'] as const
   </dialog>
   <p role="alert" data-invalid></p>
 </form>
+{pages && (
+  <button type="button" class="under fine" id="demo-stay" data-missing={missing} data-months={months}>
+    {example}
+  </button>
+)}
 <div id="results" tabindex="-1">
   <div id="report" role="status"></div>
   <div id="alternatives"></div>
 </div>
 <noscript>
-  <a href={lang === 'de' ? '/kontakt/' : '/' + lang + '/kontakt/'}>{t.inquire}</a>
+  <a href={url(lang, 'contact')}>{t.inquire}</a>
 </noscript>
 <script>
   import '../lib/search'

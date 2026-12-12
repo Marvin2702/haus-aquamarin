@@ -1,4 +1,5 @@
 import type { InfoPage, Local, Page, Slug } from '../lib/contract'
+import { pages } from '../lib/routes'
 
 const t = (de: string, en: string, nl: string, da: string): Local => ({ de, en, nl, da })
 
@@ -922,7 +923,58 @@ const privacy: Section[] = [
   },
 ]
 
-export const sections: Record<InfoPage, Section[]> = { guide, arrival, longstay, faq, terms, privacy, legal }
+const previewPrivacy: Section[] = [
+  privacy[0],
+  {
+    title: t(
+      'Vorschau auf GitHub Pages',
+      'Preview on GitHub Pages',
+      'Voorbeeld op GitHub Pages',
+      'Forhåndsvisning på GitHub Pages',
+    ),
+    paragraphs: [
+      t(
+        'GitHub liefert diese Vorschau aus und protokolliert dafür deine IP-Adresse zu Sicherheitszwecken.',
+        'GitHub hosts this preview and logs your IP address for security purposes.',
+        'GitHub host deze voorbeeldsite en registreert je IP-adres voor beveiligingsdoeleinden.',
+        'GitHub hoster denne forhåndsvisning og registrerer din IP-adresse af sikkerhedshensyn.',
+      ),
+      t(
+        'Suche und Buchung verwenden Beispieldaten. Deine Auswahl bleibt im Sitzungsspeicher dieses Browser-Tabs. Du kannst sie durch Löschen der Websitedaten entfernen. Die Vorschau übermittelt keine Reisedaten, erfasst keine Nutzungsstatistik und nimmt keine Buchungen oder Zahlungen an.',
+        'Search and booking use sample data. Your choices stay in this tab’s session storage. Clear the site data to remove them. This preview does not transmit trip details, collect usage statistics or accept bookings or payments.',
+        'Zoeken en boeken werkt met voorbeeldgegevens. Je keuzes blijven in de sessieopslag van dit tabblad. Je kunt ze verwijderen door de websitegegevens te wissen. Dit voorbeeld verstuurt geen reisgegevens, verzamelt geen gebruiksstatistieken en accepteert geen boekingen of betalingen.',
+        'Søgning og booking bruger eksempeldata. Dine valg gemmes i denne fanes sessionslager. Du kan fjerne dem ved at slette webstedsdata. Forhåndsvisningen sender ingen rejseoplysninger, indsamler ingen brugsstatistik og modtager hverken bookinger eller betalinger.',
+      ),
+      t(
+        'Telefon, E-Mail und WhatsApp öffnen echte Kontaktwege. Wenn du einen externen Link öffnest, gelten die Datenschutzhinweise des jeweiligen Anbieters.',
+        'Phone, email and WhatsApp links open real contact channels. External sites have their own privacy policies.',
+        'Telefoon, e-mail en WhatsApp openen echte contactkanalen. Voor externe websites geldt het privacybeleid van de aanbieder.',
+        'Telefon, e-mail og WhatsApp åbner rigtige kontaktkanaler. Eksterne hjemmesider har deres egne privatlivspolitikker.',
+      ),
+    ],
+    links: [
+      {
+        label: t(
+          'Datenschutzerklärung von GitHub',
+          'GitHub Privacy Statement',
+          'Privacyverklaring van GitHub',
+          'GitHubs privatlivspolitik',
+        ),
+        href: 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
+      },
+    ],
+  },
+  privacy[privacy.length - 1],
+]
+export const sections: Record<InfoPage, Section[]> = {
+  guide,
+  arrival,
+  longstay,
+  faq,
+  terms,
+  privacy: pages ? previewPrivacy : privacy,
+  legal,
+}
 
 export const walkTitle = t(
   'Zu Fuß ab Haus Aquamarin',

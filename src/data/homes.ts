@@ -1,10 +1,14 @@
 import { units, type Home, type Local, type Photo } from '../lib/contract'
+import { asset } from '../lib/routes'
+
+// scripts/photos.mjs imports this file directly in Node, outside Astro.
+const photoRoot = asset('/photos/')
 
 // All dimensions refer to the full photograph. The small variant has the same framing at 720px wide.
 const t = (de: string, en: string, nl: string, da: string): Local => ({ de, en, nl, da })
 const photo = (name: string, alt: Local, width = 1600, height = 1200): Photo => ({
-  src: '/photos/' + name + '.webp',
-  small: '/photos/' + name + '-720.webp',
+  src: photoRoot + name + '.webp',
+  small: photoRoot + name + '-720.webp',
   alt,
   width,
   height,

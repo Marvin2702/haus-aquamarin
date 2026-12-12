@@ -2,18 +2,19 @@ import type { Lang, Trip, Price } from './contract'
 import type { Strings } from './strings'
 export const lang = document.documentElement.lang as Lang
 export const t: Strings = JSON.parse(document.getElementById('translations')!.textContent!)
+const storagePrefix = import.meta.env.PUBLIC_PAGES_PREVIEW === 'true' ? 'aq:pages:' : 'aq:'
 export const get = <T extends HTMLElement = HTMLElement>(s: string, parent: ParentNode = document) =>
   parent.querySelector<T>(s)!
 export const read = <T>(key: string): T | null => {
   try {
-    return JSON.parse(sessionStorage.getItem('aq:' + key) || 'null')
+    return JSON.parse(sessionStorage.getItem(storagePrefix + key) || 'null')
   } catch {
     return null
   }
 }
 export const save = (key: string, v: unknown) => {
   try {
-    sessionStorage.setItem('aq:' + key, JSON.stringify(v))
+    sessionStorage.setItem(storagePrefix + key, JSON.stringify(v))
     return true
   } catch {
     return false
@@ -46,6 +47,11 @@ export const party = (r: Trip) =>
     .map((k) => r[k] + ' × ' + (k === 'dogs' && r[k] === 1 ? t.dog : t[k]))
     .join(' · ')
 export async function post<T>(action: string, payload: unknown, signal?: AbortSignal): Promise<T> {
+  if (import.meta.env.PUBLIC_PAGES_PREVIEW === 'true') {
+    const { demoPost } = await import('./pages-demo')
+    signal?.throwIfAborted()
+    return (await demoPost(action, payload)) as T
+  }
   const res = await fetch('/api/' + action, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -56,6 +62,7 @@ export async function post<T>(action: string, payload: unknown, signal?: AbortSi
   return res.json()
 }
 export function event(action: 'session' | 'search' | 'available' | 'select' | 'checkout') {
+  if (import.meta.env.PUBLIC_PAGES_PREVIEW === 'true') return
   const session = read<string>('metrics')
   if (session) void post('events', { session, action }).catch(() => {})
 }

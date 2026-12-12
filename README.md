@@ -1,5 +1,13 @@
 # Haus Aquamarin · Büsum
 
+**[Öffentliche Designvorschau auf GitHub Pages](https://marvin2702.github.io/haus-aquamarin/)** · [Checkliste für den Wechsel auf die Hausdomain](docs/Startfreigabe.md)
+
+In der Designvorschau öffnet „Beispiel testen“ den Zeitraum 15. bis 20. März 2027 für zwei Gäste. Damit lassen sich die sieben Wohnungen vergleichen. Suche, Kalender und Buchungsablauf nutzen aufgezeichnete Beispieldaten im Browser. Die Seite verschickt keine Nachrichten und löst keine Reservierungen oder Zahlungen aus. Telefon, WhatsApp und E-Mail führen zu echten Kontakten.
+
+Mit `npm run build:pages` entsteht der separate Export unter `.work/pages/client/`. Mit `node scripts/check-pages.mjs` lokal in Chromium prüfen. Nur den Inhalt dieses Ordners einschließlich `.nojekyll` im Branch `gh-pages` veröffentlichen. Nach erfolgreicher Bereitstellung mit `node scripts/check-pages.mjs --public` die vier Sprachen am öffentlichen Link prüfen. Ein Push auf `main` ändert die öffentliche Vorschau nicht automatisch.
+
+## Website mit Server
+
 Astro mit Node-Server, vier Sprachen und sieben Ferienwohnungen. Die Standardvorschau liest Verfügbarkeiten und Aufenthaltspreise über IONOS. Der letzte Schritt ist eine isolierte Simulation. Sie erzeugt weder einen Vertrag noch eine Zahlung. Das Kontaktformular verschickt in der Vorschau keine E-Mails.
 
 ## Lokal starten

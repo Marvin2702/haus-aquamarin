@@ -1,5 +1,5 @@
 ---
-import { url, staging } from '../lib/routes'
+import { asset, pages, url, staging } from '../lib/routes'
 import type { Lang } from '../lib/contract'
 import { strings } from '../lib/strings'
 interface Props {
@@ -7,7 +7,7 @@ interface Props {
 }
 const { lang } = Astro.props
 const t = strings(lang)
-const ready = staging || import.meta.env.PUBLIC_CONTACT_FORM === 'true'
+const ready = !pages && (staging || import.meta.env.PUBLIC_CONTACT_FORM === 'true')
 const direct = {
   de: 'Für eine unverbindliche Anfrage ruf mich an oder schicke mir deine Reisedaten per E-Mail.',
   en: 'Call or email me your travel details for a no-obligation enquiry.',
@@ -71,7 +71,7 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
     <p class="eyebrow">{t.contact}</p>
     <h1>{title}</h1>
     <p>{phoneText}</p>
-    <img src="/iris.webp" alt="Iris & Mia" width="270" height="270" />
+    <img src={asset('/iris.webp')} alt="Iris & Mia" width="270" height="270" />
     <p>
       Iris Borck-Martin
       <br />
@@ -127,7 +127,7 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
 </div>
 <script>
   import { units, type Quote } from '../lib/contract'
-  import { url } from '../lib/routes'
+  import { pages, url } from '../lib/routes'
   import { lang, get, read, range, t } from '../lib/browser'
   const anchors: Record<string, 'legal' | 'terms' | 'privacy'> = {
     impressum: 'legal',
@@ -151,7 +151,7 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
     if (form) get<HTMLTextAreaElement>('textarea', form).value = text
     else get('#itinerary').textContent = text
   }
-  if (form) {
+  if (!pages && form) {
     const button = get<HTMLButtonElement>('button', form),
       status = get('[role=status]', form)
     form.onsubmit = async (e) => {

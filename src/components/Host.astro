@@ -1,5 +1,5 @@
 ---
-import { url } from '../lib/routes'
+import { asset, pages, url } from '../lib/routes'
 import type { Lang } from '../lib/contract'
 import { strings } from '../lib/strings'
 import Icon from './Icon.astro'
@@ -46,7 +46,7 @@ const [title, copy, more, source, heading, tip] = {
 
 <section class="host">
   <div class="wrap feature">
-    <img src="/iris.webp" alt="Iris & Mia" width="640" height="640" loading="lazy" />
+    <img src={asset('/iris.webp')} alt="Iris & Mia" width="640" height="640" loading="lazy" />
     <div>
       <p class="eyebrow">Haus Aquamarin · Büsum</p>
       <h2>{title}</h2>
@@ -57,26 +57,32 @@ const [title, copy, more, source, heading, tip] = {
     </div>
   </div>
 </section>
-<section class="wrap reviews">
-  <div>
-    <blockquote lang="de">„Auch unser Hund hat sich gleich wohl gefühlt.“</blockquote>
-    <p>Michaela Claussen</p>
-  </div>
-  <div>
-    <blockquote lang="de">
-      „Parkplätze direkt vor der Tür und eine sonnige Terrasse runden den kurzen Besuch ab.“
-    </blockquote>
-    <p>Torsten · Bernstein</p>
-  </div>
-  <p class="fine">
-    {source} ·{' '}
-    <a href="https://www.google.com/maps?cid=18045129901455022857" rel="noopener noreferrer" target="_blank">
-      Google Maps ↗
-    </a>
-  </p>
-</section>
+{!pages && (
+  <section class="wrap reviews">
+    <div>
+      <blockquote lang="de">„Auch unser Hund hat sich gleich wohl gefühlt.“</blockquote>
+      <p>Michaela Claussen</p>
+    </div>
+    <div>
+      <blockquote lang="de">
+        „Parkplätze direkt vor der Tür und eine sonnige Terrasse runden den kurzen Besuch ab.“
+      </blockquote>
+      <p>Torsten · Bernstein</p>
+    </div>
+    <p class="fine">
+      {source} ·{' '}
+      <a
+        href="https://www.google.com/maps?cid=18045129901455022857"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        Google Maps ↗
+      </a>
+    </p>
+  </section>
+)}
 <section class="wrap feature travel">
-  <img src="/haus.webp" width="1080" height="728" alt="Haus Aquamarin" loading="lazy" />
+  <img src={asset('/haus.webp')} width="1080" height="728" alt="Haus Aquamarin" loading="lazy" />
   <div>
     <p class="eyebrow">
       <Icon name="pin" size={16} />

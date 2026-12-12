@@ -1,5 +1,5 @@
 import { units, type Result, type Search, type Slug, type Trip, type Source } from './contract'
-import { url, staging } from './routes'
+import { url, staging, pages } from './routes'
 import {
   t,
   lang,
@@ -20,6 +20,7 @@ import {
   lines,
 } from './browser'
 const form = get<HTMLFormElement>('#search')
+const demo = pages ? get<HTMLButtonElement>('#demo-stay') : null
 const field = (key: string) => form.elements.namedItem(key) as HTMLInputElement
 const slug = form.dataset.unit as Slug | undefined
 const dlg = get<HTMLDialogElement>('#party')
@@ -123,6 +124,17 @@ function choose(r: Trip) {
   fill(r)
   void run(true)
 }
+function tryExample() {
+  form.reset()
+  choose({ ...values(), arrival: '2027-03-15', departure: '2027-03-20' })
+}
+if (demo) demo.onclick = tryExample
+function showExample(out: HTMLElement) {
+  if (!demo) return
+  const notice = el('span', demo.dataset.missing)
+  notice.append(el('br'), button(demo.textContent!.trim(), tryExample))
+  out.replaceChildren(notice)
+}
 async function suggest(r: Trip, id: number, source: Source, only?: Result) {
   const n = (Date.parse(r.departure) - Date.parse(r.arrival)) / 86400000
   const target = only?.slug || slug
@@ -177,7 +189,10 @@ async function suggest(r: Trip, id: number, source: Source, only?: Result) {
       failed = true
     }
   }
-  if (seq === id) out.replaceChildren(el('p', failed ? t.error : t.noAlt))
+  if (seq === id) {
+    if (failed && demo) showExample(out)
+    else out.replaceChildren(el('p', failed ? t.error : t.noAlt))
+  }
 }
 function card(node: HTMLElement, x: Result, r: Trip, id: number, source: Source) {
   const box = get('[data-price]', node)
@@ -280,7 +295,8 @@ async function run(interactive: boolean) {
       await suggest(r, id, source)
     }
   } catch (e) {
-    if (id === seq)
+    if (id === seq && demo && e instanceof Error && e.message === 'no_fixture') showExample(report)
+    else if (id === seq)
       report.replaceChildren(
         el('strong', e instanceof Error && e.message === '400' ? t.invalid : t.error),
         button(t.retry, () => void run(true)),
@@ -310,13 +326,20 @@ if (calendar) {
   const month = get<HTMLInputElement>('input', calendar),
     out = get('[role=status]', calendar)
   let version = 0
+  async function loadMonth(value: string) {
+    if (import.meta.env.PUBLIC_PAGES_PREVIEW === 'true') {
+      const { demoCalendar } = await import('./pages-demo')
+      return demoCalendar(value)
+    }
+    const resp = await fetch('/api/calendar?apartment=saphir&month=' + encodeURIComponent(value))
+    if (!resp.ok) throw Error()
+    return resp.json()
+  }
   async function show() {
     const token = ++version
     out.textContent = t.checking
     try {
-      const resp = await fetch('/api/calendar?apartment=saphir&month=' + encodeURIComponent(month.value))
-      if (!resp.ok) throw Error()
-      const cal = await resp.json()
+      const cal = await loadMonth(month.value)
       if (token !== version) return
       out.replaceChildren(el('p', t[cal.source as Source]))
       const grid = el('div', '', 'days')
@@ -339,14 +362,17 @@ if (calendar) {
       }
       out.append(grid)
     } catch {
-      if (token === version) out.textContent = t.error
+      if (token === version) out.textContent = demo?.dataset.months ?? t.error
     }
+  }
+  function openCalendar() {
+    month.value = (from.value || (demo ? '2027-03' : today)).slice(0, 7)
+    void show()
   }
   calendar.ontoggle = () => {
-    if (calendar.open) {
-      month.value = (from.value || today).slice(0, 7)
-      void show()
-    }
+    if (calendar.open) openCalendar()
   }
+  // The native details element can be opened before this module finishes loading.
+  if (calendar.open) openCalendar()
   month.onchange = () => void show()
 }

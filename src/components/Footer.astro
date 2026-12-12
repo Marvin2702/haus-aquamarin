@@ -1,6 +1,6 @@
 ---
 import type { Lang } from '../lib/contract'
-import { url, staging } from '../lib/routes'
+import { pages, url, staging } from '../lib/routes'
 import { strings } from '../lib/strings'
 interface Props {
   lang: Lang
@@ -35,34 +35,41 @@ const metric = {
       {(['terms', 'legal', 'privacy'] as const).map((k) => (
         <a href={url(lang, k)}>{t[k]}</a>
       ))}
-      <label>
-        <input id="statistics" type="checkbox" />
-        {metric}
-      </label>
+      {!pages && (
+        <label>
+          <input id="statistics" type="checkbox" />
+          {metric}
+        </label>
+      )}
     </div>
     <small>© Haus Aquamarin · Iris Borck-Martin {staging ? ' · ' + t.sim : ''}</small>
   </div>
 </footer>
 <script>
-  const consent = document.getElementById('statistics') as HTMLInputElement
-  try {
-    consent.checked = !!JSON.parse(sessionStorage.getItem('aq:metrics') || 'null')
-  } catch {}
-  consent.onchange = () => {
-    try {
-      if (!consent.checked) {
-        sessionStorage.removeItem('aq:metrics')
-        return
+  import { pages } from '../lib/routes'
+  if (!pages) {
+    const consent = document.querySelector<HTMLInputElement>('#statistics')
+    if (consent) {
+      try {
+        consent.checked = !!JSON.parse(sessionStorage.getItem('aq:metrics') || 'null')
+      } catch {}
+      consent.onchange = () => {
+        try {
+          if (!consent.checked) {
+            sessionStorage.removeItem('aq:metrics')
+            return
+          }
+          const session = crypto.randomUUID()
+          sessionStorage.setItem('aq:metrics', JSON.stringify(session))
+          void fetch('/api/events', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ session, action: 'session' }),
+          }).catch(() => {})
+        } catch {
+          consent.checked = false
+        }
       }
-      const session = crypto.randomUUID()
-      sessionStorage.setItem('aq:metrics', JSON.stringify(session))
-      void fetch('/api/events', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ session, action: 'session' }),
-      }).catch(() => {})
-    } catch {
-      consent.checked = false
     }
   }
 </script>

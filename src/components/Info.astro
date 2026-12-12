@@ -1,7 +1,7 @@
 ---
 import { homes } from '../data/homes'
 import { country, infoLabels as labels, infoMeta, sections, walks, walkTitle, walkNote } from '../data/info'
-import { url, staging } from '../lib/routes'
+import { asset, url, staging } from '../lib/routes'
 import type { InfoPage, Lang, Slug } from '../lib/contract'
 import { VERSION } from '../server/pricing'
 import Icon from './Icon.astro'
@@ -51,7 +51,7 @@ const lounge = homes.find((h) => h.slug === 'saphir')?.photos[0]
     {arrival && (
       <img
         class="ha-info-side"
-        src="/haus.webp"
+        src={asset('/haus.webp')}
         width="1080"
         height="728"
         alt={labels.arrival[lang]}
@@ -74,11 +74,11 @@ const lounge = homes.find((h) => h.slug === 'saphir')?.photos[0]
   {guide && (
     <img
       class="ha-info-landscape"
-      src="/kueste-klein.webp"
+      src={asset('/kueste-klein.webp')}
       width="2048"
       height="659"
       alt={labels.image[lang]}
-      srcset="/kueste-klein.webp 960w, /kueste.webp 2048w"
+      srcset={asset('/kueste-klein.webp') + ' 960w, ' + asset('/kueste.webp') + ' 2048w'}
       sizes="(max-width: 1400px) 92vw, 1280px"
       fetchpriority="high"
     />
