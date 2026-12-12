@@ -151,21 +151,32 @@ async function run(browser, lang, width) {
   const tile = (slug) => page.locator('.apartment-tile[data-slug="' + slug + '"]')
   const search = page.locator('#search [type=submit]')
   const [, , , , searchLabel, compareLabel] = languages[lang]
-  const rows = page.locator('[data-compare-unit]')
+  const layouts = {
+    grid: page.locator('#wohnungen [data-layout=grid]'),
+    compare: page.locator('#wohnungen [data-layout=compare]'),
+  }
+  const checkLayout = async (target) => {
+    await page.locator('#wohnungen [data-layout=' + target + '][aria-pressed=true]').waitFor()
+    assert.equal(
+      await layouts[target === 'compare' ? 'grid' : 'compare'].getAttribute('aria-pressed'),
+      'false',
+    )
+    assert.equal(await page.locator('#wohnungen .apartment-tile[data-slug]').count(), 7)
+    assert.equal(await page.locator('#wohnungen .apartment-tile:visible').count(), 7)
+  }
+  const switchLayout = async (target) => {
+    await press(layouts[target])
+    await page.waitForURL(start + (target === 'compare' ? '#vergleich' : '#wohnungen'))
+    await checkLayout(target)
+  }
   const compare = async (withDates) => {
     const rates = new Map()
+    const amount = withDates ? '[data-summary] strong' : '[data-start-rate] strong'
     for (const slug of Object.keys(units)) {
-      const rate = tile(slug).locator(withDates ? '[data-estimate] strong' : '[data-start-rate] strong')
+      const rate = tile(slug).locator(amount)
       if (await rate.count()) rates.set(slug, (await rate.innerText()).trim())
     }
-    if (!withDates && (await page.locator('#menu').isVisible())) await press(page.locator('#menu'))
-    const menuLink = page.locator('#links a[href$="/vergleich/"]')
-    const link = withDates ? page.locator('#wohnungen a[href$="/vergleich/"]') : menuLink
-    assert.equal((await link.innerText()).trim(), compareLabel)
-    await press(link)
-    await page.waitForURL(start + 'vergleich/')
-    assert.equal(await menuLink.getAttribute('aria-current'), 'page')
-    assert.equal((await page.locator('h1').innerText()).trim(), compareLabel)
+    await switchLayout('compare')
     assert.equal((await search.innerText()).trim(), searchLabel)
     if (withDates) {
       await page.locator('#report:not(:empty)').waitFor()
@@ -174,15 +185,18 @@ async function run(browser, lang, width) {
         assert.equal(await page.inputValue('[name=' + key + ']'), String(value))
     }
     await checkPage(page, lang)
-    assert.equal(await rows.count(), 7)
     for (const [slug, name] of Object.entries(units)) {
-      const row = page.locator('[data-compare-unit="' + slug + '"]')
-      assert((await row.innerText()).includes(name))
-      assert.equal(new URL(await row.getAttribute('href'), start).href, start + 'wohnungen/' + slug + '/')
-      const price = (await row.locator('.compare-price').innerText()).trim()
-      assert(price, 'Missing price or request status for ' + slug)
-      if (rates.has(slug))
-        assert(price.replace(/\s/g, '').includes(rates.get(slug).replace(/\s/g, '')), slug + ': ' + price)
+      const card = tile(slug)
+      const title = card.locator('.tile-title h3 a')
+      assert.equal((await title.innerText()).trim(), name)
+      assert.equal(new URL(await title.getAttribute('href'), start).href, start + 'wohnungen/' + slug + '/')
+      if (rates.has(slug)) {
+        const price = card.locator(amount)
+        assert(await price.isVisible(), 'Missing price for ' + slug)
+        assert.equal((await price.innerText()).trim(), rates.get(slug), slug)
+      } else {
+        assert((await card.locator('[data-price]').innerText()).trim(), 'Missing request status for ' + slug)
+      }
     }
   }
   const contact = start + 'kontakt/'
@@ -239,11 +253,10 @@ async function run(browser, lang, width) {
     assert.equal((await search.innerText()).trim(), searchLabel)
     await press(search)
     await page.locator('#date-picker[open]').waitFor()
-    assert.equal(await rows.count(), 0)
+    await checkLayout('grid')
     await press(page.locator('#date-picker [data-dismiss]'))
     await compare(false)
-    await page.goBack()
-    await page.waitForURL(start)
+    await switchLayout('grid')
     await page.locator('[name=arrival]').fill(trip.arrival)
     await page.locator('[name=departure]').fill(trip.departure)
     await press(page.locator('#group'))
@@ -258,20 +271,21 @@ async function run(browser, lang, width) {
     await press(page.locator('#apply'))
     await press(search)
     await page.locator('#report:not(:empty)').waitFor()
-    assert.equal(await rows.count(), 0)
+    await checkLayout('grid')
     assert(await page.locator('#report').evaluate((e) => e.getBoundingClientRect().top < innerHeight))
     await checkPage(page, lang)
     await checkTravel(page)
     assert.equal(await page.locator('.apartment-tile [data-price] a.btn').count(), 7)
     await compare(true)
-    await press(page.locator('[data-compare-unit=rubin]'))
+    await press(tile('rubin').locator('.tile-title h3 a'))
     await page.waitForURL(start + 'wohnungen/rubin/')
     await page.locator('[data-price] a.btn').waitFor()
     await checkTravel(page)
     await page.goBack()
-    await page.waitForURL(start + 'vergleich/')
-    await page.goBack()
-    await page.waitForURL(start)
+    await page.waitForURL(start + '#vergleich')
+    await checkLayout('compare')
+    await checkTravel(page)
+    await switchLayout('grid')
     // Verify a photo entry and the detail gallery without following any outbound booking link.
     await press(tile('saphir').locator('a.photo'))
     await page.waitForURL(start + 'wohnungen/saphir/')
@@ -325,6 +339,26 @@ async function run(browser, lang, width) {
         assert.equal(await page.evaluate(() => JSON.parse(sessionStorage.getItem('aq:share:trip')).linen), 0)
       }
     }
+    // Existing direct links remain valid in every language.
+    assert.equal((await page.goto(start + 'vergleich/'))?.status(), 200)
+    await checkLayout('compare')
+    assert.equal((await page.locator('h1').innerText()).trim(), compareLabel)
+    assert.equal(await page.locator('#links a[href$="/vergleich/"]').count(), 0)
+    assert.equal(await page.locator('#links a[href$="/wohnungen/"]').getAttribute('aria-current'), 'page')
+    await checkPage(page, lang)
+    await press(page.locator('[data-choose-homes]'))
+    await page.locator('#compare-picker[open]').waitFor()
+    await press(page.locator('[data-pick-clear]'))
+    await press(page.locator('[data-pick-home=saphir]'))
+    assert(await page.locator('[data-pick-apply]').isDisabled())
+    await press(page.locator('[data-pick-home=rubin]'))
+    await press(page.locator('[data-pick-apply]'))
+    assert.equal(await page.locator('#wohnungen .apartment-tile:visible').count(), 2)
+    await press(page.locator('[data-differences]'))
+    assert.equal(await page.locator('[data-compare-fact=area]:visible').count(), 0)
+    assert.equal(await page.locator('[data-compare-fact=highlight]:visible').count(), 2)
+    await press(layouts.grid)
+    await checkLayout('grid')
     assert.deepEqual(errors, [])
     console.log(
       remote ? 'Public' : 'Local',

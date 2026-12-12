@@ -1,4 +1,5 @@
-import { get, lang, money, read, save, t } from './browser'
+import { installComparison } from './comparison'
+import { get, lang, read, save, t } from './browser'
 import { units, type Result, type Slug, type Trip } from './contract'
 import { estimate, shortOfMinimum } from './rates'
 
@@ -34,29 +35,21 @@ type Results = 'base' | 'pending' | 'estimate' | 'error' | Result[]
 export function installHomeOptions(onChange: () => void) {
   const panel = get('[data-home-filters]')
   if (!panel) return
-  const list = get('.apartment-tiles, .compare-table')
+  const list = get('.apartment-tiles')
   const rows = Array.from(list.children, (child) => {
     const node = child as HTMLElement
-    const slug = (node.dataset.compareUnit ?? node.dataset.slug) as Slug
-    const price = node.querySelector<HTMLElement>('.compare-price')
+    const slug = node.dataset.slug as Slug
     return {
       node,
       slug,
-      main: price?.querySelector('strong'),
-      detail: price?.querySelector('small'),
-      base: price?.querySelector('strong')?.textContent ?? '',
-      note: price?.querySelector('small')?.textContent ?? '',
       cents: Number(node.dataset.base) || Infinity,
       rank: 0,
     }
   })
-  const compare = get<HTMLSelectElement>('#sort-comparison')
-  if (compare) {
-    get('[data-sort-control]').hidden = false
-    compare.onchange = () => {
-      save('comparison-sort', compare.value)
-      arrange()
-    }
+  const sortBy = get<HTMLSelectElement>('#sort-comparison')
+  sortBy.onchange = () => {
+    save('comparison-sort', sortBy.value)
+    arrange()
   }
   const buttons = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-filter-home]'))
   const clear = get<HTMLButtonElement>('[data-clear-homes]', panel)
@@ -66,15 +59,18 @@ export function installHomeOptions(onChange: () => void) {
   let results: Results = 'base'
   const minimums = new Map<Slug, number>()
 
+  const comparison = installComparison(list, () => {
+    arrange()
+    onChange()
+  })
+
   function unmet(slug: Slug) {
     return [...selected].filter((k) => !(options[k] as Slug[]).includes(slug))
   }
 
   function restore() {
-    if (compare) {
-      const sort = read<string>('comparison-sort')
-      compare.value = sort && Array.from(compare.options).some((o) => o.value === sort) ? sort : 'default'
-    }
+    const sort = read<string>('comparison-sort')
+    sortBy.value = sort && Array.from(sortBy.options).some((o) => o.value === sort) ? sort : 'default'
     const stored = read<string[]>('home-options')
     selected.clear()
     if (Array.isArray(stored))
@@ -109,6 +105,8 @@ export function installHomeOptions(onChange: () => void) {
       candidates = 0
     for (const row of rows) {
       const { node, slug } = row
+      node.hidden = !comparison.includes(slug)
+      if (node.hidden) continue
       const personal = unmet(slug).map((k) => missing[k][label])
       const capacity = party > units[slug].capacity
       node.toggleAttribute('data-capacity', capacity)
@@ -136,7 +134,7 @@ export function installHomeOptions(onChange: () => void) {
         row.rank = record && record.status !== 'available' ? 1 : 0
       }
     }
-    const n = rows.length
+    const n = rows.filter((row) => !row.node.hidden).length
     const feedback =
       fits === 0
         ? [
@@ -162,14 +160,15 @@ export function installHomeOptions(onChange: () => void) {
     if (open) count.textContent = (count.textContent ? count.textContent + ' · ' : '') + pending
     const heading = document.querySelector<HTMLElement>('#report strong[data-overall]')
     if (heading) {
-      heading.textContent = !selected.size
-        ? heading.dataset.overall!
-        : Array.isArray(results) && candidates && !open
-          ? available + ' / ' + candidates + ' · ' + t.available
-          : feedback + (open ? ' · ' + pending : '')
+      heading.textContent =
+        !selected.size && n === rows.length
+          ? heading.dataset.overall!
+          : Array.isArray(results) && candidates && !open
+            ? available + ' / ' + candidates + ' · ' + t.available
+            : feedback + (open ? ' · ' + pending : '')
     }
     const score = (r: (typeof rows)[number]) => {
-      switch (compare?.value) {
+      switch (comparison.active() ? sortBy.value : 'default') {
         case 'price':
           return r.cents
         case 'area':
@@ -182,9 +181,11 @@ export function installHomeOptions(onChange: () => void) {
     }
     const ordered = [...rows].sort((a, b) => a.rank - b.rank || score(a) - score(b))
     // Use real DOM order so the visual and keyboard sequences remain identical.
+    const changed = ordered.some(({ node }, i) => list.children[i] !== node)
     ordered.forEach(({ node }, i) => {
       if (list.children[i] !== node) list.insertBefore(node, list.children[i])
     })
+    comparison.refresh(changed)
   }
   panel.hidden = false
   restore()
@@ -201,46 +202,23 @@ export function installHomeOptions(onChange: () => void) {
         const minimum = shortOfMinimum(slug, trip)
         if (minimum) minimums.set(slug, minimum)
       }
-    if (compare) {
-      get('[data-base-note]').hidden = state !== 'base'
-      get('[data-estimate-note]').hidden = state !== 'estimate'
-      for (const row of rows) {
-        const { slug, node, main, detail } = row
-        if (!main || !detail) continue
-        row.cents = Infinity
-        if (state === 'base') {
-          delete node.dataset.status
-          main.textContent = row.base
-          detail.textContent = row.note
-          row.cents = Number(node.dataset.base) || Infinity
-          continue
-        }
-        const record = Array.isArray(state) ? state.find((x) => x.slug === slug) : null
-        const capacity = party > units[slug].capacity
-        const price = capacity
-          ? null
-          : state === 'estimate'
-            ? estimate(slug, trip)
-            : record?.status === 'available'
-              ? record.price
-              : null
-        if (price) {
-          node.dataset.status = state === 'estimate' ? 'estimate' : 'available'
-          row.cents = price.total ?? price.stay
-          main.textContent = money(row.cents)
-          detail.textContent = price.total == null ? t.plus : t.incl
-        } else {
-          const minimum = record?.minimum ?? minimums.get(slug)
-          const status = capacity
-            ? 'capacity'
-            : (record?.status ?? (minimum ? 'minimum' : state === 'pending' ? 'checking' : 'request'))
-          node.dataset.status = status
-          main.textContent = status === 'error' || status === 'available' ? t.request : t[status]
-          detail.textContent = !capacity && minimum ? minimum + ' ' + t.nights : ''
-        }
-      }
+    for (const row of rows) {
+      const price =
+        state === 'estimate'
+          ? estimate(row.slug, trip)
+          : Array.isArray(state)
+            ? state.find((r) => r.slug === row.slug && r.status === 'available')?.price
+            : null
+      row.cents =
+        state === 'base'
+          ? Number(row.node.dataset.base) || Infinity
+          : (price?.total ?? price?.stay ?? Infinity)
     }
     arrange()
   }
-  return { update, matches: (slug: Slug) => !unmet(slug).length && party <= units[slug].capacity }
+  return {
+    update,
+    matches: (slug: Slug) =>
+      comparison.includes(slug) && !unmet(slug).length && party <= units[slug].capacity,
+  }
 }

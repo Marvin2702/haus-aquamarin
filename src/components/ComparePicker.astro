@@ -1,0 +1,341 @@
+---
+import { homes } from '../data/homes'
+import type { Lang } from '../lib/contract'
+import { strings } from '../lib/strings'
+import Icon from './Icon.astro'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const t = strings(lang)
+const edit = { de: 'Auswahl ändern', en: 'Edit selection', nl: 'Keuze wijzigen', da: 'Skift valg' }[lang]
+const [choose, all, clear, minimum, selection] = {
+  de: [
+    'Wohnungen auswählen',
+    'Alle auswählen',
+    'Auswahl leeren',
+    'Wähle mindestens 2 Wohnungen.',
+    '{n} von 7 ausgewählt',
+  ],
+  en: [
+    'Choose apartments',
+    'Select all',
+    'Clear selection',
+    'Choose at least 2 apartments.',
+    '{n} of 7 selected',
+  ],
+  nl: [
+    'Appartementen kiezen',
+    'Alles selecteren',
+    'Selectie wissen',
+    'Kies minstens 2 appartementen.',
+    '{n} van 7 geselecteerd',
+  ],
+  da: ['Vælg lejligheder', 'Vælg alle', 'Ryd valg', 'Vælg mindst 2 lejligheder.', '{n} af 7 valgt'],
+}[lang]
+---
+
+<button
+  type="button"
+  data-choose-homes
+  data-selection=""
+  aria-haspopup="dialog"
+  aria-controls="compare-picker"
+  hidden
+>
+  <Icon name="compare" size={18} />
+  <span data-pick-label data-edit={edit}>
+    {choose}
+  </span>
+  <span data-pick-count hidden></span>
+</button>
+<dialog id="compare-picker" aria-labelledby="pick-title" aria-describedby="pick-status">
+  <div class="pick-heading">
+    <h2 id="pick-title">{choose}</h2>
+    <button type="button" class="round" data-pick-close aria-label={t.close}>
+      <Icon name="close" size={19} />
+    </button>
+  </div>
+  <div class="pick-list">
+    <div class="pick-bulk">
+      <button type="button" data-pick-all>
+        {all}
+      </button>
+      <button type="button" data-pick-clear>
+        {clear}
+      </button>
+    </div>
+    {homes.map(({ slug, name, photos, area, floor, capacity }) => (
+      <label class="pick-row">
+        <img src={photos[0].small} width="72" height="54" loading="lazy" decoding="async" alt="" />
+        <span>
+          <strong>{name}</strong>
+          <small>
+            {area}&nbsp;m² · {floor[lang]} · {capacity}&nbsp;{t.guests}
+          </small>
+        </span>
+        <input type="checkbox" data-pick-home={slug} autocomplete="off" />
+      </label>
+    ))}
+  </div>
+  <div class="pick-foot">
+    <span
+      id="pick-status"
+      role="status"
+      aria-atomic="true"
+      data-minimum={minimum}
+      data-selection-label={selection}
+    ></span>
+    <button type="button" data-pick-apply class="btn">
+      {t.apply}
+    </button>
+  </div>
+</dialog>
+
+<script>
+  import { get, read, save } from '../lib/browser'
+
+  const trigger = get<HTMLButtonElement>('[data-choose-homes]')
+  const count = get('[data-pick-count]', trigger)
+  const label = get('[data-pick-label]', trigger)
+  const choose = label.textContent
+  const picker = get<HTMLDialogElement>('#compare-picker')
+  const list = get('.pick-list', picker)
+  const inputs = Array.from(picker.querySelectorAll<HTMLInputElement>('[data-pick-home]'))
+  const apply = get<HTMLButtonElement>('[data-pick-apply]', picker)
+  const status = get('#pick-status', picker)
+  const key = 'compare-homes'
+  const slugs = inputs.map((input) => input.dataset.pickHome!)
+  const checked = () => slugs.filter((_, i) => inputs[i].checked)
+  let committed = slugs
+
+  function refresh() {
+    const n = checked().length
+    apply.disabled = n < 2
+    status.textContent = apply.disabled
+      ? status.dataset.minimum!
+      : status.dataset.selectionLabel!.replace('{n}', String(n))
+  }
+  function select(selection: string[]) {
+    inputs.forEach((input, i) => (input.checked = selection.includes(slugs[i])))
+    refresh()
+  }
+  function publish(selection: string[]) {
+    committed = selection
+    const all = selection.length === slugs.length
+    trigger.dataset.selection = all ? '' : selection.join(',')
+    label.textContent = all ? choose : label.dataset.edit!
+    count.textContent = all ? '' : selection.length + '/' + slugs.length
+    count.hidden = all
+    trigger.hidden = false
+    trigger.dispatchEvent(new CustomEvent('homes-picked', { bubbles: true }))
+  }
+  function restore() {
+    const saved = read<unknown>(key)
+    const valid = Array.isArray(saved) ? slugs.filter((s) => saved.includes(s)) : []
+    publish(valid.length >= 2 ? valid : slugs)
+  }
+  trigger.onclick = () => {
+    select(committed)
+    picker.showModal()
+    list.scrollTop = 0
+  }
+  get('[data-pick-all]', picker).onclick = () => select(slugs)
+  get('[data-pick-clear]', picker).onclick = () => select([])
+  get('[data-pick-close]', picker).onclick = () => picker.close()
+  picker.onchange = refresh
+  apply.onclick = () => {
+    const selection = checked()
+    if (selection.length < 2) return
+    save(key, selection)
+    picker.close()
+    publish(selection)
+  }
+  restore()
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return
+    if (picker.open) picker.close()
+    restore()
+  })
+</script>
+
+<style>
+  [data-choose-homes] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 8px 15px;
+    border-radius: 1.5rem;
+    background: #f1f4f6;
+    color: var(--ink);
+    font: 650 0.875rem/1.35 var(--heading);
+  }
+  [data-choose-homes]:is(:hover, :focus-visible),
+  [data-choose-homes]:not([data-selection='']) {
+    background: var(--aqua);
+    color: var(--sea);
+  }
+  [data-pick-count] {
+    padding: 3px 8px;
+    background: var(--sea);
+    color: white;
+    font: 700 0.8125rem/1.3 var(--sans);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    border-radius: 1rem;
+  }
+  #compare-picker {
+    --edge: clamp(12px, 4vw, 24px);
+    width: min(490px, 96vw);
+    max-width: 96vw;
+    max-height: min(94dvh, 100dvh - 16px);
+    padding: 0;
+    border-radius: 24px;
+    text-align: left;
+  }
+  #compare-picker[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  #compare-picker::backdrop {
+    background: #102b4494;
+    backdrop-filter: blur(5px);
+  }
+  .pick-heading,
+  .pick-bulk,
+  .pick-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+  .pick-heading {
+    padding: 12px var(--edge) 6px;
+  }
+  .pick-heading h2 {
+    font-size: clamp(1.2rem, 4.7vw, 1.55rem);
+    hyphens: auto;
+  }
+  .pick-heading .round {
+    background: #f1f4f6;
+    border: 0;
+  }
+  .pick-list {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--edge) 12px;
+    scroll-padding-block: 8px;
+  }
+  .pick-bulk {
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .pick-bulk button {
+    min-height: 44px;
+    color: var(--sea);
+    font: 650 0.9375rem/1.3 var(--sans);
+  }
+  .pick-bulk button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  #compare-picker .pick-row {
+    display: grid;
+    grid-template-columns: clamp(48px, 16vw, 72px) 1fr 24px;
+    align-items: center;
+    gap: clamp(8px, 2vw, 14px);
+    padding: 8px 12px 8px 8px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    cursor: pointer;
+    font: 650 1rem/1.35 var(--heading);
+    color: var(--ink);
+  }
+  .pick-row + .pick-row {
+    margin-top: 6px;
+  }
+  #compare-picker .pick-row:has(:checked) {
+    background: var(--aqua);
+    border-color: var(--green);
+  }
+  #compare-picker .pick-row:hover {
+    border-color: var(--sea);
+  }
+  .pick-row img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+  .pick-row small {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font: 500 0.9rem/1.35 var(--sans);
+  }
+  .pick-row input {
+    margin: 0;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    accent-color: var(--sea);
+  }
+  @media (forced-colors: none) {
+    .pick-row input {
+      appearance: none;
+      border: 1.5px solid var(--muted);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+    }
+    .pick-row input:checked {
+      background: var(--sea);
+      border-color: var(--sea);
+    }
+    .pick-row input:checked::before {
+      content: '';
+      width: 6px;
+      height: 11px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: translateY(-1px) rotate(45deg);
+    }
+  }
+  .pick-foot {
+    padding: 12px var(--edge) max(12px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    font: 600 0.9375rem/1.35 var(--sans);
+    color: var(--muted);
+  }
+  [data-pick-apply] {
+    min-width: 44%;
+    padding: 10px 14px;
+    border-radius: 2rem;
+  }
+  @media (max-width: 440px) {
+    .pick-foot {
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+      gap: 8px;
+    }
+  }
+  @media (max-height: 34rem) {
+    .pick-heading,
+    .pick-foot {
+      padding-block: 6px;
+    }
+    .pick-heading h2 {
+      font-size: 1rem;
+    }
+    .pick-foot {
+      gap: 4px;
+      font-size: 0.875rem;
+    }
+  }
+</style>

@@ -27,11 +27,9 @@ const metric = {
       <a href="tel:+491727952082">+49 172 7952082</a>
     </div>
     <div>
-      {(['apartments', 'comparison', 'guide', 'longstay', 'arrival', 'about', 'faq', 'contact'] as const).map(
-        (k) => (
-          <a href={url(lang, k)}>{t[k]}</a>
-        ),
-      )}
+      {(['apartments', 'guide', 'longstay', 'arrival', 'about', 'faq', 'contact'] as const).map((k) => (
+        <a href={url(lang, k)}>{t[k]}</a>
+      ))}
     </div>
     <div>
       {(['terms', 'legal', 'privacy'] as const).map((k) => (

@@ -144,7 +144,6 @@
 }
 .search-actions .btn {
   padding: 0.8rem clamp(16px, 1.85vw, 30px);
-  border-radius: 15px;
   min-height: 60px;
   font-size: 1rem;
 }
@@ -153,6 +152,7 @@
     transition:
       background-color 0.16s ease,
       color 0.16s ease,
+      scale 0.15s ease,
       box-shadow 0.16s ease;
   }
 }
@@ -219,7 +219,6 @@
   }
   .search-actions .btn {
     padding-inline: 10px;
-    border-radius: 13px;
     font-size: 0.95rem;
   }
   .date-field input {

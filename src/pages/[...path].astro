@@ -7,7 +7,6 @@ import { infoMeta } from '../data/info'
 import { strings } from '../lib/strings'
 import Search from '../components/Search.astro'
 import Listing from '../components/Listing.astro'
-import Comparison from '../components/Comparison.astro'
 import Detail from '../components/Detail.astro'
 import Checkout from '../components/Checkout.astro'
 import Coast from '../components/Coast.astro'
@@ -226,8 +225,9 @@ const schema = unit
         </div>
       )}
       {page === 'home' && <Coast {lang} />}
-      {page === 'comparison' && <Comparison {lang} />}
-      {(page === 'home' || page === 'apartments') && <Listing {lang} home={page === 'home'} />}
+      {(page === 'home' || directory) && (
+        <Listing {lang} home={page === 'home'} compare={page === 'comparison'} />
+      )}
       {page === 'home' && <Host {lang} />}
       {unit && <Detail {lang} unit={unit} />}
       {page === 'checkout' && <Checkout {lang} />}

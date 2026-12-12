@@ -113,7 +113,6 @@ body .extra-tick {
 }
 body #report:not(:empty),
 body #review .sum,
-body .switch button[aria-pressed='true'],
 body .ha-info .ha-info-walks {
   background: var(--aqua);
   color: var(--navy);

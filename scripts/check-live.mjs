@@ -67,7 +67,13 @@ try {
     .evaluate((img) => img.decode())
   await page.locator('[name=departure]').blur()
   await page.screenshot({ path: 'docs/pruefung/live-mobil.png' })
-  await page.click('[data-layout=list]')
+  await page.click('[data-layout=compare]')
+  await page.locator('[data-compare-fact=area]').first().waitFor()
+  assert.equal(await page.locator('.apartment-tile').count(), 7)
+  assert.equal(
+    await page.locator('[data-summary] strong').count(),
+    records.filter((row) => row.stayCents).length,
+  )
   await page.locator('#wohnungen').evaluate((el) => el.scrollIntoView())
   await page.evaluate(() =>
     Promise.all(
@@ -76,7 +82,7 @@ try {
         .map((i) => i.decode()),
     ),
   )
-  await page.screenshot({ path: 'docs/pruefung/live-liste.png' })
+  await page.screenshot({ path: 'docs/pruefung/live-vergleich.png' })
   await page.click('[data-layout=grid]')
   await page.setViewportSize({ width: 1440, height: 1070 })
   await page.mouse.move(1410, 990)

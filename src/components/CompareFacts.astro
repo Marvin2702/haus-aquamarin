@@ -1,0 +1,203 @@
+---
+import type { Home, Lang, Slug } from '../lib/contract'
+import { features } from '../lib/directory'
+
+interface Props {
+  lang: Lang
+  unit: Home
+}
+const { lang, unit } = Astro.props
+const t = (de: string, en: string, nl: string, da: string) => ({ de, en, nl, da })[lang]
+
+// Keep short, room-specific facts aligned with the amenities, notes and photos in data/homes.ts.
+const compactBath = t(
+  'Kleines Duschbad',
+  'Compact shower room',
+  'Kleine badkamer met douche',
+  'Lille brusebad',
+)
+const details = {
+  saphir: {
+    kitchen: t(
+      'Kombibackofen und Geschirrspüler',
+      'Combination oven and dishwasher',
+      'Combioven en vaatwasser',
+      'Kombiovn og opvaskemaskine',
+    ),
+    bathroom: compactBath,
+    highlight: features.saphir[lang],
+  },
+  rubin: {
+    kitchen: t(
+      'Ceranfeld und Backofen',
+      'Ceramic hob and oven',
+      'Keramische kookplaat en oven',
+      'Keramisk kogeplade og ovn',
+    ),
+    bathroom: t(
+      'Dusche mit niedrigem Einstieg',
+      'Low-entry shower',
+      'Douche met lage instap',
+      'Bruser med lav kant',
+    ),
+    highlight: features.rubin[lang],
+  },
+  opal: {
+    kitchen: t(
+      'Vier Kochzonen und Mini-Geschirrspüler',
+      'Four cooking zones and compact dishwasher',
+      'Vier kookzones en minivaatwasser',
+      'Fire kogezoner og miniopvaskemaskine',
+    ),
+    bathroom: compactBath,
+    highlight: t(
+      'Vom Schlafzimmer auf den Balkon',
+      'Balcony off the bedroom',
+      'Vanuit de slaapkamer zo het balkon op',
+      'Fra soveværelset ud på altanen',
+    ),
+  },
+  tuerkis: {
+    kitchen: t(
+      'Induktion und großer Geschirrspüler',
+      'Induction hob and full-size dishwasher',
+      'Inductie en grote vaatwasser',
+      'Induktion og stor opvaskemaskine',
+    ),
+    bathroom: compactBath,
+    highlight: t(
+      'Frühstück unter dem Dachfenster',
+      'Breakfast under the skylight',
+      'Ontbijten onder het dakraam',
+      'Morgenmad under tagvinduet',
+    ),
+  },
+  topas: {
+    kitchen: t(
+      'Mini-Geschirrspüler und Mikrowelle mit Grill',
+      'Compact dishwasher and microwave with grill',
+      'Minivaatwasser en magnetron met grill',
+      'Miniopvaskemaskine og mikroovn med grill',
+    ),
+    bathroom: t(
+      'Duschbad mit Dachfenster',
+      'Shower room with skylight',
+      'Doucheruimte met dakraam',
+      'Brusebad med tagvindue',
+    ),
+    highlight: t(
+      'Zwei Sofas an der Balkontür',
+      'Two sofas by the balcony door',
+      'Twee banken bij de balkondeur',
+      'To sofaer ved altandøren',
+    ),
+  },
+  bernstein: {
+    kitchen: t(
+      'Mikrowelle, kein Backofen oder Geschirrspüler',
+      'Microwave, no oven or dishwasher',
+      'Magnetron, geen oven of vaatwasser',
+      'Mikroovn, ingen ovn eller opvaskemaskine',
+    ),
+    bathroom: t(
+      'Duschbad mit Fenster',
+      'Shower room with window',
+      'Doucheruimte met raam',
+      'Brusebad med vindue',
+    ),
+    highlight: t(
+      'Tisch für zwei an der Terrassentür',
+      'Table for two by the patio door',
+      'Tafel voor twee bij de terrasdeur',
+      'Bord til to ved terrassedøren',
+    ),
+  },
+  smaragd: {
+    kitchen: t(
+      'Zwei Kochzonen und Mikrowelle',
+      'Two cooking zones and microwave',
+      'Twee kookzones en magnetron',
+      'To kogezoner og mikroovn',
+    ),
+    bathroom: t('Duschbad', 'Shower room', 'Badkamer met douche', 'Brusebad'),
+    highlight: t('Eigener Eingang', 'Private entrance', 'Eigen ingang', 'Egen indgang'),
+  },
+} satisfies Record<Slug, { kitchen: string; bathroom: string; highlight: string }>
+const special = details[unit.slug]
+const facts = {
+  area: {
+    label: t('Wohnfläche', 'Floor area', 'Woonoppervlak', 'Boligareal'),
+    value: t('ca.', 'Approx.', 'ca.', 'ca.') + ' ' + unit.area + ' m²',
+    path: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M4 20 20 4',
+  },
+  capacity: {
+    label: t('Platz für', 'Sleeps', 'Plaats voor', 'Plads til'),
+    value: unit.capacity + ' ' + t('Gäste', 'guests', 'gasten', 'gæster'),
+    path: 'M15 20v-1a6 6 0 0 0-12 0v1M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7-6a3 3 0 0 1 0 6m5 10v-1a6 6 0 0 0-4-5.7',
+  },
+  bedrooms: {
+    label: t('Schlafzimmer', 'Bedrooms', 'Slaapkamers', 'Soveværelser'),
+    value: unit.bedrooms ? String(unit.bedrooms) : t('Studio', 'Studio', 'Studio', 'Studiolejlighed'),
+    path: 'M3 21h18M5 21V3h14v18M15 12h.2',
+  },
+  beds: {
+    label: t('Betten', 'Beds', 'Bedden', 'Senge'),
+    value: unit.beds[lang],
+    path: 'M3 20v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 17h18M5 11V5h14v6M12 8v3',
+  },
+  floor: {
+    label: t('Etage', 'Floor', 'Verdieping', 'Etage'),
+    value: unit.floor[lang],
+    path: 'M2 8 12 3l10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+  },
+  access: {
+    label: t('Zugang', 'Access', 'Toegang', 'Adgang'),
+    value: unit.access[lang],
+    path: 'M2 20h5v-5h5v-5h5V5h5M3 11l7-7M4 4h6v6',
+  },
+  outdoor: {
+    label: t('Draußen', 'Outdoor space', 'Buiten', 'Udenfor'),
+    value: unit.outdoor[lang],
+    path: 'M2 17h20M6 17a6 6 0 0 1 12 0M12 4v3M4 8l2 2m14-2-2 2M5 21h14',
+  },
+  kitchen: {
+    label: t('Küche', 'Kitchen', 'Keuken', 'Køkken'),
+    value: special.kitchen,
+    path: 'M5 3v6a3 3 0 0 0 6 0V3M8 3v18M19 3c-3 2-4 5-4 11h4m0-11v18',
+  },
+  bathroom: {
+    label: t('Bad', 'Bathroom', 'Badkamer', 'Bad'),
+    value: special.bathroom,
+    path: 'M4 21V7a4 4 0 0 1 8 0v1M7 13a5 5 0 0 1 10 0zM9 16v1m3-1v1m3-1v1m-6 3v1m3-1v1m3-1v1',
+  },
+  highlight: {
+    label: t('Besonderheit', 'Highlight', 'Bijzonder detail', 'Særligt her'),
+    value: special.highlight,
+    path: 'M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9L7.5 14 3 9.6l6.2-.9z',
+  },
+}
+---
+
+<dl class="compare-facts">
+  {Object.entries(facts).map(([key, { label, value, path }]) => (
+    <div data-compare-fact={key}>
+      <dt>
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d={path} />
+        </svg>
+        {label}
+      </dt>
+      <dd>{value}</dd>
+    </div>
+  ))}
+</dl>

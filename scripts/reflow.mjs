@@ -38,15 +38,31 @@ async function inspect(p, key, lang) {
         const names = (node) => node.id || String(node.className || node.nodeName).split(' ')[0]
         const scroll = document.documentElement.scrollWidth - width
         if (scroll > 1) issues.push('scroll:' + scroll)
+        // The comparison and its synchronized sticky heading scroll together.
+        // Both viewports must fit the page, and individual cells must still fit.
+        const comparison = document.querySelector('#wohnungen:has([data-layout=compare][aria-pressed=true])')
+        const tracks = []
+        if (comparison) {
+          const matrix = comparison.querySelector('.apartment-tiles')
+          const strip = comparison.querySelector('.compare-sticky [data-compare-strip]')
+          if (matrix && ['auto', 'scroll'].includes(getComputedStyle(matrix).overflowX)) {
+            tracks.push(matrix)
+            if (strip && getComputedStyle(strip).overflowX === 'hidden') tracks.push(strip)
+          }
+        }
         for (const node of document.querySelectorAll(
           'body *:not(svg):not(path):not(script):not(link):not(option):not(style)',
         )) {
           const r = box(node)
           if (!r.height || !r.width || node.closest('.skip') || node.tagName === 'IMG') continue
-          if (r.right > width + 1 || r.left < -1) issues.push('bounds:' + names(node))
+          const track = tracks.find((el) => el !== node && el.contains(node))
+          const left = track ? box(track).left + track.clientLeft - track.scrollLeft : 0
+          const right = track ? left + track.scrollWidth : width
+          if (r.right > right + 1 || r.left < left - 1) issues.push('bounds:' + names(node))
           const innerOverflow = node.scrollWidth - node.clientWidth
           if (
             innerOverflow > 3 &&
+            !tracks.includes(node) &&
             !(node.matches('header .mast') && innerOverflow === 10) &&
             node.clientWidth > 0 &&
             !['INPUT', 'SELECT', 'TEXTAREA'].includes(node.tagName) &&
@@ -127,8 +143,14 @@ try {
       await p.waitForSelector('.card .sum')
       await p.evaluate(() => document.querySelectorAll('.card details').forEach((e) => (e.open = true)))
       await inspect(p, 'results', lang)
-      await p.click('[data-layout=list]')
-      await inspect(p, 'list', lang)
+      await p.click('[data-layout=compare]')
+      await p.waitForSelector('[data-layout=compare][aria-pressed=true]')
+      await inspect(p, 'comparison-results', lang)
+      await p.click('[data-choose-homes]')
+      await p.waitForSelector('#compare-picker[open]')
+      await inspect(p, 'compare-picker', lang)
+      await p.keyboard.press('Escape')
+      await p.click('[data-layout=grid]')
       const slugs = all ? ['rubin', 'opal', 'topas', 'smaragd', 'bernstein', 'tuerkis', 'saphir'] : ['saphir']
       for (const slug of slugs) {
         await go('wohnungen/' + slug + '/')

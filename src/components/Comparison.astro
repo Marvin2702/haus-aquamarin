@@ -1,93 +1,90 @@
 ---
-import { homes } from '../data/homes'
 import type { Lang } from '../lib/contract'
-import { directoryRates, features } from '../lib/directory'
-import { rateCopy, priceStamp } from '../lib/rates'
-import { url } from '../lib/routes'
-import { strings } from '../lib/strings'
 import Icon from './Icon.astro'
-import HomeFilters from './HomeFilters.astro'
-import '../styles/tiles.css'
-
+import ComparePicker from './ComparePicker.astro'
 interface Props {
   lang: Lang
 }
 const { lang } = Astro.props
-const t = strings(lang)
-const labels = rateCopy(lang)
-const rate = directoryRates(lang)
-const [sort, defaultOrder, lowest, largest, guests] = {
-  de: ['Sortieren nach', 'Standard', 'Niedrigster Preis', 'Größte Fläche', 'Meiste Schlafplätze'],
-  en: ['Sort by', 'Default order', 'Lowest price', 'Largest area', 'Most guests'],
-  nl: ['Sorteren op', 'Standaardvolgorde', 'Laagste prijs', 'Grootste oppervlakte', 'Meeste gasten'],
-  da: ['Sortér efter', 'Standardrækkefølge', 'Laveste pris', 'Største areal', 'Flest gæster'],
+const noCommonFacts = {
+  de: 'Bei jedem Merkmal gibt es Unterschiede in deiner Auswahl.',
+  en: 'The selected apartments differ in every category.',
+  nl: 'De gekozen appartementen verschillen in elke categorie.',
+  da: 'Der er forskelle i alle kategorier i dit udvalg.',
+}[lang]
+const [sort, defaultOrder, lowest, largest, guests, differences, previous, next] = {
+  de: [
+    'Sortieren nach',
+    'Sortieren',
+    'Niedrigster Preis',
+    'Größte Fläche',
+    'Meiste Schlafplätze',
+    'Nur Unterschiede',
+    'Vorherige Wohnung',
+    'Nächste Wohnung',
+  ],
+  en: [
+    'Sort by',
+    'Sort by',
+    'Lowest price',
+    'Largest area',
+    'Most guests',
+    'Differences only',
+    'Previous apartment',
+    'Next apartment',
+  ],
+  nl: [
+    'Sorteren op',
+    'Sorteren',
+    'Laagste prijs',
+    'Grootste oppervlakte',
+    'Meeste gasten',
+    'Alleen verschillen',
+    'Vorig appartement',
+    'Volgend appartement',
+  ],
+  da: [
+    'Sortér efter',
+    'Sortér',
+    'Laveste pris',
+    'Største areal',
+    'Flest gæster',
+    'Kun forskelle',
+    'Forrige lejlighed',
+    'Næste lejlighed',
+  ],
 }[lang]
 ---
 
-<section class="wrap comparison" aria-labelledby="compare-heading">
-  <div class="compare-title">
-    <h1 id="compare-heading">{t.comparison}</h1>
-    <label hidden data-sort-control>
-      {sort}
-      <select id="sort-comparison" autocomplete="off">
+<div class="comparison-bar" hidden>
+  <div class="compare-choices">
+    <ComparePicker {lang} />
+    <label class="difference-switch">
+      <input type="checkbox" role="switch" data-differences autocomplete="off" />
+      {differences}
+    </label>
+  </div>
+  <div class="compare-steps">
+    <label class="compact-sort">
+      <select id="sort-comparison" aria-label={sort} autocomplete="off">
         <option value="default">{defaultOrder}</option>
         <option value="price">{lowest}</option>
         <option value="area">{largest}</option>
         <option value="guests">{guests}</option>
       </select>
+      <Icon name="down" size={16} />
     </label>
+    <div class="step-pair">
+      <span data-compare-position aria-live="polite" aria-atomic="true"></span>
+      <button type="button" aria-controls="apartment-tiles" aria-label={previous} data-compare-prev>
+        <Icon name="left" size={18} />
+      </button>
+      <button type="button" aria-controls="apartment-tiles" aria-label={next} data-compare-next>
+        <Icon name="right" size={18} />
+      </button>
+    </div>
   </div>
-  <p class="fine" data-base-note>
-    {labels.terms} {labels.stamp} {priceStamp(lang)}.
+  <p class="fine" role="status" data-difference-note hidden>
+    {noCommonFacts}
   </p>
-  <p class="fine" data-estimate-note hidden>
-    {labels.estimate} · {labels.stamp} {priceStamp(lang)}.
-  </p>
-  <HomeFilters {lang} />
-  <div class="compare-table">
-    {homes.map(({ slug, name, photos, floor, bedrooms, area, capacity, beds, outdoor, access }) => {
-      const start = rate(slug)
-      return (
-        <a
-          class="compare-row"
-          href={url(lang, slug)}
-          data-compare-unit={slug}
-          data-area={area}
-          data-base={start.cents}
-        >
-          <img src={photos[0].small} width="104" height="76" alt="" />
-          <span class="compare-name">
-            <strong>{name}</strong>
-            <small>{floor[lang]}</small>
-            <small class="mismatch-reason" hidden></small>
-          </span>
-          <span class="compare-space">
-            <b>
-              {capacity} {t.guests} · ≈ {area} m²
-            </b>
-            <small>{bedrooms ? bedrooms + ' ' + (bedrooms === 1 ? t.room : t.rooms) : 'Studio'}</small>
-          </span>
-          <span class="compare-features">
-            {outdoor[lang]}
-            <small>
-              {beds[lang]}
-              {(slug === 'saphir' || slug === 'rubin') && <> · {features[slug][lang]}</>}
-            </small>
-            <small class="compare-access">{access[lang]}</small>
-          </span>
-          <span class="compare-price">
-            <strong>{start.text}</strong>
-            <small>{start.cents ? labels.basis : ''}</small>
-          </span>
-          <span class="compare-arrow">
-            <Icon name="right" size={18} />
-          </span>
-        </a>
-      )
-    })}
-  </div>
-  <a class="under" href={url(lang, 'apartments')}>
-    <Icon name="grid" size={17} />
-    {t.view}
-  </a>
-</section>
+</div>

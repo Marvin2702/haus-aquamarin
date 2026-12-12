@@ -1,0 +1,587 @@
+/* One set of photos, prices and actions for both directory views. */
+#vergleich {
+  scroll-margin-top: 20px;
+}
+#wohnungen .heading:has(+ .rate-notes) {
+  gap: 0.9rem 2rem;
+  margin-bottom: 0.95rem;
+}
+#wohnungen .rate-notes {
+  max-width: none;
+  margin-bottom: 0.95rem;
+}
+#wohnungen .view-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 100%;
+  position: relative;
+  isolation: isolate;
+  background: #edf0f3;
+  border-radius: 2rem;
+  padding: 4px;
+  min-height: 50px;
+}
+.view-choice::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 4px);
+  border-radius: inherit;
+  box-shadow:
+    0 2px 6px #15273a18,
+    0 1px 2px #15273a0e;
+  background: #fff;
+}
+#wohnungen[data-view='compare'] .view-choice::before {
+  transform: translateX(100%);
+}
+.view-choice button {
+  display: flex;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.6em 1.15em;
+  justify-content: center;
+  align-items: center;
+  border-radius: inherit;
+  font: 650 0.94rem/1.3 var(--heading);
+  color: var(--muted);
+  hyphens: auto;
+}
+.view-choice [aria-pressed='true'] {
+  color: var(--sea);
+  font-weight: 780;
+}
+.comparison-bar,
+.compare-choices,
+.compare-steps,
+.step-pair,
+.difference-switch,
+.compact-sort {
+  display: flex;
+  align-items: center;
+}
+.comparison-bar {
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  padding: 0.9rem 0 1.2rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.95rem;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.compare-choices,
+.compare-steps {
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: 0.4rem clamp(14px, 2vw, 32px);
+}
+.compare-steps {
+  margin-inline-start: auto;
+}
+[data-difference-note] {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+}
+.step-pair {
+  flex: none;
+  gap: 5px;
+}
+[data-compare-position] {
+  margin-right: 8px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 580;
+}
+.step-pair button {
+  background: #f1f4f6;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.step-pair button:disabled {
+  opacity: 0.45;
+}
+.step-pair button:enabled:is(:hover, :focus-visible) {
+  background: var(--aqua);
+  color: var(--sea);
+}
+.difference-switch {
+  cursor: pointer;
+  font-weight: 620;
+  min-height: 44px;
+  gap: 9px;
+}
+.difference-switch input {
+  flex: none;
+  appearance: none;
+  width: 42px;
+  height: 25px;
+  margin: 0;
+  padding: 3px;
+  border: none;
+  background: #66798c;
+  cursor: pointer;
+  border-radius: 16px;
+}
+.difference-switch input::before {
+  content: '';
+  display: block;
+  background: white;
+  box-shadow: 0 1px 3px #162b3750;
+  border-radius: 50%;
+  height: 19px;
+  width: 19px;
+}
+.difference-switch input:checked {
+  background: var(--sea);
+}
+.difference-switch input:checked::before {
+  transform: translateX(17px);
+}
+.compact-sort {
+  max-width: 100%;
+  min-width: 0;
+  position: relative;
+  color: var(--sea);
+}
+.compact-sort select {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 0.35em 1.45rem 0.35em 0;
+  font-weight: 650;
+  min-width: 0;
+  max-width: 100%;
+  width: auto;
+  min-height: 44px;
+  text-overflow: ellipsis;
+}
+.compact-sort svg {
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+}
+@supports (field-sizing: content) {
+  .compact-sort select {
+    field-sizing: content;
+  }
+}
+.directory-body {
+  position: relative;
+}
+.compare-facts,
+.compare-sticky {
+  display: none;
+}
+
+/* The columns and the small pinned name strip have the same native scroll pitch. */
+#wohnungen[data-view='compare'] {
+  --column-gap: clamp(18px, 2.4vw, 36px);
+  --column-width: calc((100% - var(--column-gap) * 2) / 3);
+}
+#wohnungen[data-view='compare'][data-pair] .directory-body {
+  --column-width: calc((100% - var(--column-gap)) / 2);
+  width: min(940px, 100%);
+  margin-inline: auto;
+}
+#wohnungen[data-view='compare'] :is(.apartment-tiles, [data-compare-strip]) {
+  display: grid;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--column-width);
+  gap: 0 var(--column-gap);
+  width: 100%;
+  min-width: 0;
+  scrollbar-width: none;
+}
+#wohnungen[data-view='compare'] .apartment-tiles {
+  grid-template-rows: auto auto repeat(var(--facts, 10), auto);
+  align-items: stretch;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding: 0 0 12px;
+}
+#wohnungen[data-view='compare'] .apartment-tile {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
+  scroll-snap-align: start;
+  container-type: normal;
+  padding: 0;
+  box-shadow: none;
+  border: none;
+  background: transparent;
+  border-radius: 18px;
+  text-align: center;
+}
+#wohnungen[data-view='compare'] .apartment-tile:has(:focus-visible) {
+  scroll-margin: 0;
+}
+#wohnungen[data-view='compare'] .apartment-tile :focus-visible {
+  outline-offset: -3px;
+}
+#wohnungen[data-view='compare'] .apartment-tile[data-mismatch] {
+  background: #f5f6f7;
+  border-radius: 18px;
+}
+#wohnungen[data-view='compare'] .tile-gallery {
+  display: block;
+  aspect-ratio: 1.96;
+  border-radius: 18px;
+  width: 100%;
+}
+#wohnungen[data-view='compare'] .tile-gallery .photo {
+  position: absolute;
+  inset: 0;
+  touch-action: auto;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+#wohnungen[data-view='compare'] :is(.tile-controls, .tile-floor, .facts, .tile-features p) {
+  display: none;
+}
+#wohnungen[data-view='compare'] .apartment-tile .copy {
+  padding: 1.05rem 0 1.3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+  max-width: 100%;
+}
+#wohnungen[data-view='compare'] .copy > * {
+  min-width: 0;
+  max-width: 100%;
+}
+#wohnungen[data-view='compare'] .tile-title {
+  display: block;
+  margin: 0 0 0.35rem;
+}
+#wohnungen[data-view='compare'] .tile-title h3 {
+  font-size: clamp(1.35rem, 2.3vw, 2.1rem);
+}
+#wohnungen[data-view='compare'] .tile-title h3 a {
+  justify-content: center;
+  min-height: 44px;
+}
+#wohnungen[data-view='compare'] .tile-link {
+  display: none;
+}
+#wohnungen[data-view='compare'] [data-start-rate] {
+  justify-content: center;
+  line-height: 1.3;
+}
+#wohnungen[data-view='compare'] [data-start-rate] strong,
+#wohnungen[data-view='compare'] .sum strong {
+  font-size: clamp(1.18rem, 1.8vw, 1.45rem);
+  font-weight: 750;
+}
+#wohnungen[data-view='compare'] .sum {
+  justify-content: center;
+  gap: 0.2rem 0.5rem;
+}
+#wohnungen[data-view='compare'] .tile-features {
+  margin: 0;
+}
+#wohnungen[data-view='compare'] .mismatch-reason {
+  margin-bottom: 0.65rem;
+  padding-inline: 6px;
+}
+#wohnungen[data-view='compare'] [data-book-start] {
+  padding-top: 0.15rem;
+  width: 100%;
+}
+#wohnungen[data-view='compare'] .apartment-tile [data-price]:not(:empty) {
+  width: 100%;
+  margin: auto 0 0;
+  border: 0;
+  padding: 0;
+}
+#wohnungen[data-view='compare'] [data-price] .notice {
+  padding: 0 5px;
+  margin: 0;
+}
+#wohnungen[data-view='compare'] .copy .btn {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 0.7rem 1.45rem;
+  border-radius: 24px;
+  font-size: 0.94rem;
+}
+#wohnungen[data-view='compare'] .btn svg {
+  display: none;
+}
+#wohnungen[data-view='compare'] .copy [data-price] .extras-shortcut {
+  margin: 0;
+}
+#wohnungen[data-view='compare'] .copy [data-price] details {
+  text-align: left;
+  font-size: 0.92rem;
+  width: 100%;
+}
+#wohnungen[data-view='compare'] .copy [data-price] summary {
+  text-align: center;
+  min-height: 36px;
+}
+#wohnungen[data-view='compare'] .compare-facts {
+  display: grid;
+  grid-row: 3 / -1;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+}
+.compare-facts > div {
+  padding: 1.12rem 8px;
+  border-top: 1px solid var(--line);
+  font-size: 1.07rem;
+  line-height: 1.35;
+  hyphens: auto;
+}
+.compare-facts dt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-weight: 540;
+  gap: 0.44rem;
+  font-size: 0.9rem;
+  margin-bottom: 0.35rem;
+}
+.compare-facts svg {
+  color: var(--sea);
+}
+.compare-facts dd {
+  font: 670 1em/1.4 var(--heading);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+#wohnungen[data-view='compare'] .compare-sticky {
+  display: block;
+  height: 0;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+[data-compare-strip] {
+  overflow: hidden;
+  opacity: 0;
+  background: rgb(255 255 255 / 96%);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 6px 12px #1e375a08;
+  backdrop-filter: blur(14px);
+}
+[data-compare-strip].show {
+  opacity: 1;
+}
+[data-compare-strip] span {
+  text-align: center;
+  font: 730 1.08rem/1.3 var(--heading);
+  padding: 0.9rem 0;
+  letter-spacing: -0.03em;
+}
+[data-compare-strip] .muted {
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .view-choice::before,
+  .difference-switch input::before {
+    transition: transform 245ms cubic-bezier(0.27, 0.75, 0.24, 1);
+  }
+  .difference-switch input,
+  .step-pair button,
+  .view-choice button {
+    transition:
+      color 0.18s,
+      background-color 0.18s;
+  }
+  [data-compare-strip] {
+    transition: opacity 0.15s;
+  }
+}
+@container site (width < 59rem) {
+  #wohnungen[data-view='compare'] {
+    --column-gap: clamp(14px, 3vw, 22px);
+    --column-width: calc((100% - var(--column-gap)) / 2);
+  }
+  .compare-choices,
+  .compare-steps {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .compare-steps {
+    flex-wrap: nowrap;
+    gap: 0.6rem;
+  }
+}
+@container site (width < 46rem) {
+  #wohnungen .heading:has(+ .rate-notes) {
+    gap: 0.85rem;
+  }
+  #wohnungen .view-choice {
+    width: 100%;
+  }
+  .view-choice button {
+    padding: 0.5rem;
+    gap: 6px;
+    font-size: 0.9rem;
+  }
+  .comparison-bar {
+    gap: 0;
+    padding: 0.55rem 0;
+  }
+  .compare-choices,
+  .compare-steps {
+    gap: 6px;
+  }
+  .compare-choices [data-choose-homes] {
+    padding-inline: 6px;
+    gap: 4px;
+    background: none;
+    color: var(--sea);
+    font-size: 0.84rem;
+  }
+  .compare-choices [data-choose-homes] > svg {
+    display: none;
+  }
+  .difference-switch,
+  .compact-sort {
+    font-size: 0.88rem;
+  }
+  .difference-switch {
+    gap: 6px;
+  }
+  .step-pair {
+    font-size: 0.87rem;
+  }
+  .step-pair button {
+    height: 44px;
+    width: 44px;
+  }
+  [data-compare-position] {
+    margin-right: 3px;
+  }
+  #wohnungen[data-view='compare'] .tile-gallery {
+    aspect-ratio: 1.42;
+    border-radius: 14px;
+  }
+  #wohnungen[data-view='compare'] .apartment-tile .copy {
+    padding: 0.45rem 0 1rem;
+  }
+  #wohnungen[data-view='compare'] .tile-title {
+    margin: 0;
+  }
+  #wohnungen[data-view='compare'] .tile-title h3 {
+    font-size: min(1.42rem, 5.5vw);
+  }
+  #wohnungen[data-view='compare'] [data-start-rate] {
+    flex-direction: column;
+    align-items: center;
+  }
+  #wohnungen[data-view='compare'] [data-start-rate] strong,
+  #wohnungen[data-view='compare'] .sum strong {
+    font-size: 1.1rem;
+  }
+  #wohnungen[data-view='compare']
+    :is(
+      .rate-disclaimer,
+      [data-book-start] small,
+      .sum span,
+      .price-kind,
+      .mismatch-reason,
+      [data-start-rate] span
+    ) {
+    font-size: 0.81rem;
+  }
+  #wohnungen[data-view='compare'] .copy .btn {
+    padding: 0.64rem 0.85rem;
+    font-size: 0.88rem;
+  }
+  #wohnungen[data-view='compare'] .copy [data-price] {
+    font-size: 0.91rem;
+  }
+  .compare-facts > div {
+    font-size: 0.96rem;
+    padding: 0.9rem 0.18rem;
+  }
+  .compare-facts dt {
+    font-size: 0.83rem;
+    gap: 0.25rem;
+  }
+  .compare-facts dt svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+@container site (width < 23rem) {
+  .compare-choices {
+    align-items: stretch;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .compare-choices [data-choose-homes],
+  .difference-switch {
+    font-size: 0.83rem;
+    line-height: 1.25;
+  }
+  .compare-choices [data-choose-homes] {
+    padding: 0;
+    flex-wrap: wrap;
+  }
+  .compare-steps {
+    gap: 0;
+  }
+  .step-pair {
+    gap: 2px;
+  }
+  .view-choice button svg,
+  .compare-facts dt svg {
+    display: none;
+  }
+}
+@container site (width < 19rem) {
+  #wohnungen[data-view='compare'],
+  #wohnungen[data-view='compare'][data-pair] .directory-body {
+    --column-width: 100%;
+  }
+  #wohnungen .view-choice {
+    border-radius: 1.2rem;
+  }
+  .view-choice button {
+    padding: 0.35rem 0.1rem;
+    font-size: 0.82rem;
+  }
+  .compare-choices,
+  .compare-steps {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .difference-switch,
+  .step-pair {
+    justify-content: center;
+  }
+  .compare-steps .compact-sort {
+    justify-content: center;
+    flex: auto;
+  }
+}
+@media (forced-colors: active) {
+  .view-choice button[aria-pressed='true'],
+  .difference-switch input {
+    border: 2px solid ButtonText;
+  }
+  .difference-switch input:checked::before {
+    background: Highlight;
+  }
+}

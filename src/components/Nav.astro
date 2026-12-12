@@ -27,8 +27,11 @@ const languages = { de: 'Deutsch', en: 'English', da: 'Dansk', nl: 'Nederlands' 
       </span>
     </a>
     <nav id="links" aria-label={t.nav}>
-      {(['apartments', 'comparison', 'guide', 'arrival', 'about', 'faq', 'contact'] as const).map((k) => (
-        <a href={url(lang, k)} aria-current={page === k ? 'page' : undefined}>
+      {(['apartments', 'guide', 'arrival', 'about', 'faq', 'contact'] as const).map((k) => (
+        <a
+          href={url(lang, k)}
+          aria-current={page === k || (k === 'apartments' && page === 'comparison') ? 'page' : undefined}
+        >
           {k === 'faq' ? 'FAQ' : t[k]}
         </a>
       ))}

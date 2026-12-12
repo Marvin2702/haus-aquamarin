@@ -104,7 +104,7 @@ button:disabled {
   font-size: 1rem;
   font-weight: 700;
   padding: 0.92rem 1.4rem;
-  border-radius: 12px;
+  border-radius: 2rem;
   color: var(--navy);
   text-decoration: none;
   text-align: center;
@@ -113,6 +113,17 @@ button:disabled {
 .btn:is(:hover, :focus-visible) {
   background: var(--navy);
   color: var(--white);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease,
+      scale 0.15s ease;
+  }
+  .btn:active:not(:disabled) {
+    scale: 0.98;
+  }
 }
 .under,
 .back {
@@ -340,21 +351,6 @@ header {
 .heading {
   margin: 4.15rem 0 1.9rem;
 }
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.switch button {
-  border-radius: 8px;
-  width: 44px;
-  height: 44px;
-  color: var(--muted);
-}
-.switch button[aria-pressed='true'] {
-  color: var(--sea);
-  background: #dfefec;
-}
 .cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -406,19 +402,6 @@ header {
 .with-dogs .outdoor {
   font-weight: 750;
   color: var(--sea);
-}
-.cards.list {
-  grid-template-columns: 1fr;
-}
-.cards.list .card {
-  display: grid;
-  grid-template-columns: minmax(210px, 42%) 1fr;
-  gap: 5%;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 1.5rem;
-}
-.cards.list .photo {
-  align-self: start;
 }
 .directory {
   padding-bottom: 5rem;
@@ -513,31 +496,9 @@ header {
   .heading h2 {
     font-size: clamp(1.5rem, 6.4vw, 2.35rem);
   }
-  .switch {
-    gap: 0;
-  }
-  .switch button {
-    width: 38px;
-  }
   .cards {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 25px;
-  }
-  .cards.list .card {
-    grid-template-columns: 32% auto;
-    gap: 15px;
-  }
-  .cards.list .copy {
-    padding: 0;
-  }
-  .cards.list .photo img {
-    aspect-ratio: 0.86;
-  }
-  .cards.list .facts {
-    font-size: 0.83rem;
-  }
-  .cards.list .copy > p {
-    font-size: 0.85rem;
   }
 }
 @media (max-width: 375px) {

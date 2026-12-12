@@ -61,10 +61,8 @@ const results = get('#results'),
   report = get('#report'),
   alt = get('#alternatives')
 const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-slug]'))
-const alternatives: Array<() => boolean> = []
-const homeOptions = installHomeOptions(() => {
-  if (alternatives.length && !alternatives.some((show) => show())) alt.replaceChildren(el('p', t.noAlt))
-})
+let refreshAlternatives: (() => void) | undefined
+const homeOptions = installHomeOptions(() => refreshAlternatives?.())
 const updateHomes = homeOptions?.update
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date())
 const from = field('arrival'),
@@ -104,7 +102,7 @@ function reset() {
   ++seq
   controller?.abort()
   report.replaceChildren()
-  alternatives.length = 0
+  refreshAlternatives = undefined
   alt.replaceChildren()
   get('[data-invalid]').textContent = ''
   for (const node of cards) {
@@ -212,10 +210,16 @@ function choose(r: Trip) {
   fill(r)
   void run(true)
 }
-async function suggest(r: Trip, id: number, source: Source, only?: Result) {
+type AlternativeScope = {
+  minimum: number
+  cache: Map<string, Promise<Search>>
+  current: () => boolean
+}
+async function suggest(r: Trip, id: number, source: Source, only?: Result, scope?: AlternativeScope) {
   const n = (Date.parse(r.departure) - Date.parse(r.arrival)) / 86400000
   const target = only?.slug || slug
-  const minimum = Number(alt.dataset.minimum) || 0
+  const minimum = scope?.minimum ?? 0
+  const active = () => seq === id && (!scope || scope.current())
   const trials = only
     ? [[0, 5]]
     : [
@@ -233,48 +237,53 @@ async function suggest(r: Trip, id: number, source: Source, only?: Result) {
     const arrival = shift(r.arrival, offset)
     if (source === 'live' && arrival < today) continue
     const next = { ...r, arrival, departure: shift(arrival, len) }
-    if (seq !== id) return
+    if (!active()) return
+    const key = arrival + '/' + next.departure
     try {
-      const res = await post<Search>('search', { trip: next }, controller?.signal)
-      if (seq !== id) return
-      if (res.source !== source) continue
-      const candidates = res.results.filter(
-        (x) => (!target || target === x.slug) && x.status === 'available' && x.price,
-      )
-      if (!candidates.length) continue
-      // Reuse already checked dates if a guest changes the filters.
-      const show = () => {
-        const match = candidates.find((x) => target || !homeOptions || homeOptions.matches(x.slug))
-        if (!match?.price) return false
-        const p = match.price,
-          old = only?.price?.total
-        let label = t.alternate
-        if (old != null && p.total !== null && p.total < old)
-          label = t.cheaper + ' · −' + money(old - p.total)
-        else if (old != null && p.total !== null && p.total > old) label += ' · +' + money(p.total - old)
-        let change = offset
-          ? (offset < 0 ? t.earlier : t.later).replace('{n}', String(Math.abs(offset)))
-          : t.sameCheckIn
-        const newYearsEve = r.arrival.slice(0, 4) + '-12-31'
-        if (r.departure > newYearsEve && next.departure < newYearsEve) change += ' · ' + t.beforeNY
-        const item = el('div', '', 'suggest')
-        item.append(
-          el('strong', label),
-          el('span', change, 'fine'),
-          el('span', units[match.slug].name + ' · ' + range(next)),
-          sum(p),
-          button(t.accept, () => choose(next), 'btn'),
-        )
-        out.replaceChildren(item)
-        return true
+      let request = scope?.cache.get(key)
+      if (!request) {
+        const timeout = AbortSignal.timeout(18000)
+        const signal = controller ? AbortSignal.any([controller.signal, timeout]) : timeout
+        request = post<Search>('search', { trip: next }, signal)
+        scope?.cache.set(key, request)
       }
-      if (!target) alternatives.push(show)
-      if (show()) return
+      const res = await request
+      if (!active()) return
+      if (res.source !== source) continue
+      const match = res.results.find(
+        (x) =>
+          x.status === 'available' &&
+          x.price &&
+          (target ? target === x.slug : !homeOptions || homeOptions.matches(x.slug)),
+      )
+      if (!match?.price) continue
+      const p = match.price,
+        old = only?.price?.total
+      let label = t.alternate
+      if (old != null && p.total !== null && p.total < old) label = t.cheaper + ' · −' + money(old - p.total)
+      else if (old != null && p.total !== null && p.total > old) label += ' · +' + money(p.total - old)
+      let change = offset
+        ? (offset < 0 ? t.earlier : t.later).replace('{n}', String(Math.abs(offset)))
+        : t.sameCheckIn
+      const newYearsEve = r.arrival.slice(0, 4) + '-12-31'
+      if (r.departure > newYearsEve && next.departure < newYearsEve) change += ' · ' + t.beforeNY
+      const item = el('div', '', 'suggest')
+      item.append(
+        el('strong', label),
+        el('span', change, 'fine'),
+        el('span', units[match.slug].name + ' · ' + range(next)),
+        sum(p),
+        button(t.accept, () => choose(next), 'btn'),
+      )
+      out.replaceChildren(item)
+      return
     } catch {
+      scope?.cache.delete(key)
+      if (!active()) return
       failed = true
     }
   }
-  if (seq === id) {
+  if (active()) {
     out.replaceChildren(el('p', failed ? t.error : t.noAlt))
   }
 }
@@ -464,12 +473,27 @@ async function run(interactive: boolean, userAction = interactive) {
       if (!node) continue
       card(node, x, r, id, source)
     }
-    if (available.length) {
-      if (userAction) event('available')
-    } else if (!fail && shown.some((x) => x.status !== 'capacity' && x.status !== 'request')) {
-      alt.dataset.minimum = String(shown.find((x) => x.status === 'minimum')?.minimum || 0)
-      await suggest(r, id, source)
+    // Reuse pending and completed date checks for this trip, even across filter changes.
+    const cache = new Map<string, Promise<Search>>()
+    let revision = 0
+    const matches = (x: Result) => !homeOptions || homeOptions.matches(x.slug)
+    const checkAlternatives = () => {
+      const version = ++revision
+      const chosen = shown.filter(matches)
+      if (
+        available.some(matches) ||
+        chosen.some((x) => x.status === 'error') ||
+        !chosen.some((x) => x.status !== 'capacity' && x.status !== 'request')
+      ) {
+        alt.replaceChildren()
+        return
+      }
+      const minimum = chosen.find((x) => x.status === 'minimum')?.minimum ?? 0
+      return suggest(r, id, source, undefined, { minimum, cache, current: () => revision === version })
     }
+    refreshAlternatives = () => void checkAlternatives()
+    if (userAction && available.some(matches)) event('available')
+    await checkAlternatives()
   } catch (e) {
     if (id === seq) {
       updateHomes?.(r, 'error')
@@ -482,15 +506,6 @@ async function run(interactive: boolean, userAction = interactive) {
     clearTimeout(timer)
   }
 }
-document.querySelectorAll<HTMLElement>('[data-layout]').forEach(
-  (btn) =>
-    (btn.onclick = () => {
-      document
-        .querySelectorAll<HTMLElement>('[data-layout]')
-        .forEach((b) => b.setAttribute('aria-pressed', String(b === btn)))
-      get('.cards').classList.toggle('list', btn.dataset.layout === 'list')
-    }),
-)
 visible()
 if (slug && location.hash === '#buchen-' + slug && !from.value) requestAnimationFrame(changeDates)
 window.addEventListener('pageshow', (e) => {

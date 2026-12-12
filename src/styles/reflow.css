@@ -147,9 +147,6 @@ body {
   .heading {
     flex-wrap: wrap;
   }
-  .switch {
-    margin-left: auto;
-  }
   #calendar input {
     font-size: min(1rem, 7.8vw);
   }
@@ -166,18 +163,5 @@ body {
   #caption {
     grid-column: 1/-1;
     grid-row: 2;
-  }
-  .cards.list .card .copy {
-    display: contents;
-  }
-  .cards.list .card:has([data-price]:not(:empty)) .photo {
-    grid-row: 1;
-  }
-  .cards.list .copy :is(.facts, p) {
-    grid-column: 1 / -1;
-    hyphens: auto;
-  }
-  .cards.list h3 {
-    font-size: 1.18rem;
   }
 }

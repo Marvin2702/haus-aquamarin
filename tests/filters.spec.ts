@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { units, type Slug } from '../src/lib/contract'
 
 const all = Object.keys(units) as Slug[]
-const homes = (page: Page) => page.locator('#wohnungen .apartment-tile, [data-compare-unit]')
+const homes = (page: Page) => page.locator('#wohnungen .apartment-tile[data-slug]')
 const chip = (page: Page, key: string) => page.locator('button[data-filter-home="' + key + '"]')
 const clear = (page: Page) => page.locator('[data-clear-homes]')
 
@@ -21,12 +21,10 @@ async function expectMatches(page: Page, expected: Slug[]) {
       ),
     )
     .toEqual(all.map((_, index) => (index < expected.length ? 'match' : 'mismatch')))
-  const order = await items.evaluateAll((elements) =>
-    elements.map((el) => el.getAttribute('data-slug') ?? el.getAttribute('data-compare-unit')),
-  )
+  const order = await items.evaluateAll((elements) => elements.map((el) => el.getAttribute('data-slug')))
   expect(order.slice(0, expected.length).sort()).toEqual([...expected].sort())
   expect([...order].sort()).toEqual([...all].sort())
-  await expect(page.locator('#wohnungen .apartment-tile:visible, [data-compare-unit]:visible')).toHaveCount(7)
+  await expect(page.locator('#wohnungen .apartment-tile[data-slug]:visible')).toHaveCount(7)
 }
 
 test('Mobile filters combine features and replace the conflicting outdoor selection', async ({ page }) => {
@@ -57,12 +55,12 @@ test('The comparison keeps selected filters and sorts within the matching group 
   await page.goto('/wohnungen/')
   await chip(page, 'singles').click()
   await expectMatches(page, ['topas', 'smaragd'])
-  await page.locator('#wohnungen a[href="/vergleich/"]').click()
-  await expect(page).toHaveURL('/vergleich/')
+  await page.locator('#wohnungen [data-layout=compare]').click()
+  await expect(page).toHaveURL('/wohnungen/#vergleich')
   await expect(chip(page, 'singles')).toHaveAttribute('aria-pressed', 'true')
   await page.selectOption('#sort-comparison', 'area')
   await expectMatches(page, ['topas', 'smaragd'])
-  await expect(homes(page).nth(1)).toHaveAttribute('data-compare-unit', 'smaragd')
+  await expect(homes(page).nth(1)).toHaveAttribute('data-slug', 'smaragd')
   await clear(page).click()
   await chip(page, 'sea').click()
   await expectMatches(page, ['topas'])
@@ -81,7 +79,7 @@ test('Capacity works without travel dates and survives clearing personal filters
   await clear(page).click()
   await expectMatches(page, ['topas'])
   await expect(page.locator('[name=arrival]')).toHaveValue('')
-  await page.locator('#wohnungen a[href="/vergleich/"]').click()
+  await page.locator('#wohnungen [data-layout=compare]').click()
   await expect(page.locator('[name=adults]')).toHaveValue('5')
   await expectMatches(page, ['topas'])
   await page.click('#group')
@@ -101,8 +99,8 @@ test('Server restrictions and personal choices both affect rank until travel dat
   await expectMatches(page, ['saphir', 'rubin', 'tuerkis', 'smaragd'])
   await chip(page, 'ground').click()
   await expectMatches(page, ['saphir', 'rubin'])
-  await page.locator('#wohnungen a[href="/vergleich/"]').click()
-  await expect(page.locator('[data-compare-unit=bernstein]')).toContainText('Mindestaufenthalt')
+  await page.locator('#wohnungen [data-layout=compare]').click()
+  await expect(page.locator('[data-slug=bernstein] [data-price]')).toContainText('Mindestaufenthalt')
   await expectMatches(page, ['saphir', 'rubin'])
   await expect(page.locator('#report')).toContainText('2 / 3 · Verfügbar')
   await page.click('[data-open-date=arrival]')
@@ -143,5 +141,6 @@ test('A failed availability service never marks the filtered homes as booked', a
   await expect(page.locator('#report')).toContainText('Keine Verbindung')
   await expect(page.locator('[data-home-count]')).toContainText('Verfügbarkeit offen')
   await expectMatches(page, ['saphir', 'rubin', 'bernstein'])
-  await expect(homes(page).first().locator('.compare-price')).toHaveText('Auf Anfrage')
+  await expect(page.locator('.apartment-tile[data-status=available]')).toHaveCount(0)
+  await expect(homes(page).locator('[data-summary]:not(:empty)')).toHaveCount(0)
 })
