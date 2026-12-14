@@ -230,8 +230,46 @@ summary {
   object-fit: cover;
   border-radius: 10px;
 }
-.gallery button:first-child {
-  grid-row: span 2;
+.gallery > button:first-child,
+.gallery .photo-controls {
+  grid-area: 1 / 1 / 3 / 2;
+  touch-action: pinch-zoom pan-y;
+}
+.gallery .photo-controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: clamp(8px, 1.25vw, 20px);
+  pointer-events: none;
+}
+.photo-controls button {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fffffff5;
+  color: var(--navy);
+  box-shadow: 0 2px 12px #0b253344;
+}
+.photo-controls button:is(:hover, :focus-visible) {
+  background: var(--navy);
+  color: white;
+}
+[data-photo-count] {
+  position: absolute;
+  bottom: clamp(9px, 1.25vw, 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 2rem;
+  background: #0b2533d9;
+  color: white;
+  font: 650 0.875rem/1.35 var(--sans);
+  font-variant-numeric: tabular-nums;
+  padding: 0.3em 0.85em;
+  white-space: nowrap;
 }
 .gallery .all {
   position: absolute;
@@ -560,9 +598,9 @@ footer small {
     gap: 6px;
     margin: 1.3rem 0 2.4rem;
   }
-  .gallery button:first-child {
-    grid-column: span 2;
-    grid-row: auto;
+  .gallery > button:first-child,
+  .gallery .photo-controls {
+    grid-area: 1 / 1 / 2 / 3;
   }
   .gallery .all {
     right: 7px;

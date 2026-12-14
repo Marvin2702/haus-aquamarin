@@ -1,7 +1,7 @@
 ---
 import ExtrasDialog from './ExtrasDialog.astro'
 import Icon from './Icon.astro'
-import { asset, direct, pages, url, staging } from '../lib/routes'
+import { asset, pages, url, staging } from '../lib/routes'
 import { rateCopy } from '../lib/rates'
 import type { Lang } from '../lib/contract'
 import { strings } from '../lib/strings'
@@ -122,7 +122,6 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
         <Icon name="calendar" size={19} />
         {rates.book}
       </a>
-      {!direct && (pages || !staging) && <small class="fine">{rates.draft}</small>}
     </div>
   </section>
   {ready ? (
@@ -254,11 +253,6 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
   .contact .contact-book {
     display: flex;
     margin: 0.8rem 0 0;
-  }
-  .contact-actions small {
-    display: block;
-    margin-top: 0.4rem;
-    text-align: center;
   }
   @container channels (width < 17rem) {
     .contact-methods {
