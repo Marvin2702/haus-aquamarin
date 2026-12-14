@@ -507,7 +507,12 @@ async function run(interactive: boolean, userAction = interactive) {
   }
 }
 visible()
-if (slug && location.hash === '#buchen-' + slug && !from.value) requestAnimationFrame(changeDates)
+if (location.hash === (slug ? '#buchen-' + slug : '#reise') && (!from.value || !to.value)) {
+  requestAnimationFrame(() => {
+    if (!from.value) changeDates()
+    else get<HTMLButtonElement>('[data-open-date=departure]', form).click()
+  })
+}
 window.addEventListener('pageshow', (e) => {
   const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
   if (!e.persisted && nav?.type !== 'back_forward') return

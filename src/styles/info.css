@@ -1,6 +1,6 @@
 /* Reader pages share the site's type, actions, colours and width. */
 .ha-info {
-  padding-block: clamp(2.5rem, 5vw, 5rem) clamp(4rem, 7vw, 7rem);
+  padding-block-end: clamp(4rem, 7vw, 7rem);
   overflow-wrap: anywhere;
   color: var(--ink);
   line-height: 1.65;
@@ -48,7 +48,7 @@
 }
 .ha-info-split {
   display: grid;
-  align-items: center;
+  align-items: start;
   gap: clamp(1.4rem, 4vw, 4.5rem);
 }
 .ha-info img {
@@ -71,7 +71,7 @@
   gap: 0.3rem 1.5rem;
   margin-top: 1.25rem;
 }
-.ha-info-text a,
+.ha-info-text a:where(:not(.btn)),
 .ha-info .ha-info-nav a {
   font-weight: 600;
   color: var(--sea);
@@ -79,7 +79,7 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
 }
-.ha-info-text a:hover,
+.ha-info-text a:where(:not(.btn)):hover,
 .ha-info-nav a:hover {
   text-decoration-thickness: 2px;
 }
@@ -290,6 +290,7 @@
 
 /* The portrait keeps Iris and Mia in the original square framing. */
 .ha-info-about .ha-info-top {
+  align-items: center;
   background: var(--aqua);
   border-radius: 24px;
   padding: clamp(18px, 3.75vw, 56px);

@@ -10,6 +10,22 @@ Stand 12. Dezember 2026. Über **Büsum entdecken** im Menü oder auf der [Reise
 - **Merken** legt das Ziel in **Meine Reise** ab. Dort siehst du auch die ausgewählten Reisedaten, Gäste, Hunde und Extras. Die Daten bleiben im selben Browser-Tab, auch nach einem Sprachwechsel. Über **Entfernen** löschst du einen Tipp. Die Merkliste löst keine Buchung oder Anfrage aus.
 - **Wege ab Haus** führt zu 16 Gehwegen und sechs Fahrtstrecken. Eine Karte mit Maßstab dient zur Orientierung. Für Touren und Schiffe gilt der bestätigte Treffpunkt des Anbieters. Prüfe Termine beim jeweiligen Veranstalter.
 
+## Gehzeiten auf der Anreiseseite
+
+Auf der [Anreiseseite](https://marvin2702.github.io/haus-aquamarin/anreise/#wege) schaltet die Zeitwahl zwischen drei Gruppen um. Jedes Ziel erscheint genau einmal. Bis 15 Minuten sind es elf Ziele, von 16 bis 30 Minuten drei und von 31 bis 60 Minuten zwei. Die sechs Autofahrten bleiben separat. Die Angaben sind Richtwerte von Iris. Die App berechnet keine Wegzeiten aus Luftlinien.
+
+Die Karte verwendet dieselbe lokale Projektion wie der Reiseführer. Nummern in der Karte und in der Liste gehören zusammen. Kurze Linien führen bei dicht benachbarten Punkten zur Position des Ziels. Über „Fußweg“ öffnet der Gast eine externe Wegbeschreibung in Google Maps mit der festen Hausadresse als Start. Es gibt keine Standortabfrage. Ohne JavaScript bleiben die drei Listen mit direkten Links nutzbar.
+
+Die [Standorte](../src/data/walking.ts) sind über Bezeichner mit den [Entfernungen](../src/data/travel.ts) verknüpft. Deich, Hundestrand, Adventure Golf und Wassersportschule verwenden die Punkte des Reiseführers. Die Lagune wird auf der Anreiseseite am Zugang markiert. Der [Kletterspielplatz auf der Watt’n Insel](https://www.buesum.de/buesum-erleben/strand/sandstrand) trägt eine beschreibende Bezeichnung, da der Eigenname aus der Entfernungsliste nicht bestätigt werden konnte. Für die Orientierung ist der in OpenStreetMap erfasste saisonale Kletterbereich gewählt.
+
+Ortsabgleich vom 14. Dezember 2026 mit [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0.
+
+| Gruppe | Referenzen |
+|---|---|
+| Bis 15 Min. | [Bäckerwagen](https://www.openstreetmap.org/node/7961097095), [Deichperle](https://www.openstreetmap.org/node/6037249481), [Lagune](https://www.openstreetmap.org/node/4233105332), [360 Grad Bar](https://www.openstreetmap.org/node/9196805070), [EDEKA Nordseestraße](https://www.openstreetmap.org/way/169474257), [Kletterspielplatz](https://www.openstreetmap.org/node/7961075849), [Kurpark](https://www.openstreetmap.org/way/31615279) |
+| 16–30 Min. | [Gesundheitszentrum](https://www.openstreetmap.org/way/30403721), [Alleestraße](https://www.openstreetmap.org/way/166367444), [Bahnhof](https://www.openstreetmap.org/node/4056125556) |
+| 31–60 Min. | [EDEKA Heider Straße](https://www.openstreetmap.org/way/142379211), [Flugplatz, Besucherseite](https://www.openstreetmap.org/node/7235489720) |
+
 ## Redaktion und Pflege
 
 Die 24 Themen in [Marvins bisheriger Auswahl](https://github.com/Marvin2702/Borck/blob/1a84d1e605ce0b51ec0dc79555c663109cfd3980/src/data/experiences.ts) und der Hundestrand Nord ergeben 25 Ausflugsideen. Mehrere Aktivitäten teilen sich denselben Ort. Redaktion, Interaktion und Kartendarstellung sind neu geschrieben. Die sechs Artikel, alten Sprungmarken und Wohnungsbilder aus der bestehenden Anwendung bleiben erhalten.

@@ -118,8 +118,8 @@ const shortWalks = {
     15,
   ],
 } satisfies Record<string, [Local, string, number]>
-export const walking = [
-  [
+export const walkStops = {
+  bakery: [
     t(
       'Bäckerwagen (saisonal)',
       'Bakery van (seasonal)',
@@ -129,33 +129,33 @@ export const walking = [
     '270 m',
     4,
   ],
-  [
+  restaurant: [
     t('Restaurant Deichperle', 'Deichperle restaurant', 'Restaurant Deichperle', 'Restaurant Deichperle'),
     '300 m',
     4,
   ],
-  shortWalks.dyke,
-  shortWalks.lagoon,
-  shortWalks.golf,
-  shortWalks.surf,
-  shortWalks.bar,
-  shortWalks.dog,
-  walks[3],
-  [
+  dyke: shortWalks.dyke,
+  lagoon: shortWalks.lagoon,
+  golf: shortWalks.golf,
+  surf: shortWalks.surf,
+  bar: shortWalks.bar,
+  dog: shortWalks.dog,
+  edekaNorth: walks[3],
+  climbing: [
     t(
-      'Kletterpark Piratennest',
-      'Piratennest climbing park',
-      'Klimpark Piratennest',
-      'Klatreparken Piratennest',
+      'Kletterspielplatz auf der Watt’n Insel',
+      'Climbing playground on Watt’n Insel',
+      'Klimspeeltuin op Watt’n Insel',
+      'Klatrelegeplads på Watt’n Insel',
     ),
     '1 000 m',
     14,
   ],
-  shortWalks.park,
-  [t('Gesundheitszentrum', 'Health centre', 'Gezondheidscentrum', 'Sundhedscenter'), '1 400 m', 19],
-  walks[4],
-  walks[5],
-  [
+  park: shortWalks.park,
+  health: [t('Gesundheitszentrum', 'Health centre', 'Gezondheidscentrum', 'Sundhedscenter'), '1 400 m', 19],
+  centre: walks[4],
+  station: walks[5],
+  edekaEast: [
     t(
       'EDEKA Heider Straße',
       'EDEKA on Heider Straße',
@@ -165,17 +165,18 @@ export const walking = [
     '2 400 m',
     32,
   ],
-  [
+  airfield: [
     t('Flugplatz Heide/Büsum', 'Heide/Büsum airfield', 'Vliegveld Heide/Büsum', 'Heide/Büsum flyveplads'),
     '4 300 m',
     58,
   ],
-] satisfies [Local, string, number][]
+} satisfies Record<string, [Local, string, number]>
+export const walking = Object.values(walkStops)
 export const driving = [
-  [walking[11][0], 1500, 4],
-  [walking[12][0], 2200, 6],
-  [walking[14][0], 2500, 6],
-  [walking[15][0], 4500, 6],
+  [walkStops.health[0], 1500, 4],
+  [walkStops.centre[0], 2200, 6],
+  [walkStops.edekaEast[0], 2500, 6],
+  [walkStops.airfield[0], 4500, 6],
   [
     t('Golfplatz Warwerort', 'Warwerort golf course', 'Golfbaan Warwerort', 'Golfbanen i Warwerort'),
     8500,

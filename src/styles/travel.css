@@ -10,9 +10,6 @@
   scroll-margin-top: 1rem;
   container-type: inline-size;
 }
-.ha-info.ha-info-guide {
-  padding-top: clamp(22px, 2.4vw, 36px);
-}
 .ha-info.ha-info-guide .ha-info-top {
   margin-bottom: 1.45rem;
 }

@@ -10,6 +10,8 @@ import Icon from './Icon.astro'
 import '../styles/info.css'
 import { labels as travel, places, walking, driving } from '../data/travel'
 import TravelGuide from './TravelGuide.astro'
+import WalkingMap from './WalkingMap.astro'
+import ContactActions from './ContactActions.astro'
 
 interface Props {
   lang: Lang
@@ -48,13 +50,23 @@ const lounge = homes.find((h) => h.slug === 'saphir')?.photos[0]
               : meta.description[lang]}
         </p>
       )}
+      {arrival && (
+        <nav class="ha-info-nav arrival-links" aria-label={labels.index[lang]}>
+          {items.slice(0, 2).map((item, index) => (
+            <a href={'#anreise-' + index}>
+              {item.title[lang]} <Icon name="down" size={16} />
+            </a>
+          ))}
+          <a href="#wege">
+            {{ de: 'Zu Fuß', en: 'On foot', nl: 'Te voet', da: 'Til fods' }[lang]}{' '}
+            <Icon name="down" size={16} />
+          </a>
+        </nav>
+      )}
       {about && (
         <>
           <p>{labels.invitation[lang]}</p>
-          <a class="btn" href={url(lang, 'contact')}>
-            {labels.personalContact[lang]}
-            <Icon name="right" />
-          </a>
+          <ContactActions {lang} label={labels.personalContact[lang]} />
         </>
       )}
       {legal && (
@@ -123,13 +135,17 @@ const lounge = homes.find((h) => h.slug === 'saphir')?.photos[0]
       decoding="async"
     />
   )}
+  {arrival && <WalkingMap {lang} />}
   <div class="ha-info-list">
     {items.map((item, index) => {
       const Tag = faq ? 'details' : 'section'
       const home = item.home && homes.find((h) => h.slug === item.home?.slug)
       const photo = home && apartmentPhoto(home.slug)
       return (
-        <Tag id={item.id} class:list={['ha-info-row', { 'ha-info-withroom': home }]}>
+        <Tag
+          id={arrival ? 'anreise-' + index : item.id}
+          class:list={['ha-info-row', { 'ha-info-withroom': home }]}
+        >
           {faq ? (
             <summary>
               {item.title[lang]}
@@ -162,16 +178,20 @@ const lounge = homes.find((h) => h.slug === 'saphir')?.photos[0]
                 <a href="mailto:iris_borck@mac.com">iris_borck@mac.com</a>
               </address>
             )}
-            {item.links?.map((link) => (
-              <a
-                class="ha-info-link"
-                rel="noreferrer"
-                href={'page' in link ? url(lang, link.page) : link.href}
-              >
-                <span>{link.label[lang]}</span>
-                <Icon name="right" size={18} />
-              </a>
-            ))}
+            {item.links?.map((link) =>
+              'page' in link && link.page === 'contact' ? (
+                <ContactActions {lang} label={link.label[lang]} />
+              ) : (
+                <a
+                  class="ha-info-link"
+                  rel="noreferrer"
+                  href={'page' in link ? url(lang, link.page) : link.href}
+                >
+                  <span>{link.label[lang]}</span>
+                  <Icon name="right" size={18} />
+                </a>
+              ),
+            )}
           </div>
           {home && photo && item.home && (
             <a class="ha-info-stay" href={url(lang, home.slug)}>
@@ -197,27 +217,36 @@ const lounge = homes.find((h) => h.slug === 'saphir')?.photos[0]
     })}
   </div>
   {(guide || arrival) && (
-    <section class="ha-info-walks" id="wege">
-      <div>
-        <h2>{walkTitle[lang]}</h2>
-        <p>{walkNote[lang]}</p>
-        <a class="under" href={guide ? url(lang, 'arrival') : url(lang, 'guide') + '#ausfluege'}>
-          {guide ? travel.arrival[lang] : travel.group[lang]} <Icon name="right" size={18} />
-        </a>
-      </div>
-      <dl>
-        {walking.map(([destination, distance, minutes]) => (
+    <section class="ha-info-walks" id={guide ? 'wege' : 'fahrzeiten'}>
+      {guide && (
+        <>
           <div>
-            <dt>{destination[lang]}</dt>
-            <dd>
-              {distance} · {minutes} min
-            </dd>
+            <h2>{walkTitle[lang]}</h2>
+            <p>{walkNote[lang]}</p>
+            <a class="under" href={url(lang, 'arrival') + '#wege'}>
+              {travel.arrival[lang]} <Icon name="right" size={18} />
+            </a>
           </div>
-        ))}
-      </dl>
+          <dl>
+            {walking.map(([destination, distance, minutes]) => (
+              <div>
+                <dt>{destination[lang]}</dt>
+                <dd>
+                  {distance} · {minutes} min
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
       <div>
         <h2>{travel.drive[lang]}</h2>
         <p>{travel.driveNote[lang]}</p>
+        {arrival && (
+          <a class="under" href={url(lang, 'guide') + '#ausfluege'}>
+            {travel.group[lang]} <Icon name="right" size={18} />
+          </a>
+        )}
       </div>
       <dl>
         {driving.map(([destination, metres, minutes]) => (
@@ -255,10 +284,12 @@ const lounge = homes.find((h) => h.slug === 'saphir')?.photos[0]
           {labels.homes[lang]} <Icon name="right" />
         </a>
       ) : (
-        <a class="btn" href={url(lang, 'contact')}>
-          {longstay ? labels.longstay[lang] : about ? labels.personalContact[lang] : labels.contact[lang]}{' '}
-          <Icon name="right" />
-        </a>
+        <ContactActions
+          {lang}
+          label={
+            longstay ? labels.longstay[lang] : about ? labels.personalContact[lang] : labels.contact[lang]
+          }
+        />
       )}
     </div>
   )}

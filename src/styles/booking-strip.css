@@ -2,10 +2,10 @@
 .booking-strip {
   position: relative;
   z-index: 2;
-  padding: 0 0 18px;
+  padding-bottom: 18px;
 }
 .booking-strip:has(#report:empty) {
-  padding-block: 3px 0;
+  padding-bottom: 0;
 }
 .booking-strip:has(#report:empty) + .hero {
   --overlap: 46px;

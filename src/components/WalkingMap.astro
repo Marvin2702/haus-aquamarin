@@ -1,0 +1,143 @@
+---
+import { walkTitle, walkNote } from '../data/info'
+import { groups, stops } from '../data/walking'
+import { cartography } from '../data/travelMap'
+import type { Lang } from '../lib/contract'
+import Icon from './Icon.astro'
+import '../styles/walking.css'
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const [route, choose, maps, north] = {
+  de: ['Fußweg', 'Gehzeit wählen', 'Fußweg auf Google Maps öffnen', 'Norden'],
+  en: ['Directions', 'Choose walking time', 'Open walking directions in Google Maps', 'North'],
+  nl: ['Wandelroute', 'Kies looptijd', 'Wandelroute openen in Google Maps', 'Noord'],
+  da: ['Gårute', 'Vælg gåtid', 'Åbn gårute i Google Maps', 'Nord'],
+}[lang]
+---
+
+<section class="walking" id="wege" aria-labelledby="walking-heading">
+  <div class="walking-head">
+    <div>
+      <h2 id="walking-heading">{walkTitle[lang]}</h2>
+      <p class="fine">{walkNote[lang]}</p>
+    </div>
+    <div class="walking-options" role="group" aria-label={choose} hidden>
+      {groups.map(({ limit, title, initial }) => (
+        <button
+          type="button"
+          data-limit={limit}
+          data-initial={initial}
+          aria-pressed={limit === 15}
+          aria-controls="walking-list walking-map"
+        >
+          {title[lang]}
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="walking-layout">
+    <div class="walking-panel" id="walking-map" hidden>
+      <div class="walking-frame">
+        <svg class="walking-base" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg">
+          {Object.entries(cartography.paths).map(([layer, d]) => (
+            <path vector-effect="non-scaling-stroke" data-layer={layer} d={d} />
+          ))}
+        </svg>
+        <svg class="walking-leaders" aria-hidden="true"></svg>
+        <div class="walking-origin" title="Haus Aquamarin">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M2 11 12 3 22 11 M5 10v11h5v-6h4v6h5V10" />
+          </svg>
+          <span>Haus Aquamarin</span>
+        </div>
+        {stops.map(({ id, name, index, minutes, metres }) => (
+          <button
+            type="button"
+            data-walk-pin={id}
+            aria-label={index + ' · ' + name[lang] + ' · ' + metres + ' · ' + minutes + ' min'}
+            aria-pressed="false"
+            title={name[lang]}
+            hidden
+          >
+            <span>{index}</span>
+          </button>
+        ))}
+        <span class="walking-north" title={north} aria-hidden="true">
+          N
+        </span>
+        <span class="walking-scale" aria-hidden="true"></span>
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="walking-credit"
+        >
+          © OpenStreetMap contributors
+        </a>
+      </div>
+      <div class="walking-summary">
+        <div role="status" aria-atomic="true">
+          <strong data-walk-name></strong>
+          <span data-walk-time></span>
+        </div>
+        <a
+          data-walk-route
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={route + ' · ' + maps}
+          title={maps}
+        >
+          {route}
+          <Icon name="right" size={16} />
+        </a>
+      </div>
+    </div>
+    <div class="walking-list" id="walking-list">
+      {groups.map(({ limit, title }) => (
+        <div data-walk-group={limit}>
+          <h3>{title[lang]}</h3>
+          <ul>
+            {stops
+              .filter((stop) => stop.limit === limit)
+              .map(({ id, name, index, minutes, metres, x, y, href }) => (
+                <li>
+                  <a
+                    data-walk-stop={id}
+                    data-x={x}
+                    data-y={y}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span class="walking-number" aria-hidden="true">
+                      {index}
+                    </span>
+                    <span class="walking-name">{name[lang]}</span>
+                    <span class="walking-distance">{metres}</span>
+                    <strong>{minutes} min</strong>
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  import { installWalkingMap } from '../lib/walking-map'
+  const section = document.querySelector<HTMLElement>('.walking')
+  if (section) installWalkingMap(section)
+</script>

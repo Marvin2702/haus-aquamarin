@@ -1,6 +1,8 @@
 ---
 import ExtrasDialog from './ExtrasDialog.astro'
-import { asset, pages, url, staging } from '../lib/routes'
+import Icon from './Icon.astro'
+import { asset, direct, pages, url, staging } from '../lib/routes'
+import { rateCopy } from '../lib/rates'
 import type { Lang } from '../lib/contract'
 import { strings } from '../lib/strings'
 interface Props {
@@ -9,12 +11,25 @@ interface Props {
 const { lang } = Astro.props
 const t = strings(lang)
 const ready = !pages && (staging || import.meta.env.PUBLIC_CONTACT_FORM === 'true')
-const direct = {
-  de: 'Für eine unverbindliche Anfrage ruf mich an oder schicke mir deine Reisedaten per E-Mail.',
-  en: 'Call or email me your travel details for a no-obligation enquiry.',
-  nl: 'Bel me of mail je reisgegevens voor een vrijblijvende aanvraag.',
-  da: 'Ring til mig eller send dine rejsedatoer på mail for en uforpligtende forespørgsel.',
-}[lang]
+const rates = rateCopy(lang)
+const email = { de: 'E-Mail', en: 'Email', nl: 'E-mail', da: 'E-mail' }[lang]
+const methods = [
+  {
+    label: email,
+    href: 'mailto:iris_borck@mac.com',
+    path: 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 6l9 7 9-7',
+  },
+  {
+    label: 'WhatsApp',
+    href: 'https://wa.me/491727952082',
+    path: 'M4 17a9.5 9.5 0 1 1 3.2 3.2L2 22ZM8 10h8m-8 4h5',
+  },
+  {
+    label: { de: 'Mobiltelefon', en: 'Mobile', nl: 'Mobiel', da: 'Mobil' }[lang],
+    href: 'tel:+491727952082',
+    path: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM11 18.5h2',
+  },
+]
 const [title, name, phone, message, submit, preview, done, fail, phoneText, test] = {
   de: [
     'Frag Iris',
@@ -25,7 +40,7 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
     'Formular testen',
     'Deine Nachricht wurde zum Versand angenommen.',
     'Versand nicht bestätigt. Dein Text bleibt hier. Bitte nutze Telefon oder E-Mail.',
-    'Ruf mich an oder schreib mir, wenn du Hilfe bei der Auswahl brauchst.',
+    'Du bist noch unsicher, welche Wohnung zu euch passt? Ich helfe dir gern bei der Auswahl.',
     'Test erfolgreich. Es wurde keine E-Mail verschickt.',
   ],
   en: [
@@ -37,7 +52,7 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
     'Test form',
     'Your message was accepted for delivery.',
     'Delivery unconfirmed. Your text is still here. Please call or email.',
-    'If you need help choosing, call me or send me a message.',
+    'Not sure which apartment is right for you? I’d be happy to help you choose.',
     'Test successful. No email was sent.',
   ],
   nl: [
@@ -49,7 +64,7 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
     'Formulier testen',
     'Je bericht is geaccepteerd voor verzending.',
     'Verzending niet bevestigd. Je tekst blijft staan. Bel of mail me.',
-    'Bel of schrijf me als je hulp nodig hebt bij het kiezen.',
+    'Twijfel je nog welk appartement bij jullie past? Ik help je graag kiezen.',
     'Test geslaagd. Er is geen e-mail verzonden.',
   ],
   da: [
@@ -61,29 +76,54 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
     'Test formular',
     'Din besked er modtaget til afsendelse.',
     'Afsendelsen er ikke bekræftet. Teksten er bevaret. Ring eller skriv en mail.',
-    'Ring eller skriv, hvis du har brug for hjælp til at vælge.',
+    'Er du i tvivl om, hvilken lejlighed der passer til jer? Jeg hjælper dig gerne med at vælge.',
     'Testen lykkedes. Der blev ikke sendt en mail.',
   ],
 }[lang]
 ---
 
 <div class="wrap contact">
-  <section>
-    <p class="eyebrow">{t.contact}</p>
-    <h1>{title}</h1>
-    <p>{phoneText}</p>
-    <img src={asset('/iris.webp')} alt="Iris & Mia" width="270" height="270" />
-    <p>
-      Iris Borck-Martin
-      <br />
-      Große Tiefe 31 · 25761 Büsum
-    </p>
-    <a href="tel:+491727952082">+49 172 7952082</a> ·{' '}
-    <a href="https://wa.me/491727952082" rel="noreferrer">
-      WhatsApp ↗
-    </a>
-    <br />
-    <a href="mailto:iris_borck@mac.com">iris_borck@mac.com</a>
+  <section class="contact-card">
+    <div class="contact-host">
+      <img src={asset('/iris.webp')} alt="Iris & Mia" width="270" height="270" fetchpriority="high" />
+      <div>
+        <p class="eyebrow">{t.contact}</p>
+        <h1>{title}</h1>
+        <address>
+          <strong>Iris Borck-Martin</strong>
+          <br />
+          Große Tiefe 31 · 25761 Büsum
+        </address>
+      </div>
+    </div>
+    <div class="contact-actions">
+      <p>{phoneText}</p>
+      <div class="contact-methods">
+        {methods.map(({ href, path, label }) => (
+          <a href={href} rel={href.startsWith('https:') ? 'noreferrer' : undefined}>
+            <svg
+              aria-hidden="true"
+              width="23"
+              height="23"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d={path} />
+            </svg>
+            {label}
+          </a>
+        ))}
+      </div>
+      <a class="btn contact-book" data-start-trip href={url(lang, 'apartments') + '#reise'}>
+        <Icon name="calendar" size={19} />
+        {rates.book}
+      </a>
+      {!direct && (pages || !staging) && <small class="fine">{rates.draft}</small>}
+    </div>
   </section>
   {ready ? (
     <form id="contact" method="post" data-test={test} data-done={done} data-fail={fail}>
@@ -92,7 +132,7 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
         <input name="name" required autocomplete="name" maxlength="100" />
       </label>
       <label>
-        E-Mail
+        {email}
         <input type="email" name="email" required autocomplete="email" maxlength="254" />
       </label>
       <label>
@@ -116,20 +156,129 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
       <p role="status"></p>
     </form>
   ) : (
-    <section id="inquiry">
+    <section id="inquiry" hidden>
       <h2>{t.inquire}</h2>
-      <p data-inquiry-intro>{direct}</p>
+      <p data-inquiry-intro>{rates.ask}</p>
       <p id="itinerary"></p>
       <div data-inquiry-price></div>
       <div data-inquiry-edit></div>
       <a data-mail href="mailto:iris_borck@mac.com" class="btn">
-        iris_borck@mac.com
+        {rates.send}
       </a>
     </section>
   )}
 </div>
 {!ready && <ExtrasDialog {lang} />}
 <style>
+  .contact-card {
+    display: grid;
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    min-width: 0;
+  }
+  .contact-card:has(+ #inquiry[hidden]) {
+    grid-column: 1 / -1;
+  }
+  @container site (width >= 53rem) {
+    .contact-card:has(+ #inquiry[hidden]) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: clamp(2rem, 5vw, 5rem);
+    }
+  }
+  .contact-host {
+    display: grid;
+    grid-template-columns: min(34%, 12rem) minmax(0, 1fr);
+    gap: clamp(0.9rem, 2vw, 1.6rem);
+    align-items: center;
+    align-self: start;
+  }
+  .contact .contact-host img {
+    width: 100%;
+    border-radius: 22%;
+    margin: 0;
+  }
+  .contact-host h1 {
+    margin: 0.3rem 0 0.65rem;
+    font-size: clamp(1.75rem, 4vw, 3.25rem);
+  }
+  .contact-host address {
+    color: var(--muted);
+    font-size: 1rem;
+    font-style: normal;
+    line-height: 1.45;
+  }
+  .contact-host address strong {
+    color: var(--ink);
+    font-size: 1.1rem;
+  }
+  .contact-actions {
+    container: channels / inline-size;
+  }
+  .contact .contact-actions p {
+    margin: 0 0 1rem;
+    line-height: 1.5;
+  }
+  .contact-methods {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.4rem, 2cqi, 0.85rem);
+  }
+  .contact-methods a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--aqua);
+    color: var(--sea);
+    text-decoration: none;
+    text-align: center;
+    padding: 0.9rem 0.15rem;
+    font: 700 clamp(0.83rem, 4cqi, 1rem) / 1.3 var(--sans);
+    min-height: 44px;
+  }
+  .contact-methods a:is(:hover, :focus-visible) {
+    background: var(--sea);
+    color: var(--white);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .contact-methods a {
+      transition:
+        background-color 0.18s ease,
+        color 0.18s ease;
+    }
+  }
+  .contact .contact-book {
+    display: flex;
+    margin: 0.8rem 0 0;
+  }
+  .contact-actions small {
+    display: block;
+    margin-top: 0.4rem;
+    text-align: center;
+  }
+  @container channels (width < 17rem) {
+    .contact-methods {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .contact-methods a {
+      flex-direction: row;
+      font-size: 1rem;
+      padding-block: 0.55rem;
+      flex-wrap: wrap;
+    }
+  }
+  @container site (width < 19rem) {
+    .contact-host {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .contact-host img {
+      max-width: 6rem;
+    }
+  }
   #itinerary {
     white-space: pre-line;
   }
@@ -205,10 +354,11 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
           ? selection.slug
           : null
       const inquiry = get('#inquiry')
+      inquiry.hidden = false
+      inquiry.classList.add('with-trip')
       get('#itinerary').textContent = text
       const copy = rateCopy(lang)
       if (key) {
-        inquiry.classList.add('with-trip')
         const amount = get('[data-inquiry-price]', inquiry)
         const price = pages ? estimate(key, r) : selection?.price
         if (price) {
@@ -235,8 +385,6 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
         )
         edit.type = 'button'
         controls.append(edit, link(copy.change, url(lang, key) + '#reise-preis'))
-        get('[data-inquiry-intro]', inquiry).textContent = copy.ask
-        get('[data-mail]', inquiry).textContent = copy.send
         if (matchMedia('(max-width:760px)').matches) inquiry.scrollIntoView({ block: 'start' })
       }
       document.querySelectorAll<HTMLAnchorElement>('.contact a[href^="mailto:"]').forEach((a) => {

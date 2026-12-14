@@ -167,6 +167,9 @@ header {
   z-index: 3;
   background: var(--paper);
 }
+#main {
+  padding-block-start: clamp(16px, 2vw, 24px);
+}
 .mast,
 .brand,
 #links,

@@ -204,7 +204,7 @@ summary {
   margin: 0;
 }
 .unit {
-  padding: 2rem 0 6rem;
+  padding-bottom: 6rem;
 }
 .unit h1 {
   margin: 0.75rem 0;
@@ -341,7 +341,7 @@ summary {
 }
 .checkout {
   width: min(680px, 100% - var(--gutter) * 2);
-  margin: 3.2rem auto 7rem;
+  margin-bottom: 7rem;
 }
 .checkout h1,
 .checkout h2 {
@@ -395,8 +395,7 @@ footer input {
   background: #e5efeb;
 }
 .feature,
-.reviews,
-.contact {
+.reviews {
   padding-block: clamp(3.2rem, 6.6vw, 7.5rem);
 }
 .feature {
@@ -452,6 +451,7 @@ footer input {
 }
 .contact {
   grid-template-columns: 1fr 1.1fr;
+  padding-block-end: clamp(3.2rem, 6.6vw, 7.5rem);
 }
 .contact img {
   border-radius: 14px;
@@ -545,9 +545,6 @@ footer small {
   .suggest {
     gap: 9px;
   }
-  .unit {
-    padding-top: 0.8rem;
-  }
   .unit .row {
     flex-wrap: wrap;
     gap: 0.5rem;
@@ -604,9 +601,6 @@ footer small {
   .feature p:not(.eyebrow),
   .contact p:not(.eyebrow) {
     font-size: 1rem;
-  }
-  .checkout {
-    margin-top: 1.8rem;
   }
   .price-row {
     font-size: 0.9rem;

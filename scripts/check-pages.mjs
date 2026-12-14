@@ -220,17 +220,19 @@ async function run(browser, lang, width) {
         const hero = document.querySelector('.hero')
         const header = document.querySelector('header')
         const strip = document.querySelector('.booking-strip')
+        const contentGap = Math.min(24, Math.max(16, window.innerWidth * 0.02))
         return (
           !!form &&
           !!hero &&
           !!header &&
           !!strip &&
-          Math.abs(header.getBoundingClientRect().bottom - strip.getBoundingClientRect().top) <= 1 &&
+          Math.abs(strip.getBoundingClientRect().top - header.getBoundingClientRect().bottom - contentGap) <=
+            1 &&
           !!(form.compareDocumentPosition(hero) & Node.DOCUMENT_POSITION_FOLLOWING) &&
           form.getBoundingClientRect().bottom <= hero.getBoundingClientRect().top + 1
         )
       }),
-      'Search must be immediately below the header and ahead of the hero',
+      'Search must use the shared navigation gap and appear before the hero',
     )
     assert.equal(await page.locator('.apartment-tile').count(), 7)
     assert.equal(await page.locator('[data-start-rate] strong').count(), 7)

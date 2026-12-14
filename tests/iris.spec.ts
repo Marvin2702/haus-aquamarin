@@ -27,7 +27,11 @@ test('Iris’ local fonts, colours and profile are reachable on mobile and deskt
     const about = page.locator('.ha-info-about')
     await expect(about.locator('h1')).toContainText('Iris')
     await expect(about.locator('.ha-info-top img')).toHaveAttribute('alt', /Iris.*Mia/)
-    await expect(about.locator('.ha-info-top .btn')).toHaveAttribute('href', prefix + 'kontakt/')
+    await expect(about.locator('.ha-info-top .ask-iris')).toHaveAttribute('href', prefix + 'kontakt/')
+    await expect(about.locator('.ha-info-top [data-start-trip]')).toHaveAttribute(
+      'href',
+      prefix + 'wohnungen/#reise',
+    )
     await expect(page.locator('#links [aria-current=page]')).toHaveText(name)
     await expect(page.locator('footer').getByRole('link', { name, exact: true })).toHaveAttribute(
       'href',
@@ -37,7 +41,7 @@ test('Iris’ local fonts, colours and profile are reachable on mobile and deskt
       await document.fonts.ready
       const heading = getComputedStyle(document.querySelector('h1')!)
       const copy = getComputedStyle(document.body)
-      const action = getComputedStyle(document.querySelector('.ha-info-top .btn')!)
+      const action = getComputedStyle(document.querySelector('.ha-info-top [data-start-trip]')!)
       return {
         heading: heading.fontFamily,
         text: copy.fontFamily,
