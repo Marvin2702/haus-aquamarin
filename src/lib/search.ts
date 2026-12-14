@@ -363,12 +363,8 @@ function showEnquiries(r: Trip) {
   )
   summary.dataset.compared = ''
   if (!slug) summary.dataset.overall = summary.textContent!
-  report.replaceChildren(
-    summary,
-    el('span', range(r) + ' · ' + group(r)),
-    button(labels.change, changeDates),
-    el('span', matching.length ? labels.ask : t.capacity, 'fine'),
-  )
+  report.replaceChildren(summary, el('span', range(r) + ' · ' + group(r)), button(labels.change, changeDates))
+  if (!matching.length) report.append(el('span', t.capacity, 'fine'))
   if (slug) report.append(link(t.comparison, url(lang, 'comparison')))
   updateHomes?.(r, 'estimate')
   for (const node of cards) {
