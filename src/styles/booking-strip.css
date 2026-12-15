@@ -288,8 +288,46 @@ main > #results #report:not(:empty) {
   padding: 0 6px;
   background: none;
 }
+.booking-strip[data-pinned] + #results .result-trip,
 main > #results:has(#report:not(:empty)) + .hero {
   display: none;
+}
+.stay-extension {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--aqua);
+  border-radius: 14px;
+  padding: 0.65rem;
+  margin-top: 0.65rem;
+}
+.stay-extension strong {
+  padding-inline: 0.45rem;
+}
+.stay-option {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 0.5rem;
+  background: white;
+  border: 1px solid #bbd5d4;
+  border-radius: 10px;
+  min-height: 48px;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.9rem;
+  color: var(--ink);
+  text-align: start;
+}
+.stay-option span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  color: var(--sea);
+}
+.stay-option:is(:hover, :focus-visible) {
+  border-color: var(--sea);
+  box-shadow: inset 0 0 0 1px var(--sea);
 }
 main .hero .wrap {
   min-height: clamp(290px, 22vw, 370px);

@@ -27,5 +27,9 @@ Das Bedienkonzept orientiert sich am [flexiblen Monatsvergleich von Marriott](ht
 
 ## Prüfungen
 
+Vor der Datumsauswahl zeigt die Übersicht für zwei Gäste den üblichen Nachtpreis. Dafür muss ein Betrag in den kommenden 365 Tagen bei mehr als der Hälfte der bepreisten Nächte vorkommen. Zusätzlich muss es mindestens einen durchgehend so bepreisten Zeitraum geben, der die Mindestdauer erfüllt und keinen Kurzreisezuschlag auslöst. Fehlt diese Grundlage, steht dort „Auf Anfrage“. Der Hinweis enthält keine Belegungszusage.
+
+Nach der Suche zählt nur der gewählte Aufenthalt. Bei einem zu kurzen Aufenthalt nennt die Vorschau mögliche Abreisetage für die sichtbaren Wohnungen. Die Reise ändert sich erst mit Auswahl eines Termins. Der Vergleich sortiert dann nach dem Reisepreis und stellt nicht passende Wohnungen hinten an.
+
 - `npm test` prüft die APIs, ungültige Zuordnungen, zu alte Antworten und den isolierten Belegungsstand.
 - `npx playwright test tests/calendar-prices.spec.ts` prüft die Auswahl über beide Kalender für alle sieben Wohnungen, wechselnde Tagespreise, Abreisen am Belegungswechsel und fehlende Monatswerte.

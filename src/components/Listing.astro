@@ -168,7 +168,7 @@ const heading = compare ? t.comparison : t.heading
                 </div>
                 <div data-start-rate aria-describedby="price-basis">
                   <strong>{base.text}</strong>
-                  <span>{labels.basis}</span>
+                  {base.cents && <span>{labels.basis}</span>}
                 </div>
                 <div data-summary></div>
                 <ul class="facts">

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { units, type Slug, type Trip } from '../src/lib/contract'
-import { estimate, startingRate, asOf, snapshotCalendar } from '../src/lib/rates'
+import { estimate, typicalRate, asOf, snapshotCalendar } from '../src/lib/rates'
 import { addDays, windowAt } from '../src/server/pricing'
 
 const now = new Date(asOf)
@@ -29,8 +29,23 @@ test('The dated tariff never reports availability or a live booking', async () =
     assert.equal(m.apartment, key)
     assert.equal(m.baseGuests, 2)
     assert.ok(m.days.every((d) => d.availability === 'unknown'))
-    assert.ok((startingRate(key, now) ?? 0) > 0)
+    assert.ok((typicalRate(key, now) ?? 0) > 0)
     assert.equal(await snapshotCalendar(key, '2000-01'), null)
+  }
+})
+test('Typical prices are based on a majority of dated rates, not the cheapest night', async () => {
+  for (const slug of keys) {
+    const first = windowAt(now).earliest
+    const end = addDays(first, 365)
+    const typical = typicalRate(slug, now)
+    const nights = []
+    for (let date = first; date < end; date = addDays(date, 1)) {
+      const month = await snapshotCalendar(slug, date.slice(0, 7))
+      const price = month?.days.find((day) => day.date === date)?.priceCents
+      if (price) nights.push(price)
+    }
+    assert.ok(nights.filter((price) => price === typical).length > nights.length / 2)
+    assert.equal(typicalRate(slug, new Date('2099-01-01')), null)
   }
 })
 test('Changed occupancy and unpriced dates are never extrapolated', () => {

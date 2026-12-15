@@ -195,14 +195,35 @@ try {
         await page.waitForSelector('#direct .notice')
         assert.equal(await page.isChecked('#direct [type=checkbox]'), false)
         assert.equal(await page.inputValue('#direct [name=email]'), 'guest@example.invalid')
+        const departure = page.locator('#search [name=departure]')
+        const edit = '2026-12-18'
+        await departure.fill(edit)
+        assert(await page.locator('#direct form').isHidden())
+        await departure.fill(trip.departure)
+        assert(await page.locator('#direct form').isVisible())
         assert.equal(fields.language, lang)
         assert(!page.url().includes('example.invalid'))
         assert(await page.evaluate(() => !JSON.stringify(sessionStorage).includes('guest@example.invalid')))
         await page.check('#direct [type=checkbox]')
         await page.click('#direct [type=submit]')
-        await page.getByText('HA-isolated-2', { exact: true }).waitFor()
+        await page.getByText(b.pending, { exact: true }).waitFor()
+        const status = page.locator('#direct[data-submitted]:not([inert])')
+        const stay = await status.locator('[data-booking-stay]').innerText()
+        assert(stay.includes(units[chosen].name) && stay.includes('17'))
+        async function editDuringStatus() {
+          await departure.fill(edit)
+          assert(await status.getByText('HA-isolated-2', { exact: true }).isVisible())
+          assert.equal(await status.locator('[data-booking-stay]').innerText(), stay)
+          assert.equal(await status.locator('form').count(), 0)
+          assert(await status.getByRole('button', { name: b.check }).isEnabled())
+        }
+        await editDuringStatus()
         await page.reload()
         await page.getByText(b.confirmed, { exact: true }).waitFor()
+        await editDuringStatus()
+        await status.getByRole('button', { name: b.check }).click()
+        await page.getByText(b.confirmed, { exact: true }).waitFor()
+        assert.equal(await status.locator('[data-booking-stay]').innerText(), stay)
         assert.equal(amount, 2)
       } else {
         await page.waitForSelector('#itinerary:not(:empty)')
@@ -239,6 +260,7 @@ try {
           ? [
               'read-only guard',
               'reconfirmation',
+              'edits hide unsent offers but preserve pending and confirmed booking references',
               'unknown outcome',
               'reload',
               'no guest details in browser storage',

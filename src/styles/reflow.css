@@ -47,6 +47,44 @@ body {
   width: max-content;
   max-width: calc(100vw - 90px);
 }
+/* The link is a DOM element only when the browser renders the noscript fallback. */
+body:has(.booking-strip noscript > a) .mast {
+  flex-wrap: wrap;
+  row-gap: 0;
+  padding-block: 8px;
+}
+@container mast (width < 57rem) {
+  body:has(.booking-strip noscript > a) #links {
+    display: flex;
+    order: 1;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 1rem;
+    overflow-wrap: anywhere;
+  }
+}
+body:has(.booking-strip noscript > a)
+  :is(
+    #menu,
+    #search,
+    #calendar,
+    #contact,
+    [data-start-trip],
+    [data-book-start],
+    .booking-strip[data-forward='contact']
+  ) {
+  display: none;
+}
+.booking-strip noscript > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+}
+#main:has(.booking-strip noscript > a) > #results:has(#report:empty) + .hero {
+  --overlap: 0px;
+}
 @media (max-height: 620px) and (max-width: 760px) {
   #viewer {
     height: min(64dvh, 78vw);

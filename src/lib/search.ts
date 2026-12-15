@@ -89,7 +89,7 @@ function sync() {
     const changed = Boolean(current?.arrival && current.departure && !sameTrip(current, r))
     form.toggleAttribute('data-edited', changed)
     for (const content of document.querySelectorAll<HTMLElement>(
-      '#review, #direct, #inquiry.with-trip, #contact.with-trip',
+      '#review, #direct:not([data-submitted]), #inquiry.with-trip, #contact.with-trip',
     )) {
       content.inert = changed
       content.hidden = changed
@@ -236,11 +236,21 @@ form.onsubmit = (e) => {
 }
 // A second booking link further down an information page must use the visible dates too.
 if (forward) {
+  const initial = values()
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-start-trip]')) {
     link.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented) return
       const r = values()
-      if (!r.arrival || !r.departure || sameTrip(r, current)) return
+      if (sameTrip(r, current ?? initial)) return
+      if (!r.arrival || !r.departure) {
+        // The linked calendar must open with this party, including after clearing a stay.
+        if (!persist(r, true)) {
+          e.preventDefault()
+          get('[data-invalid]').textContent = t.saveError
+          form.scrollIntoView({ block: 'center' })
+        }
+        return
+      }
       e.preventDefault()
       form.requestSubmit()
     })
@@ -391,32 +401,55 @@ function extrasLink() {
   return trigger
 }
 function showEnquiries(r: Trip) {
-  const fits = (node: HTMLElement) =>
-    units[node.dataset.slug as Slug].capacity >= r.adults + r.teens + r.children
-  const all = Object.values(units)
-  const matching = slug
-    ? cards.filter(fits)
-    : all.filter((u) => u.capacity >= r.adults + r.teens + r.children)
-  const summary = el(
-    'strong',
-    slug ? units[slug].name : labels.show + ' · ' + matching.length + ' / ' + all.length,
-  )
-  summary.dataset.compared = ''
-  if (!slug) summary.dataset.overall = summary.textContent!
-  report.replaceChildren(summary, el('span', range(r) + ' · ' + group(r)))
-  if (!matching.length) report.append(el('span', t.capacity, 'fine'))
-  if (slug) report.append(link(t.comparison, url(lang, 'comparison')))
-  updateHomes?.(r, 'estimate')
-  for (const node of cards) {
+  const results = cards.map<Result>((node) => {
     const key = node.dataset.slug as Slug
+    if (units[key].capacity < r.adults + r.teens + r.children) return { slug: key, status: 'capacity' }
+    const minimum = shortOfMinimum(key, r)
+    if (minimum) return { slug: key, status: 'minimum', minimum }
+    return { slug: key, status: 'request', price: estimate(key, r) ?? undefined }
+  })
+  const summary = el('strong', slug ? units[slug].name : '')
+  summary.dataset.compared = ''
+  if (!slug) summary.dataset.overall = ''
+  report.replaceChildren(summary, el('span', range(r) + ' · ' + group(r), 'result-trip'))
+  if (!slug && results.every((x) => x.status === 'capacity')) report.append(el('span', t.capacity, 'fine'))
+  if (slug) report.append(link(t.comparison, url(lang, 'comparison')))
+  updateHomes?.(r, results)
+  // Suggest an extension only if a dated tariff covers the whole stay.
+  refreshAlternatives = () => {
+    alt.replaceChildren()
+    const selected = results.filter((x) => !homeOptions || homeOptions.matches(x.slug))
+    if (!selected.length || selected.some((x) => !x.minimum)) return
+    const hint = el('div', '', 'stay-extension')
+    const nights = selected.map((x) => x.minimum!)
+    const minimum = Math.min(...nights)
+    hint.append(el('strong', t.minimum))
+    // The shortest permitted stay and the stay that fits the most homes can differ.
+    for (const n of new Set([minimum, Math.max(...nights)])) {
+      const next = { ...r, departure: shift(r.arrival, n) }
+      const priced = selected.filter((x) => estimate(x.slug, next))
+      if (!priced.length) continue
+      const count = priced.length === 1 ? units[priced[0].slug].name : priced.length + ' ' + t.apartments
+      const useDates = button('', () => choose(next), 'stay-option')
+      useDates.append(
+        el('span', n + ' ' + t.nights + ' · ' + count),
+        el('span', t.departure + ' ' + date(next.departure)),
+      )
+      hint.append(useDates)
+    }
+    if (hint.childElementCount === 1) hint.append(el('span', minimum + ' ' + t.nights))
+    alt.append(hint)
+  }
+  refreshAlternatives()
+  for (const [index, node] of cards.entries()) {
+    const { slug: key, status, price, minimum } = results[index]
     const box = get('[data-price]', node)
-    if (!fits(node)) {
-      node.dataset.status = 'capacity'
-      box.append(el('p', t.capacity, 'notice'))
+    node.dataset.status = status
+    if (status === 'capacity' || status === 'minimum') {
+      if (!slug || !minimum)
+        box.append(el('p', minimum ? t.minimum + ' · ' + minimum + ' ' + t.nights : t.capacity, 'notice'))
       continue
     }
-    node.dataset.status = 'request'
-    const price = estimate(key, r)
     if (price) {
       const summary = node.querySelector('[data-summary]') ?? box
       const amount = sum(price)
@@ -430,12 +463,6 @@ function showEnquiries(r: Trip) {
       )
       box.append(details)
     } else {
-      const minimum = shortOfMinimum(key, r)
-      if (minimum) {
-        node.dataset.status = 'minimum'
-        box.append(el('p', t.minimum + ' · ' + minimum + ' ' + t.nights, 'notice'))
-        continue
-      }
       box.append(el('p', labels.noQuote, 'fine'))
     }
     const request = link(labels.book, url(lang, 'contact'), 'btn')
@@ -505,7 +532,7 @@ async function run(interactive: boolean, userAction = interactive) {
     if (!slug) heading.dataset.overall = title
     report.replaceChildren(
       heading,
-      el('span', range(r) + ' · ' + group(r)),
+      el('span', range(r) + ' · ' + group(r), 'result-trip'),
       ...(direct && source === 'live' ? [] : [el('span', t[source], 'fine')]),
     )
     updateHomes?.(r, shown)

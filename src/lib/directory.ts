@@ -1,5 +1,5 @@
 import type { Lang, Slug } from './contract'
-import { rateCopy, startingRate } from './rates'
+import { rateCopy, typicalRate } from './rates'
 import { strings } from './strings'
 
 export function directoryRates(lang: Lang) {
@@ -13,8 +13,8 @@ export function directoryRates(lang: Lang) {
     maximumFractionDigits: 2,
   })
   return (slug: Slug) => {
-    const cents = startingRate(slug, now)
-    return { cents, text: cents ? labels.from + ' ' + fmt.format(cents / 100) : t.request }
+    const cents = typicalRate(slug, now)
+    return { cents, text: cents ? labels.typical + ' ' + fmt.format(cents / 100) : t.request }
   }
 }
 

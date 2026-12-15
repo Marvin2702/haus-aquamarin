@@ -1,6 +1,14 @@
 # Haus Aquamarin · Was ein Gast heute tun kann
 
-**Stand 12. Dezember 2026. Die [GitHub-Vorschau](https://marvin2702.github.io/haus-aquamarin/) ist zum Teilen vorgesehen. Für den Wechsel der Hausdomain gilt No-Go.** Der [bisherige Buchungsweg](https://www.nordsee-buesum-fewo.de/) bleibt erhalten. Die Freigabe für Quellcode und Vorschau umfasst keine echte Transaktion.
+**Stand 15. Dezember 2026. Die [GitHub-Vorschau](https://marvin2702.github.io/haus-aquamarin/) kann geteilt werden. Der Wechsel der Hausdomain ist noch gesperrt.** Der [bisherige Buchungsweg](https://www.nordsee-buesum-fewo.de/) bleibt erhalten. Die Freigabe für Quellcode und Vorschau umfasst keine echte Transaktion.
+
+## Aktuelle Prüfung
+
+- Die Buchungsleiste übernimmt Gäste und Hunde auch ohne Reisedatum. Gelöschte Reisedaten bleiben beim Wechsel von Kontakt zur Suche leer. Die Kacheln zeigen vor der Suche den [üblichen Grundpreis](Kalender.md), bei einer konkreten Suche die Kosten des gewählten Aufenthalts oder den Grund für eine Einschränkung.
+- Bei einem zu kurzen Aufenthalt zeigt die Vorschau passende Abreisetage für die gefilterten Wohnungen. Die Anzahl der Treffer berücksichtigt die Belegung, die Ausstattung und den Mindestaufenthalt. Sie sagt auf GitHub weiterhin nichts über freie Termine aus.
+- Für sieben Wohnungen in vier Sprachen wurden 28 Anfragewege und 28 Direktabschlüsse isoliert geprüft. Das [Prüfskript](../scripts/verify-release.mjs) fängt die Antworten des Anbieters ab. Nach dem Absenden bleiben Vorgangsnummer und ursprünglich gewählte Reise beim Ändern der Suchdaten sichtbar. Für den Livebetrieb fehlen die unten aufgeführten Nachweise.
+
+Der [aktuelle Prüflauf](https://github.com/Marvin2702/haus-aquamarin/actions/workflows/check.yml) bezieht sich auf den jeweiligen Quellstand. Die älteren Screenshots und Preisbeispiele in der folgenden Tabelle dokumentieren die Prüfung vom 12. Dezember 2026.
 
 | Ziel | System und Ergebnis | Stand |
 |---|---|---|

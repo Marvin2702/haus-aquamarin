@@ -1,6 +1,6 @@
 # Haus Aquamarin · Büsum
 
-[Öffentliche Vorschau](https://marvin2702.github.io/haus-aquamarin/) · [Was Gäste jetzt tun können](docs/Startfreigabe.md) · [Prüfprotokoll](docs/Abnahme.md) · [Betrieb und Anleitung für Iris](docs/Betrieb.md)
+[Öffentliche Vorschau](https://marvin2702.github.io/haus-aquamarin/) · [Aktuelle Freigabe und offene Punkte](docs/Startfreigabe.md) · [Technisches Prüfprotokoll vom 12.12.2026](docs/Abnahme.md) · [Betrieb und Anleitung für Iris](docs/Betrieb.md)
 
 ## Drei getrennte Wege
 

@@ -259,6 +259,27 @@ async function run(browser, lang, width) {
     await press(page.locator('#date-picker [data-dismiss]'))
     await compare(false)
     await switchLayout('grid')
+    if (lang === 'de' && width === 320) {
+      // Check the whole journey, including an unpriced or too-short stay.
+      await page.fill('#search [name=arrival]', trip.arrival)
+      await page.fill('#search [name=departure]', offset(31))
+      await press(search)
+      await page.locator('#report strong').waitFor()
+      assert.equal(await page.locator('[data-start-rate]:visible').count(), 0)
+      assert.equal(await page.locator('[data-home-count]').innerText(), '')
+      const fitting = await page.locator('.apartment-tile:not([data-mismatch])').count()
+      if (!fitting) {
+        assert.match(await page.locator('#report').innerText(), /Keine passende Wohnung/)
+        const extension = page.locator('.stay-extension button')
+        if (await extension.count()) {
+          await press(extension.last())
+          assert((await page.inputValue('#search [name=departure]')) > offset(31))
+          assert(await page.locator('.apartment-tile:not([data-mismatch]) .sum').count())
+        }
+      } else {
+        assert((await page.locator('#report strong').innerText()).startsWith(fitting + ' von 7'))
+      }
+    }
     await page.locator('[name=arrival]').fill(trip.arrival)
     await page.locator('[name=departure]').fill(trip.departure)
     await press(page.locator('#group'))

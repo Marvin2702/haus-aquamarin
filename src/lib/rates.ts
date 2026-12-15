@@ -39,21 +39,32 @@ export function shortOfMinimum(slug: Slug, trip: Trip) {
   const minimum = rate(slug, trip.arrival)?.[1]
   if (minimum && duration(trip) < minimum) return minimum
 }
-// Advertise only a rate that was present over a complete stay with no short-stay charge.
-export function startingRate(slug: Slug, now: Date) {
-  let best = Infinity
-  let start = windowAt(now).earliest
-  const end = addDays(start, 365)
-  for (; start < end; start = addDays(start, 1)) {
-    const entry = rate(slug, start)
-    if (!entry || !validBase(entry[0]) || entry[0] >= best) continue
-    const nights = Math.max(5, entry[1] ?? 0)
-    if (nights > 366) continue
-    let i = 1
-    for (; i < nights; i++) if (rate(slug, addDays(start, i))?.[0] !== entry[0]) break
-    if (i === nights) best = entry[0]
+// Only call a rate typical if it covers a majority of priced nights and a full
+// stay at that rate exists without a short-stay charge. Missing rates never count.
+export function typicalRate(slug: Slug, now: Date) {
+  const start = windowAt(now).earliest
+  const prices = new Map<number, number>()
+  const complete = new Set<number>()
+  let priced = 0,
+    streak = 0,
+    previous: number | undefined
+  for (let i = 364; i >= 0; i--) {
+    const entry = rate(slug, addDays(start, i))
+    if (!entry || !validBase(entry[0])) {
+      streak = 0
+      continue
+    }
+    const [cents, minimum] = entry
+    priced++
+    prices.set(cents, (prices.get(cents) ?? 0) + 1)
+    streak = previous === cents ? streak + 1 : 1
+    previous = cents
+    if (streak >= Math.max(5, minimum ?? 0)) complete.add(cents)
   }
-  return Number.isFinite(best) ? best : null
+  for (const [cents, frequency] of prices) {
+    if (frequency > priced / 2 && complete.has(cents)) return cents
+  }
+  return null
 }
 export function estimate(slug: Slug, r: Trip, now = new Date()) {
   if (
@@ -79,14 +90,13 @@ export function rateCopy(lang: Lang) {
   return {
     de: {
       book: 'Jetzt buchen',
-      from: 'ab',
+      typical: 'Meist',
       basis: 'pro Nacht · 2 Gäste',
       terms:
-        'Grundpreis bei längeren Aufenthalten ab 5 Nächten. Bei 1 bis 4 Nächten kommen einmalig 85 € dazu. Kurabgabe und Extras separat.',
+        'Preise je nach Termin. Bei 1 bis 4 Nächten einmalig 85 € zusätzlich. Kurabgabe und Extras separat.',
       stamp: 'Preisstand',
       estimate: 'Voraussichtlicher Preis',
       draft: 'Unverbindliche Anfrage an Iris',
-      show: 'Platz für deine Gruppe',
       dates: 'Reisedaten wählen',
       all: 'Alle Wohnungen',
       noQuote: 'Den Preis für deine Reise kläre ich gern persönlich mit dir.',
@@ -96,14 +106,13 @@ export function rateCopy(lang: Lang) {
     },
     en: {
       book: 'Book now',
-      from: 'from',
+      typical: 'Usually',
       basis: 'per night · 2 guests',
       terms:
-        'Base rate for longer stays of 5 nights or more. Stays of 1–4 nights incur a one-off €85 supplement. Tourist tax and extras separate.',
+        'Typical base rate for 5 nights or more. Rates vary by date. Stays of 1–4 nights incur a one-off €85 supplement. Tourist tax and extras separate.',
       stamp: 'Prices as of',
       estimate: 'Estimated price',
       draft: 'Non-binding enquiry to Iris',
-      show: 'Room for your group',
       dates: 'Choose dates',
       all: 'All apartments',
       noQuote: 'I’ll gladly check the price for your stay.',
@@ -113,14 +122,13 @@ export function rateCopy(lang: Lang) {
     },
     nl: {
       book: 'Nu boeken',
-      from: 'vanaf',
+      typical: 'Meestal',
       basis: 'per nacht · 2 gasten',
       terms:
-        'Basisprijs voor langere verblijven vanaf 5 nachten. Voor 1 tot 4 nachten geldt eenmalig € 85 toeslag. Toeristenbelasting en extra’s apart.',
+        'Gebruikelijke basisprijs vanaf 5 nachten. Prijzen verschillen per datum. Voor 1 tot 4 nachten geldt eenmalig € 85 toeslag. Toeristenbelasting en extra’s apart.',
       stamp: 'Prijspeil',
       estimate: 'Prijsindicatie',
       draft: 'Vrijblijvende aanvraag bij Iris',
-      show: 'Plek voor je groep',
       dates: 'Reisdata kiezen',
       all: 'Alle appartementen',
       noQuote: 'Ik kijk de prijs voor je reis graag na.',
@@ -130,14 +138,13 @@ export function rateCopy(lang: Lang) {
     },
     da: {
       book: 'Book nu',
-      from: 'fra',
+      typical: 'Typisk',
       basis: 'pr. nat · 2 gæster',
       terms:
-        'Grundpris ved længere ophold fra 5 nætter. Ved 1 til 4 nætter er der et engangstillæg på 85 €. Turistafgift og tilvalg kommer oveni.',
+        'Typisk grundpris fra 5 nætter. Prisen varierer efter dato. Ved 1 til 4 nætter er der et engangstillæg på 85 €. Turistafgift og tilvalg kommer oveni.',
       stamp: 'Pris pr.',
       estimate: 'Anslået pris',
       draft: 'Uforpligtende forespørgsel til Iris',
-      show: 'Plads til jer',
       dates: 'Vælg datoer',
       all: 'Alle lejligheder',
       noQuote: 'Jeg tjekker gerne prisen for dit ophold.',

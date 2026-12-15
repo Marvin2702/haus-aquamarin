@@ -53,16 +53,43 @@ async function start(root: HTMLElement) {
   const fail = (msg: string) =>
     root.replaceChildren(el('p', msg, 'notice'), link(t.inquire, url(lang, 'contact'), 'btn'))
   let current: Quote
+  function submitted(value: boolean) {
+    // The global search may change during an asynchronous submit or status check.
+    // Hide a superseded form, never the reference of a request already sent.
+    root.toggleAttribute('data-submitted', value)
+    const hide = !value && !!document.querySelector('#search[data-edited]')
+    root.hidden = hide
+    root.inert = hide
+  }
+  function showStatus(q: Quote, heading: HTMLElement) {
+    submitted(true)
+    const stay = el('p', units[q.slug].name + ' · ' + range(q.trip))
+    stay.dataset.bookingStay = ''
+    root.replaceChildren(heading, stay, el('strong', 'HA-' + q.id))
+    if (!match(q)) {
+      root.append(
+        el(
+          'p',
+          {
+            de: 'Dieser Status gehört zu deiner vorherigen Reise. Deine neue Suche ändert den Vorgang nicht.',
+            en: 'This status is for your previous trip. Your new search does not change it.',
+            nl: 'Deze status hoort bij je vorige reis. Je nieuwe zoekopdracht verandert daar niets aan.',
+            da: 'Denne status gælder din tidligere rejse. Din nye søgning ændrer ikke på den.',
+          }[lang],
+          'fine',
+        ),
+      )
+    }
+  }
   function pending(q: Quote) {
-    root.replaceChildren(
-      el('p', b.pending, 'notice'),
-      el('strong', 'HA-' + q.id),
+    showStatus(q, el('p', b.pending, 'notice'))
+    root.append(
       button(b.check, () => void update(q), 'btn'),
       link(t.contact, url(lang, 'contact')),
     )
   }
   async function update(q: Quote) {
-    pending(q)
+    showStatus(q, el('p', t.checking))
     try {
       const answer = await call<Outcome>('status', { token: q.token })
       display(q, answer)
@@ -95,14 +122,9 @@ async function start(root: HTMLElement) {
       return fail(a.status === 'expired' ? t.expired : t.unavailable)
     }
     if (a.status !== 'confirmed' && a.status !== 'cancelled') return pending(q)
-    save('direct-sent', null)
     if (a.status === 'confirmed' && a.quote) q = { ...a.quote, token: q.token }
-    save('direct-complete', q)
-    root.replaceChildren(
-      el('h2', b[a.status]),
-      el('p', units[q.slug].name + ' · ' + range(q.trip)),
-      el('strong', 'HA-' + q.id),
-    )
+    if (save('direct-complete', q)) save('direct-sent', null)
+    showStatus(q, el('h2', b[a.status]))
     if (a.status === 'confirmed') {
       root.append(sum(q.price), el('p', b[a.payment]), lines(q.price, q.trip, false))
       if (a.notification !== 'accepted') root.append(el('p', b.mailPending, 'notice'))
@@ -114,6 +136,7 @@ async function start(root: HTMLElement) {
     root.scrollIntoView()
   }
   function draw(q: Quote, prior?: Quote, old?: FormData) {
+    submitted(false)
     if (!match(q)) return fallback()
     if (q.source !== 'live' || q.price.total === null || q.price.tax === null) return fail(b.unpriced)
     current = q
@@ -192,14 +215,14 @@ async function start(root: HTMLElement) {
     if (prior) root.scrollIntoView()
     form.onsubmit = async (e) => {
       e.preventDefault()
-      if (submit.disabled || current !== q || !ok.checked) return
+      if (root.hidden || root.inert || submit.disabled || current !== q || !ok.checked) return
       if (!match(q)) return fallback()
       if (Date.parse(q.expires) <= Date.now()) return fail(t.expired)
       const data = new FormData(form)
       const guest = { ...Object.fromEntries(data), language: lang }
       if (!save('direct-sent', q)) return fail(t.saveError)
       submit.disabled = true
-      root.replaceChildren(el('p', t.checking), el('strong', 'HA-' + q.id))
+      showStatus(q, el('p', t.checking))
       try {
         const res = await call<Outcome>('submit', {
           token: q.token,

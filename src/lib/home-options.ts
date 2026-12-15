@@ -1,7 +1,6 @@
 import { installComparison } from './comparison'
 import { get, lang, read, save, t } from './browser'
 import { units, type Result, type Slug, type Trip } from './contract'
-import { estimate, shortOfMinimum } from './rates'
 
 // Each option describes a verified feature of the apartment. Bunk beds are not singles.
 const options = {
@@ -30,7 +29,7 @@ const missing = {
   sea: ['Kein Meerblick', 'No sea view', 'Geen zeezicht', 'Ingen havudsigt'],
 } satisfies Record<Option, string[]>
 const label = { de: 0, en: 1, nl: 2, da: 3 }[lang]
-type Results = 'base' | 'pending' | 'estimate' | 'error' | Result[]
+type Results = 'base' | 'pending' | 'error' | Result[]
 
 export function installHomeOptions(onChange: () => void) {
   const panel = get('[data-home-filters]')
@@ -57,7 +56,6 @@ export function installHomeOptions(onChange: () => void) {
   const selected = new Set<Option>()
   let party = 2
   let results: Results = 'base'
-  const minimums = new Map<Slug, number>()
 
   const comparison = installComparison(list, () => {
     arrange()
@@ -112,15 +110,13 @@ export function installHomeOptions(onChange: () => void) {
       node.toggleAttribute('data-capacity', capacity)
       const record = Array.isArray(results) ? results.find((x) => x.slug === slug) : null
       const blocked = record && ['occupied', 'minimum', 'restriction', 'capacity'].includes(record.status)
-      const minimum = minimums.get(slug)
       if (!personal.length && !capacity) candidates++
       const reason = [...personal]
       if (capacity) reason.unshift(t.capacity)
       else if (blocked) reason.unshift(t[record.status])
-      else if (minimum) reason.unshift(t.minimum + ' · ' + minimum + ' ' + t.nights)
       const hint = get('.mismatch-reason', node)
       // The detail of a returned restriction is already shown in the price field.
-      const showCapacity = capacity && !record && results !== 'estimate'
+      const showCapacity = capacity && !record
       hint.textContent = (showCapacity ? [t.capacity, ...personal] : personal).join(' · ')
       hint.hidden = !hint.textContent
       if (reason.length) {
@@ -156,16 +152,19 @@ export function installHomeOptions(onChange: () => void) {
       'Beschikbaarheid onbekend',
       'Ledighed ikke bekræftet',
     ][label]
-    count.textContent = fits === n && !selected.size ? '' : feedback
-    if (open) count.textContent = (count.textContent ? count.textContent + ' · ' : '') + pending
     const heading = document.querySelector<HTMLElement>('#report strong[data-overall]')
+    // Keep a single count for filters, selected columns and stay restrictions.
+    const matches = feedback + (open ? ' · ' + pending : '')
+    count.textContent = heading || (fits === n && !selected.size) ? '' : feedback
+    if (!heading && open) count.textContent = (count.textContent ? count.textContent + ' · ' : '') + pending
     if (heading) {
-      heading.textContent =
-        !selected.size && n === rows.length
+      heading.textContent = heading.hasAttribute('data-compared')
+        ? matches
+        : !selected.size && n === rows.length
           ? heading.dataset.overall!
           : Array.isArray(results) && candidates && !open
             ? available + ' / ' + candidates + ' · ' + t.available
-            : feedback + (open ? ' · ' + pending : '')
+            : matches
     }
     const score = (r: (typeof rows)[number]) => {
       switch (comparison.active() ? sortBy.value : 'default') {
@@ -196,19 +195,8 @@ export function installHomeOptions(onChange: () => void) {
   function update(trip: Trip, state: Results = 'base') {
     party = trip.adults + trip.teens + trip.children
     results = state
-    minimums.clear()
-    if (state === 'estimate')
-      for (const { slug } of rows) {
-        const minimum = shortOfMinimum(slug, trip)
-        if (minimum) minimums.set(slug, minimum)
-      }
     for (const row of rows) {
-      const price =
-        state === 'estimate'
-          ? estimate(row.slug, trip)
-          : Array.isArray(state)
-            ? state.find((r) => r.slug === row.slug && r.status === 'available')?.price
-            : null
+      const price = Array.isArray(state) ? state.find((r) => r.slug === row.slug)?.price : null
       row.cents =
         state === 'base'
           ? Number(row.node.dataset.base) || Infinity

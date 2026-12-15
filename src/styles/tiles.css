@@ -315,7 +315,8 @@
   text-align: center;
   margin-top: 6px;
 }
-.apartment-tile:has([data-summary]:not(:empty)) [data-start-rate],
+#wohnungen:has(.apartment-tile[data-status]) .rate-notes,
+.apartment-tile[data-status] [data-start-rate],
 .apartment-tile[data-status] [data-book-start],
 .apartment-tile [data-summary]:empty {
   display: none;
