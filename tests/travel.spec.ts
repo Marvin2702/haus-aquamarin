@@ -37,12 +37,16 @@ async function keyboardAndContrast(page: Page) {
     .analyze()
   expect(result.violations.map((v) => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([])
 }
-test('Travel guide · clusters, shared coordinates, zoom, keyboard and local map data', async ({ page }) => {
+test('Travel guide · clusters, shared coordinates, zoom, keyboard and local map data', async ({
+  page,
+  baseURL,
+}) => {
+  // Firefox can preload styles and scripts while page.url() is still about:blank.
+  const origin = new URL(baseURL!).origin
   const foreign: string[] = []
   const errors: string[] = []
   page.on('request', (req) => {
-    if (new URL(req.url()).origin !== new URL(page.url()).origin && req.resourceType() !== 'document')
-      foreign.push(req.url())
+    if (new URL(req.url()).origin !== origin) foreign.push(req.url())
   })
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto(guide)
