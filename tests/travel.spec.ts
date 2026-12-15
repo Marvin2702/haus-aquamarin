@@ -113,15 +113,32 @@ test('Travel guide · move from a cluster to its options without a click or focu
   const cluster = page.locator(currentCluster)
   const popup = page.locator(choices)
   await expect(cluster).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
   await canvas.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await canvas.focus()
   await cluster.hover()
   await expectAnchoredChoices(page)
   await expect(canvas).toBeFocused()
+  const marker = (await cluster.boundingBox())!
+  const list = (await popup.boundingBox())!
+  const right = list.x > marker.x
+  const midway = right ? (marker.x + marker.width + list.x) / 2 : (list.x + list.width + marker.x) / 2
+  await page.mouse.move(midway, marker.y + marker.height / 2 + 17, { steps: 4 })
+  // Deliberately pause longer than the ordinary pointer-leave delay.
+  await page.waitForTimeout(420)
+  await expect(popup).toBeVisible()
+  await expect(cluster).toHaveAttribute('aria-expanded', 'true')
   const option = popup.locator('[data-option=schlafstrandkorb]')
+  await expect(option).toBeInViewport()
   const box = (await option.boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 })
-  await expect.poll(() => option.evaluate((el) => el.matches(':hover'))).toBe(true)
+  await expect(popup).toBeVisible()
+  expect(
+    await option.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))
+    }),
+  ).toBe(true)
   await page.mouse.down()
   await page.mouse.up()
   await expect(popup).toBeHidden()

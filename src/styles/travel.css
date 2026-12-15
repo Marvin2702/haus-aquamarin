@@ -626,6 +626,31 @@
   left: var(--tip);
   top: 0;
 }
+/* The nine-pixel gap belongs to the choices, even when the pointer pauses
+   beside the arrow on its way from a marker to a lower entry. */
+.travel-group::after {
+  content: '';
+  position: absolute;
+  pointer-events: auto;
+}
+.travel-group:is([data-side='left'], [data-side='right'])::after {
+  height: min(100%, 112px);
+  top: clamp(0px, var(--tip) - 56px, 100% - 112px);
+  width: 11px;
+  left: 100%;
+}
+.travel-group[data-side='right']::after {
+  left: -11px;
+}
+.travel-group:is([data-side='above'], [data-side='below'])::after {
+  width: min(100%, 112px);
+  left: clamp(0px, var(--tip) - 56px, 100% - 112px);
+  height: 11px;
+  top: 100%;
+}
+.travel-group[data-side='below']::after {
+  top: -11px;
+}
 .travel-group-head {
   display: flex;
   align-items: center;
