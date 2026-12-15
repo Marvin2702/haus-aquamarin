@@ -325,7 +325,7 @@ async function run(browser, lang, width) {
       await checkMail(page, lang, name, dates)
       if (slug === 'smaragd') {
         await press(page.locator('[data-inquiry-edit] button'))
-        await press(page.locator('[data-extra-clear]'))
+        await press(page.locator('#extras-dialog [data-extra-clear]'))
         await Promise.all([page.waitForEvent('load'), press(page.locator('[data-extras-apply]'))])
         await page.locator('#itinerary:not(:empty)').waitFor()
         assert(!(await page.locator('#itinerary').textContent()).includes(languages[lang][3]))

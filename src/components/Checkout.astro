@@ -15,7 +15,7 @@ const t = strings(lang)
   <p class="eyebrow">{!pages && staging ? t.sim : direct ? bookingCopy(lang).method : t.inquire}</p>
   <h1>{t.checkout}</h1>
   <a class="back" href={url(lang, 'apartments')}>
-    ← {t.change}
+    ← {t.apartments}
   </a>
   {!pages && staging ? (
     <div id="review" aria-live="polite"></div>

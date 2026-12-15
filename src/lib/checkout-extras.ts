@@ -26,6 +26,7 @@ export function checkoutExtras(q: Quote, refresh: (trip: Trip) => void, invalid:
         )
           return invalid()
         control.disabled = true
+        document.dispatchEvent(new Event('trip-updated'))
         refresh(trip)
       })
     },

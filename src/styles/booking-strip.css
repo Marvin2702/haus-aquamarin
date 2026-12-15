@@ -1,29 +1,50 @@
-/* One continuous header. The coast starts behind the bottom edge of the search. */
+/* Keep anchors and keyboard focus below the compact search, including on the map. */
+html {
+  scroll-padding-top: var(--booking-height, 0px);
+}
 .booking-strip {
   position: relative;
-  z-index: 2;
-  padding-bottom: 18px;
+  z-index: 4;
+  pointer-events: none;
 }
-.booking-strip:has(#report:empty) {
-  padding-bottom: 0;
+.booking-strip[data-pinned] {
+  position: sticky;
+  top: 0;
 }
-.booking-strip:has(#report:empty) + .hero {
-  --overlap: 46px;
+.booking-strip .wrap {
+  pointer-events: auto;
 }
-.booking-strip + .hero > img,
-.booking-strip + .hero:after {
+.booking-strip [data-invalid]:not(:empty) {
+  padding: 0.4rem 1rem;
+  background: white;
+  border-radius: 12px;
+}
+#main > #results + :not(.hero, .directory) {
+  margin-block-start: clamp(1rem, 2vw, 1.65rem);
+}
+header:has(#menu[aria-expanded='true']),
+header:has(.lang[open]) {
+  z-index: 6;
+}
+#main > #results:has(#report:empty) + .hero {
+  --overlap: 33px;
+}
+#results + .hero > img,
+#results + .hero:after {
   top: calc(0px - var(--overlap, 0px));
   height: calc(100% + var(--overlap, 0px));
 }
 .bar {
+  --field-padding: clamp(12px, 1.25vw, 20px);
+  --icon-gap: clamp(8px, 0.8vw, 12px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(min-content, auto);
   gap: 4px;
   position: relative;
   align-items: center;
-  padding: 10px 12px;
+  padding: 7px 9px;
   background: #fff;
-  border-radius: 24px;
+  border-radius: 20px;
   border: 1px solid #dfe7e3;
   box-shadow:
     0 7px 25px #0e334314,
@@ -40,28 +61,31 @@
 .bar :is(.date-trigger, .field) {
   display: flex;
   align-items: center;
-  gap: clamp(10px, 1vw, 17px);
+  gap: var(--icon-gap);
   text-align: left;
-  min-height: 66px;
+  min-height: max(50px, 3rem);
   width: 100%;
-  border-radius: 15px;
-  padding: 8px clamp(13px, 1.45vw, 22px);
-  font-size: 0.96rem;
+  border-radius: 13px;
+  padding: 4px var(--field-padding);
+  font-size: 0.95rem;
   color: var(--ink);
-  line-height: 1.45;
+  line-height: 1.27;
 }
 .bar :is(.date-trigger, .field) > span {
   min-width: 0;
 }
 .bar :is(.date-trigger, .field) b {
   display: block;
-  margin-bottom: 3px;
+  margin-bottom: 1px;
   font-weight: 710;
   color: #475e66;
-  font-size: 0.86rem;
+  font-size: 0.81rem;
 }
 .bar :is(.date-trigger, .field) svg {
   color: var(--sea);
+}
+.bar :is(.date-trigger, .field) svg:first-child {
+  width: 20px;
 }
 .bar .field svg:last-of-type {
   margin-left: auto;
@@ -101,22 +125,22 @@
 .bar .date-field:has(input:focus-visible) {
   outline: 2px solid var(--sea);
   outline-offset: 1px;
-  border-radius: 15px;
+  border-radius: 13px;
 }
 /* The whole visible field opens the same date range panel. Tab also reaches the native editor for typing. */
 .date-field input {
   position: absolute;
-  inset: auto 5% 7px;
-  width: 90%;
+  inset: auto var(--field-padding) 3px;
+  width: calc(100% - var(--field-padding) * 2);
   min-width: 0;
-  height: 1.62rem;
+  height: 1.4rem;
   border: 0;
   outline: none;
   padding: 0;
   background: transparent;
   box-shadow: none;
   color: var(--ink);
-  font: 680 1rem/1.4 var(--sans);
+  font: 680 0.95rem/1.25 var(--sans);
   cursor: text;
   opacity: 0;
   pointer-events: none;
@@ -136,6 +160,9 @@
 .date-field:has(input:focus) .date-trigger {
   align-items: flex-start;
 }
+.date-field:has(input:focus) .date-trigger svg {
+  display: none;
+}
 .search-actions {
   display: grid;
   align-items: center;
@@ -143,9 +170,11 @@
   min-width: 0;
 }
 .search-actions .btn {
-  padding: 0.8rem clamp(16px, 1.85vw, 30px);
-  min-height: 60px;
-  font-size: 1rem;
+  padding: 0.45rem clamp(14px, 1.6vw, 26px);
+  min-height: 48px;
+  border-radius: 14px;
+  font-size: 0.95rem;
+  text-wrap: balance;
 }
 @media (prefers-reduced-motion: no-preference) {
   .bar :is(.date-trigger, .field, .btn) {
@@ -156,56 +185,43 @@
       box-shadow 0.16s ease;
   }
 }
-@container site (width < 62rem) {
+@container site (width < 56rem) {
   .bar {
-    grid-template-columns: 1fr 1fr 1.24fr;
-    padding: 9px;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.3fr);
+    padding: 7px;
   }
   .bar :is(.date-trigger, .field) {
-    padding-inline: 12px;
-    gap: 8px;
-    font-size: 0.94rem;
+    font-size: 0.92rem;
   }
   .search-actions {
     grid-column: 1/-1;
   }
-  .search-actions .btn {
-    min-height: 48px;
-  }
 }
 @container site (width < 42rem) {
-  .booking-strip:has(#report:empty) + .hero {
-    --overlap: 66px;
+  #main > #results:has(#report:empty) + .hero {
+    --overlap: 31px;
   }
   .bar {
+    --field-padding: 8px;
+    --icon-gap: 6px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-radius: 20px;
-    gap: 2px 6px;
-    padding: 8px;
+    border-radius: 18px;
+    gap: 6px;
+    padding: 6px;
   }
   .bar :is(.date-trigger, .field) {
-    justify-content: start;
-    padding: 6px 9px;
-    min-height: 54px;
+    min-height: max(48px, 2.9rem);
     font-size: 0.9rem;
-    gap: 8px;
     border-radius: 12px;
   }
   .bar :is(.date-trigger, .field) b {
-    font-size: 0.81rem;
-    margin-bottom: 1px;
+    font-size: 0.78rem;
   }
   .bar :is(.date-trigger, .field) svg:first-child {
-    width: 19px;
+    width: 18px;
   }
   .bar .field {
-    grid-column: 1/-1;
-    min-height: 46px;
-    margin: 3px 0;
-  }
-  .bar .field b {
-    display: inline;
-    margin-right: 10px;
+    align-self: stretch;
   }
   .bar .field:before {
     width: auto;
@@ -217,34 +233,36 @@
   .bar .date-field + .date-field:before {
     left: -4px;
   }
+  .search-actions {
+    grid-column: auto;
+  }
   .search-actions .btn {
-    padding-inline: 10px;
-    font-size: 0.95rem;
+    padding: 5px 8px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    line-height: 1.25;
   }
   .date-field input {
-    bottom: 3px;
-    font-size: 0.94rem;
+    font-size: 0.9rem;
+  }
+}
+@container site (width < 30rem) {
+  .bar .field svg:last-of-type,
+  .search-actions .btn svg {
+    display: none;
   }
 }
 @container site (width < 23rem) {
-  .bar :is(.date-trigger, .field) {
-    gap: 6px;
-    padding: 5px 7px;
-    font-size: 0.85rem;
+  .bar {
+    --field-padding: 6px;
   }
-  .bar .date-trigger svg {
+  .bar :is(.date-trigger, .field) svg {
     display: none;
-  }
-  .bar .field b {
-    margin-right: 5px;
-  }
-  .bar .btn {
-    font-size: 0.9rem;
   }
   .date-field input {
     inset-inline: 1px;
     width: calc(100% - 2px);
-    font-size: min(0.92rem, 4vw);
+    font-size: min(0.9rem, 4.4vw);
   }
 }
 @container site (width < 19rem) {
@@ -258,25 +276,19 @@
     height: 1px;
     width: auto;
   }
-  .bar .date-trigger svg {
-    display: block;
-  }
-  .bar :is(.date-trigger, .field) {
-    min-height: 2.9rem;
-  }
-  .bar .field b {
-    display: block;
+  .bar .btn {
+    hyphens: auto;
   }
   .date-field input {
     font-size: min(0.94rem, 7vw);
   }
 }
-main .booking-strip #report:not(:empty) {
+main > #results #report:not(:empty) {
   margin: 14px 0 0;
   padding: 0 6px;
   background: none;
 }
-main .booking-strip:has(#report:not(:empty)) + .hero {
+main > #results:has(#report:not(:empty)) + .hero {
   display: none;
 }
 main .hero .wrap {

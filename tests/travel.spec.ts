@@ -2,6 +2,34 @@ import { test, expect, type Page } from '@playwright/test'
 import { AxeBuilder } from '@axe-core/playwright'
 
 const guide = '/reisefuehrer/'
+const currentCluster = '[data-cluster][aria-current=location]'
+const choices = '[data-map] > [data-map-choices]'
+
+async function expectAnchoredChoices(page: Page) {
+  await expect(page.locator(choices)).toBeVisible()
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect
+    .poll(() =>
+      page.locator('[data-map]').evaluate((map, selector) => {
+        const bounds = map.getBoundingClientRect()
+        const list = map.querySelector('[data-map-choices]')!.getBoundingClientRect()
+        const pin = map.querySelector(selector)!.getBoundingClientRect()
+        // The chooser must fit inside the map and stay within one pin width of its anchor.
+        const overflow = Math.max(
+          bounds.left - list.left,
+          bounds.top - list.top,
+          list.right - bounds.right,
+          list.bottom - bounds.bottom,
+        )
+        const dx = Math.max(0, list.left - pin.right, pin.left - list.right)
+        const dy = Math.max(0, list.top - pin.bottom, pin.top - list.bottom)
+        return overflow <= 1 && Math.hypot(dx, dy) <= pin.width
+      }, currentCluster),
+    )
+    .toBe(true)
+}
+
 async function keyboardAndContrast(page: Page) {
   const result = await new AxeBuilder({ page })
     .include('.ha-info')
@@ -20,17 +48,24 @@ test('Travel guide · clusters, shared coordinates, zoom, keyboard and local map
   await page.goto(guide)
   await expect(page.locator('[data-map] [data-pin]').first()).toBeVisible()
   await expect(page.locator('#travel-map [data-active] h3')).toHaveText('Familienlagune Perlebucht')
-  const cluster = page.locator('[data-cluster][aria-current=location]')
+  const cluster = page.locator(currentCluster)
+  const options = page.locator(choices + ' [data-options] [data-option]')
   await cluster.focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('dialog')).toBeVisible()
+  await expectAnchoredChoices(page)
+  await expect(options.first()).toBeFocused()
   await expect(page.locator('[data-option=lagune]')).toBeVisible()
   await expect(page.locator('[data-option=schlafstrandkorb]')).toBeVisible()
+  await page.keyboard.press('ArrowDown')
+  await expect(options.nth(1)).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(options.first()).toBeFocused()
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.locator(choices)).toBeHidden()
   await expect(cluster).toBeFocused()
-  await cluster.click()
-  await page.locator('[data-option=schlafstrandkorb]').click()
+  await page.keyboard.press('Enter')
+  await page.locator('[data-option=schlafstrandkorb]').press('Enter')
+  await expect(page.locator(choices)).toBeHidden()
   await expect(page.locator('[data-active] h3')).toContainText('Strandkorb')
   await expect(page.locator('[data-active] a[target]')).toHaveAttribute('href', /\/schlafstrandkorb$/)
   const base = page.locator('svg[data-base]')
@@ -44,6 +79,7 @@ test('Travel guide · clusters, shared coordinates, zoom, keyboard and local map
   await page.locator('[data-fit]').click()
   await expect(page.locator('[data-pin=seehundstation]')).toBeVisible()
   await page.locator('[data-pin=seehundstation]').click()
+  await expect(page.locator(choices)).toBeHidden()
   await expect(page.locator('[data-active]')).toContainText('Luftlinie')
   await page.locator('#view-map').focus()
   await page.keyboard.press('ArrowRight')
@@ -62,6 +98,50 @@ test('Travel guide · clusters, shared coordinates, zoom, keyboard and local map
   expect(await file.failure()).toBeNull()
   expect(foreign).toEqual([])
   expect(errors).toEqual([])
+})
+
+test('Travel guide · move from a cluster to its options without a click or focus change', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 980 })
+  await page.goto(guide)
+  const canvas = page.locator('[data-canvas]')
+  const cluster = page.locator(currentCluster)
+  const popup = page.locator(choices)
+  await expect(cluster).toBeVisible()
+  await canvas.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await canvas.focus()
+  await cluster.hover()
+  await expectAnchoredChoices(page)
+  await expect(canvas).toBeFocused()
+  const option = popup.locator('[data-option=schlafstrandkorb]')
+  const box = (await option.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 })
+  await expect.poll(() => option.evaluate((el) => el.matches(':hover'))).toBe(true)
+  await page.mouse.down()
+  await page.mouse.up()
+  await expect(popup).toBeHidden()
+  await expect(page.locator('[data-active] [data-place]')).toHaveAttribute('data-place', 'schlafstrandkorb')
+
+  await cluster.click()
+  await expectAnchoredChoices(page)
+  await page.locator('[data-position]').hover()
+  await expect(popup).toBeVisible()
+  await page.mouse.down()
+  await expect(popup).toBeHidden()
+  await page.mouse.up()
+  await expect(page.locator('[data-active] [data-place]')).toHaveAttribute('data-place', 'schlafstrandkorb')
+})
+
+test('Travel guide · #reise opens the itinerary without starting a date search', async ({ page }) => {
+  await page.goto(guide + '#reise')
+  await expect(page.locator('#view-trip')).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator('#travel-trip')).toBeVisible()
+  await expect(page.locator('[data-empty]')).toBeVisible()
+  await expect(page.locator('[name=arrival]')).toHaveValue('')
+  await expect(page.locator('[name=departure]')).toHaveValue('')
+  await expect(page.locator('#date-picker')).toBeHidden()
+  await expect(page.locator('dialog[open]')).toHaveCount(0)
 })
 
 test('Travel guide · dates, dog, extras and saved outings survive language, reload and return', async ({
@@ -182,8 +262,11 @@ test('Travel guide · touch selection, regional pins and apartment capacity', as
     await page.tap('[data-filter=hund]')
     await expect(page.locator('[data-active] .travel-stay')).toHaveAttribute('href', '/wohnungen/saphir/')
     await page.tap('[data-filter=all]')
-    await page.tap('[data-cluster][aria-current=location]')
+    await page.tap(currentCluster)
+    await expectAnchoredChoices(page)
     await page.tap('[data-option=lagune]')
+    await expect(page.locator(choices)).toBeHidden()
+    await expect(page.locator('[data-active] [data-place]')).toHaveAttribute('data-place', 'lagune')
     await page.tap('[data-active] [data-save]')
     await page.tap('[data-filter=region]')
     await page.tap('[data-pin=landesmuseum]')
@@ -204,12 +287,12 @@ test('Travel guide · scrollable topics, destination arrows and selecting a card
   await expect(page.locator('[data-nudge="-1"]')).toBeVisible()
   await page.locator('[data-filter=region]').click()
   await expect(page.locator('[data-position]')).toContainText('1 / 4')
-  await page.locator('[data-step="-1"]').click()
+  await page.locator('.travel-arrows [data-step="-1"]').click()
   await expect(page.locator('[data-position]')).toContainText('4 / 4')
-  await page.locator('[data-step="1"]').click()
+  await page.locator('.travel-arrows [data-step="1"]').click()
   await expect(page.locator('[data-position]')).toContainText('1 / 4')
   await page.locator('[data-filter=all]').click()
-  await page.locator('[data-step="1"]').click()
+  await page.locator('.travel-arrows [data-step="1"]').click()
   await expect(detail).toHaveAttribute('data-place', 'hundestrand')
   await expect(page).toHaveURL(/#karte-hundestrand$/)
   await page.locator('#view-list').click()

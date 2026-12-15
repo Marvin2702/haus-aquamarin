@@ -10,8 +10,9 @@ import { limits as max, extrasCents } from '../lib/contract'
 interface Props {
   lang: Lang
   slug?: Slug
+  inline: boolean
 }
-const { lang, slug } = Astro.props
+const { lang, slug, inline } = Astro.props
 const t = strings(lang)
 const stepLabels = {
   de: ['Weniger', 'Mehr'],
@@ -25,7 +26,7 @@ const discounts = ['reduced', 'exempt'] as const
 ---
 
 <form id="search" autocomplete="off" class="finder" data-unit={slug} method="dialog">
-  <div class="bar" id={slug ? 'buchen-' + slug : 'reise'}>
+  <div class="bar" id={slug ? 'buchen-' + slug : inline ? 'reise' : 'reisesuche'}>
     {(['arrival', 'departure'] as const).map((key) => (
       <div class="date-field">
         <button
@@ -189,10 +190,6 @@ const discounts = ['reduced', 'exempt'] as const
   </dialog>
   <p role="alert" data-invalid></p>
 </form>
-<div id="results" tabindex="-1">
-  <div id="report" role="status"></div>
-  <div id="alternatives"></div>
-</div>
 <noscript>
   <a href={url(lang, 'contact')}>{t.inquire}</a>
 </noscript>

@@ -315,7 +315,7 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
   import { estimate, rateCopy, priceStamp } from '../lib/rates'
   import { units, type Quote } from '../lib/contract'
   import { pages, url } from '../lib/routes'
-  import { sameTrip, lang, get, read, range, t, save, sum, el, lines, link, button } from '../lib/browser'
+  import { sameTrip, lang, get, read, range, t, save, sum, el, lines, button } from '../lib/browser'
   const anchors: Record<string, 'legal' | 'terms' | 'privacy'> = {
     impressum: 'legal',
     agbundbuchungsbedingungen: 'terms',
@@ -327,6 +327,14 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
   const form = get<HTMLFormElement>('#contact')
   const selection = read<Quote>('selection')
   const trip = read<Quote['trip']>('trip')
+  // Rebuild a restored mail draft if a different apartment or stay was chosen since.
+  if (!form)
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return
+      const now = read<Quote['trip']>('trip')
+      if (((trip || now) && !sameTrip(trip, now)) || selection?.slug !== read<Quote>('selection')?.slug)
+        location.reload()
+    })
   if (trip?.arrival && trip.departure && trip.departure > trip.arrival) {
     const r = trip
     const choices = (
@@ -340,8 +348,10 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
         ? units[selection.slug].name
         : 'Haus Aquamarin'
     const text = name + ' · ' + range(r) + '\n' + choices + '\n'
-    if (form) get<HTMLTextAreaElement>('textarea', form).value = text
-    else {
+    if (form) {
+      form.classList.add('with-trip')
+      get<HTMLTextAreaElement>('textarea', form).value = text
+    } else {
       const key =
         selection && Object.hasOwn(units, selection.slug) && sameTrip(selection.trip, r)
           ? selection.slug
@@ -377,12 +387,16 @@ const [title, name, phone, message, submit, preview, done, fail, phoneText, test
           }),
         )
         edit.type = 'button'
-        controls.append(edit, link(copy.change, url(lang, key) + '#reise-preis'))
+        controls.append(edit)
         if (matchMedia('(max-width:760px)').matches) inquiry.scrollIntoView({ block: 'start' })
       }
       document.querySelectorAll<HTMLAnchorElement>('.contact a[href^="mailto:"]').forEach((a) => {
         // Only a local mail draft, with the same non-identifying selection as the visible itinerary.
         a.onclick = () => {
+          if (document.querySelector('#search[data-edited]')) {
+            a.href = 'mailto:iris_borck@mac.com'
+            return
+          }
           a.href =
             'mailto:iris_borck@mac.com?subject=' +
             encodeURIComponent(t.inquire + ' · ' + name) +

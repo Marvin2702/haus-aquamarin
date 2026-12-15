@@ -4,7 +4,6 @@ import '../styles/nightly.css'
 import { strings } from '../lib/strings'
 import type { Home, Lang } from '../lib/contract'
 import Icon from './Icon.astro'
-import Search from './Search.astro'
 interface Props {
   lang: Lang
   unit: Home
@@ -20,16 +19,12 @@ const t = strings(lang)
   </a>
   <div class="row">
     <h1>{u.name}</h1>
-    <a class="under" href="#reise-preis">
-      {t.search} ↓
-    </a>
   </div>
   <p class="facts">
     ≈ {u.area} m² · {u.capacity} {t.guests} ·{' '}
     {u.bedrooms ? u.bedrooms + ' ' + (u.bedrooms === 1 ? t.room : t.rooms) : 'Studio'} · {u.floor[lang]}
   </p>
   <div id="reise-preis">
-    <Search lang={lang} slug={u.slug} />
     <div data-price></div>
     <details id="calendar">
       <summary>

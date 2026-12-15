@@ -5,7 +5,7 @@ import { langs } from '../lib/contract'
 import { homes } from '../data/homes'
 import { infoMeta } from '../data/info'
 import { strings } from '../lib/strings'
-import Search from '../components/Search.astro'
+import BookingStrip from '../components/BookingStrip.astro'
 import Listing from '../components/Listing.astro'
 import Detail from '../components/Detail.astro'
 import Checkout from '../components/Checkout.astro'
@@ -18,7 +18,6 @@ import Info from '../components/Info.astro'
 import '../styles/global.css'
 import '../styles/trip.css'
 import '../styles/reflow.css'
-import '../styles/booking-strip.css'
 export const prerender = true
 export function getStaticPaths() {
   return routes
@@ -217,13 +216,7 @@ const schema = unit
   <body>
     <Nav {lang} {page} />
     <main id="main">
-      {(page === 'home' || directory) && (
-        <div class="booking-strip">
-          <div class="wrap">
-            <Search {lang} />
-          </div>
-        </div>
-      )}
+      <BookingStrip {lang} {page} slug={unit?.slug} />
       {page === 'home' && <Coast {lang} />}
       {(page === 'home' || directory) && (
         <Listing {lang} home={page === 'home'} compare={page === 'comparison'} />
@@ -235,29 +228,5 @@ const schema = unit
       {info && <Info {lang} page={info} />}
     </main>
     <Footer {lang} />
-    {!info && page !== '404' && (
-      <script
-        is:inline
-        type="application/json"
-        id="translations"
-        set:html={JSON.stringify(
-          staging && !pages
-            ? t
-            : {
-                ...t,
-                sim: undefined,
-                fixture: undefined,
-                book: undefined,
-                consent: undefined,
-                simulated: undefined,
-              },
-        ).replaceAll('<', '\\u003c')}
-      ></script>
-    )}
-    <script>
-      document
-        .querySelectorAll<HTMLElement>('[data-dismiss]')
-        .forEach((b) => (b.onclick = () => b.closest('dialog')?.close()))
-    </script>
   </body>
 </html>

@@ -105,7 +105,8 @@ export function travelMap(root: HTMLElement, places: Destination[], pick: (id: s
     scale = get('[data-scale]')
   const plus = get<HTMLButtonElement>('[data-more]'),
     minus = get<HTMLButtonElement>('[data-less]')
-  const popup = get<HTMLDialogElement>('[data-popup]')
+  const choices = get('[data-map-choices]')
+  const menu = get('[data-options]')
   const data = JSON.parse(svg.dataset.projection!) as Projection
   const base: Destination = {
     id: home,
@@ -171,37 +172,135 @@ export function travelMap(root: HTMLElement, places: Destination[], pick: (id: s
       ),
     }
   }
-  function groupChoice(items: Destination[]) {
-    const menu = get('[data-options]')
-    menu.replaceChildren()
-    for (const item of items) {
-      const option = document.createElement('button')
-      option.type = 'button'
-      option.dataset.option = item.id
-      const copy = document.createElement('span'),
-        dist = document.createElement('small')
-      copy.textContent = item.name
-      dist.textContent = item.distance
-      copy.append(dist)
-      option.append(travelIcon(item.id, item.theme), copy)
-      option.onclick = () => {
-        popup.close()
-        pick(item.id)
-      }
-      menu.append(option)
-    }
-    popup.showModal()
-    menu.querySelector('button')!.focus()
-    popup.scrollTop = 0
+  let anchor: HTMLButtonElement | null = null
+  let fixed = false
+  let hoverTimer: number | undefined
+  let leaveTimer: number | undefined
+  function cancelTimers() {
+    clearTimeout(hoverTimer)
+    clearTimeout(leaveTimer)
   }
-  get('[data-close]').onclick = () => popup.close()
-  popup.addEventListener('click', (e) => {
-    const rect = popup.getBoundingClientRect()
-    if (
-      e.target === popup &&
-      (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom)
-    )
-      popup.close()
+  function dismiss(restore = false) {
+    cancelTimers()
+    if (!anchor) return
+    const marker = anchor
+    anchor = null
+    fixed = false
+    marker.setAttribute('aria-expanded', 'false')
+    choices.hidden = true
+    if (restore) marker.focus({ preventScroll: true })
+  }
+  function leave() {
+    cancelTimers()
+    if (!fixed) leaveTimer = window.setTimeout(() => dismiss(), 260)
+  }
+  function align(marker: HTMLButtonElement, pointer?: Point) {
+    // Keep the list still while crossing from the marker to a link. Prefer the
+    // side beside the cursor, then use space above or below on narrow maps.
+    const bounds = canvas.getBoundingClientRect()
+    const pin = marker.getBoundingClientRect()
+    const x = pin.left + pin.width / 2 - bounds.left
+    const y = pin.top + pin.height / 2 - bounds.top
+    const inset = 8,
+      gap = pin.width / 2 + 9
+    const sideRoom = Math.floor(Math.max(x, width - x) - gap - inset)
+    const horizontal = sideRoom >= 218
+    choices.style.maxWidth = horizontal ? sideRoom + 'px' : ''
+    const w = choices.offsetWidth
+    const toolbar = get('.travel-map-tools').getBoundingClientRect().bottom - bounds.top + inset
+    const strip = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+    const start = horizontal
+      ? clamp(strip - bounds.top + inset, toolbar, Math.max(toolbar, Math.min(height - 150, y - 24)))
+      : Math.min(toolbar, Math.max(inset, y - gap - 145))
+    const end = horizontal
+      ? clamp(
+          innerHeight - bounds.top - inset,
+          Math.min(height - inset, Math.max(y + 24, start + 140)),
+          height - inset,
+        )
+      : height - inset
+    const above = y - gap - start,
+      below = end - y - gap
+    const side = horizontal ? (x < width / 2 ? 'right' : 'left') : below >= above ? 'below' : 'above'
+    const room = horizontal ? end - start : Math.max(above, below)
+    choices.toggleAttribute('data-compact', room < 210)
+    choices.style.maxHeight = Math.floor(Math.min(326, room)) + 'px'
+    const h = choices.offsetHeight
+    const left = horizontal
+      ? side === 'right'
+        ? x + gap
+        : x - gap - w
+      : clamp((pointer?.x ?? x) - w / 2, inset, width - w - inset)
+    const top = horizontal
+      ? clamp((pointer?.y ?? y) - Math.min(75, h / 2), start, end - h)
+      : side === 'below'
+        ? y + gap
+        : y - gap - h
+    choices.dataset.side = side
+    const arrow = horizontal ? clamp(y - top, 16, h - 16) : clamp(x - left, 16, w - 16)
+    choices.style.setProperty('--tip', arrow + 'px')
+    locate(choices, { x: left, y: top })
+  }
+  function groupChoice(marker: HTMLButtonElement, items: Destination[], lock: boolean, pointer?: Point) {
+    cancelTimers()
+    if (anchor !== marker) {
+      dismiss()
+      anchor = marker
+      marker.setAttribute('aria-expanded', 'true')
+      choices.hidden = false
+      get('.travel-group-head').hidden = items.length === 1
+      get('[data-place-count]').textContent = String(items.length)
+      menu.replaceChildren()
+      for (const item of items) {
+        const option = document.createElement('button')
+        option.type = 'button'
+        option.dataset.option = item.id
+        if (item.id === active) option.setAttribute('aria-current', 'location')
+        const copy = document.createElement('span'),
+          dist = document.createElement('small')
+        copy.textContent = item.name
+        dist.textContent = item.distance
+        copy.append(dist)
+        option.append(travelIcon(item.id, item.theme), copy)
+        option.onclick = () => {
+          dismiss()
+          pick(item.id)
+        }
+        menu.append(option)
+      }
+      menu.scrollTop = 0
+      align(marker, pointer)
+    }
+    fixed = lock
+    if (lock && !pointer) menu.querySelector('button')!.focus({ preventScroll: true })
+  }
+  get('[data-close]').onclick = () => dismiss(true)
+  choices.onpointerenter = cancelTimers
+  choices.onpointerleave = leave
+  choices.addEventListener('focusin', () => {
+    cancelTimers()
+    fixed = true
+  })
+  menu.onkeydown = (e) => {
+    const buttons = Array.from(menu.querySelectorAll('button'))
+    const i = buttons.indexOf(e.target as HTMLButtonElement),
+      n = buttons.length
+    const next = (
+      { ArrowDown: (i + 1) % n, ArrowUp: (i + n - 1) % n, Home: 0, End: n - 1 } as Record<string, number>
+    )[e.key]
+    if (next === undefined) return
+    e.preventDefault()
+    buttons[next].focus()
+  }
+  function outside(e: Event) {
+    if (!choices.contains(e.target as Node) && !anchor?.contains(e.target as Node)) dismiss()
+  }
+  document.addEventListener('pointerdown', outside, true)
+  document.addEventListener('focusin', outside)
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !anchor) return
+    e.preventDefault()
+    dismiss(choices.contains(document.activeElement))
   })
   const markerCache = new Map<string, HTMLButtonElement>()
   function mapButton(items: Destination[]) {
@@ -217,18 +316,34 @@ export function travelMap(root: HTMLElement, places: Destination[], pick: (id: s
       items.length === 1
         ? items[0].name
         : pins.dataset.group + ' · ' + items.length + ' · ' + items.map((i) => i.name).join(', ')
-    marker.title = title
     marker.setAttribute('aria-label', title)
+    marker.setAttribute('aria-controls', choices.id)
+    marker.setAttribute('aria-expanded', 'false')
+    marker.onpointerenter = (e) => {
+      if (e.pointerType !== 'mouse' || e.buttons || fixed || motionTarget || dragged) return
+      cancelTimers()
+      hoverTimer = window.setTimeout(() => {
+        if (marker.isConnected && !fixed && !motionTarget && !gesture)
+          groupChoice(marker, items, false, cursor(e))
+      }, 110)
+    }
+    marker.onpointerleave = leave
     if (hasHome) marker.classList.add('travel-house')
     if (items.length === 1 || hasHome) marker.append(travelIcon(items[0].id, items[0].theme))
-    if (items.length === 1) marker.onclick = () => pick(items[0].id)
+    if (items.length === 1)
+      marker.onclick = () => {
+        dismiss()
+        pick(items[0].id)
+      }
     else {
       marker.dataset.cluster = String(items.length)
-      marker.setAttribute('aria-haspopup', 'dialog')
       const badge = document.createElement('span')
       badge.textContent = String(items.length)
       marker.append(badge)
-      marker.onclick = () => groupChoice(items)
+      marker.onclick = (e) => {
+        if (fixed && marker === anchor) dismiss()
+        else groupChoice(marker, items, true, e.detail ? cursor(e) : undefined)
+      }
     }
     markerCache.set(id, marker)
     return marker
@@ -349,6 +464,7 @@ export function travelMap(root: HTMLElement, places: Destination[], pick: (id: s
     frame = 0
   }
   function move(next: Camera, animate = true) {
+    dismiss()
     stop()
     const end = limit(next)
     const start = camera
@@ -472,6 +588,7 @@ export function travelMap(root: HTMLElement, places: Destination[], pick: (id: s
     )
       return
     if (!dragged) {
+      dismiss()
       stop()
       dragged = true
       for (const id of touches.keys()) canvas.setPointerCapture(id)
@@ -534,6 +651,7 @@ export function travelMap(root: HTMLElement, places: Destination[], pick: (id: s
     window.setTimeout(() => URL.revokeObjectURL(anchor.href), 10000)
   }
   return {
+    dismiss,
     view(ids: Set<string>, id: string, focus: boolean, animate: boolean) {
       visible = destinations.filter((p) => ids.has(p.id) || p.id === home)
       active = id

@@ -9,6 +9,7 @@ import {
   lang,
   read,
   save,
+  sameTrip,
   money,
   date,
   range,
@@ -24,6 +25,8 @@ import {
   lines,
 } from './browser'
 const form = get<HTMLFormElement>('#search')
+const forward = get('.booking-strip').dataset.forward
+const reviewing = forward === 'checkout' || forward === 'contact'
 const field = (key: string) => form.elements.namedItem(key) as HTMLInputElement
 for (const key of ['infants', 'dogs'] as const) {
   const fieldSelect = form.querySelector<HTMLSelectElement>('[name=' + key + ']')!
@@ -60,7 +63,9 @@ const dlg = get<HTMLDialogElement>('#party')
 const results = get('#results'),
   report = get('#report'),
   alt = get('#alternatives')
-const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-slug]'))
+const cards = Array.from(
+  document.querySelectorAll<HTMLElement>('.unit[data-slug], .apartment-tile[data-slug]'),
+)
 let refreshAlternatives: (() => void) | undefined
 const homeOptions = installHomeOptions(() => refreshAlternatives?.())
 const updateHomes = homeOptions?.update
@@ -79,6 +84,25 @@ let seq = 0,
   controller: AbortController | undefined
 function sync() {
   const r = values()
+  if (reviewing) {
+    // Never let an old itinerary be submitted alongside newly edited search fields.
+    const changed = Boolean(current?.arrival && current.departure && !sameTrip(current, r))
+    form.toggleAttribute('data-edited', changed)
+    for (const content of document.querySelectorAll<HTMLElement>(
+      '#review, #direct, #inquiry.with-trip, #contact.with-trip',
+    )) {
+      content.inert = changed
+      content.hidden = changed
+    }
+    if (changed) {
+      report.textContent = {
+        de: 'Bitte prüfe die Verfügbarkeit für deine geänderte Reise.',
+        en: 'Please check availability for your updated trip.',
+        nl: 'Controleer de beschikbaarheid voor je gewijzigde reis.',
+        da: 'Tjek ledigheden for din ændrede rejse.',
+      }[lang]
+    } else report.replaceChildren()
+  }
   if (!report.textContent) updateHomes?.(r)
   get('[data-guests]').textContent = group(r)
   for (const k of ['arrival', 'departure'] as const)
@@ -95,7 +119,7 @@ function fill(r: Trip) {
 function visible() {
   if (current) fill(current)
   else sync()
-  if (current?.arrival && current.departure) void run(false)
+  if (!forward && current?.arrival && current.departure) void run(false)
 }
 function reset() {
   clearTimeout(automatic)
@@ -111,13 +135,16 @@ function reset() {
     delete node.dataset.status
   }
 }
-function persist(r: Trip) {
-  if (JSON.stringify(r) !== JSON.stringify(read('trip'))) {
+function persist(r: Trip, submitted = false) {
+  // Keep edits local on reading and checkout pages until the guest explicitly searches.
+  if (forward && !submitted) return
+  if (!sameTrip(r, read<Trip>('trip'))) {
     save('selection', null)
     save('offer', null)
+    save('direct-offer', null)
   }
   current = r
-  save('trip', r)
+  return save('trip', r)
 }
 function valid(r: Trip) {
   return r.reduced + r.exempt <= r.adults + r.teens && r.linen <= r.adults + r.teens + r.children
@@ -178,6 +205,7 @@ get('#apply').onclick = () => {
 }
 function schedule() {
   clearTimeout(automatic)
+  if (forward) return
   if (!dlg.open && from.value && to.value > from.value && form.checkValidity())
     automatic = setTimeout(() => void run(false, true), 450)
 }
@@ -196,7 +224,7 @@ installDatePicker(form, from, to, today, (arrival, departure) => {
   to.value = departure
   sync()
   persist(values())
-  if (arrival && departure) void run(Boolean(slug), true)
+  if (!forward && arrival && departure) void run(Boolean(slug), true)
 })
 form.onsubmit = (e) => {
   e.preventDefault()
@@ -205,6 +233,18 @@ form.onsubmit = (e) => {
     return
   }
   void run(true)
+}
+// A second booking link further down an information page must use the visible dates too.
+if (forward) {
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-start-trip]')) {
+    link.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.defaultPrevented) return
+      const r = values()
+      if (!r.arrival || !r.departure || sameTrip(r, current)) return
+      e.preventDefault()
+      form.requestSubmit()
+    })
+  }
 }
 function choose(r: Trip) {
   fill(r)
@@ -363,7 +403,7 @@ function showEnquiries(r: Trip) {
   )
   summary.dataset.compared = ''
   if (!slug) summary.dataset.overall = summary.textContent!
-  report.replaceChildren(summary, el('span', range(r) + ' · ' + group(r)), button(labels.change, changeDates))
+  report.replaceChildren(summary, el('span', range(r) + ' · ' + group(r)))
   if (!matching.length) report.append(el('span', t.capacity, 'fine'))
   if (slug) report.append(link(t.comparison, url(lang, 'comparison')))
   updateHomes?.(r, 'estimate')
@@ -372,10 +412,7 @@ function showEnquiries(r: Trip) {
     const box = get('[data-price]', node)
     if (!fits(node)) {
       node.dataset.status = 'capacity'
-      box.append(
-        el('p', t.capacity, 'notice'),
-        button(t.change, () => get('#group').click()),
-      )
+      box.append(el('p', t.capacity, 'notice'))
       continue
     }
     node.dataset.status = 'request'
@@ -396,10 +433,7 @@ function showEnquiries(r: Trip) {
       const minimum = shortOfMinimum(key, r)
       if (minimum) {
         node.dataset.status = 'minimum'
-        box.append(
-          el('p', t.minimum + ' · ' + minimum + ' ' + t.nights, 'notice'),
-          button(labels.change, changeDates),
-        )
+        box.append(el('p', t.minimum + ' · ' + minimum + ' ' + t.nights, 'notice'))
         continue
       }
       box.append(el('p', labels.noQuote, 'fine'))
@@ -420,6 +454,19 @@ async function run(interactive: boolean, userAction = interactive) {
   const r = values()
   if (!r.arrival || r.arrival < from.min || r.departure <= r.arrival || !valid(r)) {
     get('[data-invalid]').textContent = t.invalid
+    return
+  }
+  if (forward) {
+    const selection = reviewing ? read<{ slug: Slug; trip: Trip }>('selection') : null
+    const target =
+      selection && Object.hasOwn(units, selection.slug) && sameTrip(selection.trip, current)
+        ? selection.slug
+        : 'apartments'
+    if (!persist(r, true)) {
+      get('[data-invalid]').textContent = t.saveError
+      return
+    }
+    location.assign(url(lang, target) + (target === 'apartments' ? '#reise' : '#reise-preis'))
     return
   }
   persist(r)
@@ -460,7 +507,6 @@ async function run(interactive: boolean, userAction = interactive) {
       heading,
       el('span', range(r) + ' · ' + group(r)),
       ...(direct && source === 'live' ? [] : [el('span', t[source], 'fine')]),
-      button(t.change, changeDates),
     )
     updateHomes?.(r, shown)
     if (slug && !available.length) report.append(link(t.comparison, url(lang, 'comparison')))
@@ -503,7 +549,11 @@ async function run(interactive: boolean, userAction = interactive) {
   }
 }
 visible()
-if (location.hash === (slug ? '#buchen-' + slug : '#reise') && (!from.value || !to.value)) {
+document.addEventListener('trip-updated', () => {
+  current = read<Trip>('trip')
+  visible()
+})
+if (!forward && location.hash === (slug ? '#buchen-' + slug : '#reise') && (!from.value || !to.value)) {
   requestAnimationFrame(() => {
     if (!from.value) changeDates()
     else get<HTMLButtonElement>('[data-open-date=departure]', form).click()
@@ -522,7 +572,7 @@ window.addEventListener('pageshow', (e) => {
     ) {
       reset()
       visible()
-    } else if (e.persisted && current?.arrival && current.departure) void run(false)
+    } else if (!forward && e.persisted && current?.arrival && current.departure) void run(false)
   }, 0)
 })
 const calendar = get<HTMLDetailsElement>('#calendar')

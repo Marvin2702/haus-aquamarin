@@ -217,6 +217,7 @@ export function startTravel(root: HTMLElement) {
     for (const a of document.querySelectorAll<HTMLAnchorElement>('.lang a[lang]')) a.hash = hash
   }
   function switchView(tab: View) {
+    map.dismiss()
     view = tab
     get(view === 'map' ? '[data-map-credits]' : '[data-credits]').append(get('.travel-source'))
     for (const item of tabs) {

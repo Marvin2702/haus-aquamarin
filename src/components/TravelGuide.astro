@@ -154,6 +154,24 @@ const rooms = sections.guide.flatMap((s) => {
             ></div>
             <div data-pins data-group={labels.choose[lang]}></div>
           </div>
+          <div
+            id="map-choices"
+            class="travel-group"
+            role="group"
+            aria-label={labels.choose[lang]}
+            data-map-choices
+            hidden
+          >
+            <div class="travel-group-head">
+              <strong>
+                {labels.choose[lang]} · <span data-place-count></span>
+              </strong>
+              <button type="button" aria-label={t.close} data-close>
+                <Icon name="close" size={17} />
+              </button>
+            </div>
+            <div data-options></div>
+          </div>
           <div class="travel-map-tools">
             <div class="travel-modes">
               <button type="button" data-town aria-pressed="true">
@@ -353,15 +371,6 @@ const rooms = sections.guide.flatMap((s) => {
       </button>
     </div>
   </div>
-  <dialog aria-labelledby="travel-group-title" class="travel-group" data-popup>
-    <div class="row">
-      <h2 id="travel-group-title">{labels.choose[lang]}</h2>
-      <button class="round" type="button" aria-label={t.close} data-close>
-        <Icon name="close" />
-      </button>
-    </div>
-    <div data-options></div>
-  </dialog>
 </section>
 <script>
   import { startTravel } from '../lib/travel'

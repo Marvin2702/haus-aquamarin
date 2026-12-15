@@ -1,0 +1,59 @@
+---
+import Search from './Search.astro'
+import { pages, staging } from '../lib/routes'
+import { strings } from '../lib/strings'
+import type { Lang, Page, Slug } from '../lib/contract'
+import '../styles/booking-strip.css'
+
+interface Props {
+  lang: Lang
+  page: Page
+  slug?: Slug
+}
+const { lang, page, slug } = Astro.props
+const inline = Boolean(slug) || page === 'home' || page === 'apartments' || page === 'comparison'
+const t = strings(lang)
+---
+
+<div class="booking-strip" data-forward={inline ? undefined : page}>
+  <div class="wrap">
+    <Search {lang} {slug} {inline} />
+  </div>
+  <script
+    is:inline
+    type="application/json"
+    id="translations"
+    set:html={JSON.stringify(
+      staging && !pages
+        ? t
+        : {
+            ...t,
+            sim: undefined,
+            fixture: undefined,
+            book: undefined,
+            consent: undefined,
+            simulated: undefined,
+          },
+    ).replaceAll('<', '\\u003c')}
+  ></script>
+  <script>
+    document
+      .querySelectorAll<HTMLElement>('[data-dismiss]')
+      .forEach((b) => (b.onclick = () => b.closest('dialog')?.close()))
+    const strip = document.querySelector<HTMLElement>('.booking-strip')!
+    // Leave room for the content when zoomed, in landscape and with the keyboard open.
+    function fit() {
+      const height = strip.offsetHeight
+      const pinned = height > 0 && height <= innerHeight * 0.26 && innerHeight >= 490
+      strip.toggleAttribute('data-pinned', pinned)
+      document.documentElement.style.setProperty('--booking-height', (pinned ? height : 0) + 'px')
+    }
+    new ResizeObserver(fit).observe(strip)
+    window.addEventListener('resize', fit, { passive: true })
+    fit()
+  </script>
+</div>
+<div class="wrap" id="results" tabindex="-1">
+  <div id="report" role="status"></div>
+  <div id="alternatives"></div>
+</div>

@@ -82,7 +82,8 @@ export function installComparison(list: HTMLElement, onChange: () => void) {
   function sticky() {
     if (!active() || !cards.length) return
     const firstTitle = get('.tile-title', cards[0]).getBoundingClientRect()
-    const show = firstTitle.bottom <= 0 && list.getBoundingClientRect().bottom > 64
+    const pinned = document.querySelector<HTMLElement>('.booking-strip[data-pinned]')?.offsetHeight ?? 0
+    const show = firstTitle.bottom <= pinned && list.getBoundingClientRect().bottom > pinned + 64
     strip.classList.toggle('show', show)
   }
   function refresh(reset = false) {

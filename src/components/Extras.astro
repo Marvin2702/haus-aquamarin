@@ -6,8 +6,10 @@ import { extrasCopy, extraKeys, extraEuro } from '../lib/extras-copy'
 
 interface Props {
   lang: Lang
+  idPrefix?: string
 }
-const { lang } = Astro.props
+const { lang, idPrefix = 'extra' } = Astro.props
+const descriptions = (key: string) => `${idPrefix}-detail-${key} ${idPrefix}-price-${key}`
 const t = strings(lang)
 const c = extrasCopy(lang)
 const paths = {
@@ -23,13 +25,8 @@ const paths = {
   <p class="extra-intro">{c.intro}</p>
   <div class="extra-grid">
     {extraKeys.map((key) => (
-      <div class="extra-choice" data-extra={key} role="group" aria-labelledby={'extra-' + key}>
-        <button
-          type="button"
-          class="extra-heading"
-          aria-pressed="false"
-          aria-describedby={'extra-detail-' + key + ' extra-price-' + key}
-        >
+      <div class="extra-choice" data-extra={key} role="group" aria-labelledby={idPrefix + '-' + key}>
+        <button type="button" class="extra-heading" aria-pressed="false" aria-describedby={descriptions(key)}>
           <svg
             width="23"
             height="23"
@@ -43,16 +40,16 @@ const paths = {
           >
             <path d={paths[key]} />
           </svg>
-          <strong id={'extra-' + key}>{t[key]}</strong>
+          <strong id={idPrefix + '-' + key}>{t[key]}</strong>
           <span class="extra-tick" aria-hidden="true">
             ✓
           </span>
         </button>
-        <span class="extra-detail" id={'extra-detail-' + key}>
+        <span class="extra-detail" id={idPrefix + '-detail-' + key}>
           {c[key]}
         </span>
         <div class="extra-action">
-          <span class="extra-price" id={'extra-price-' + key}>
+          <span class="extra-price" id={idPrefix + '-price-' + key}>
             <b>{extraEuro(lang, extrasCents[key])}</b>{' '}
             {key === 'linen' ? c.person : key === 'towels' ? c.set : c.once}
           </span>
@@ -60,11 +57,7 @@ const paths = {
             <button type="button" data-adjust-extra="-1" aria-label={t[key] + ' · ' + c.less}>
               −
             </button>
-            <select
-              name={key}
-              aria-label={t[key]}
-              aria-describedby={'extra-detail-' + key + ' extra-price-' + key}
-            >
+            <select name={key} aria-label={t[key]} aria-describedby={descriptions(key)}>
               {Array.from({ length: limits[key] + 1 }, (_, i) => (
                 <option value={i}>{i}</option>
               ))}

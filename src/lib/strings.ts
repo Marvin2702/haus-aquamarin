@@ -93,7 +93,6 @@ const copy = {
     'Keine Verbindung zur Preisabfrage. Prüfe dein Netz und versuche es erneut.|Cannot retrieve prices. Check your connection and try again.|Prijzen niet bereikbaar. Controleer je verbinding en probeer opnieuw.|Priserne kan ikke hentes. Tjek forbindelsen og prøv igen.',
   none: 'Keine Wohnung für diese Reise frei buchbar|No apartment can be booked for this stay|Geen appartement te boeken voor dit verblijf|Ingen lejligheder kan bookes til dette ophold',
   alternate: 'Geprüfte Alternative|Available alternative|Beschikbaar alternatief|Ledigt alternativ',
-  change: 'Reise ändern|Change stay|Verblijf wijzigen|Ret ophold',
   accept: 'Daten übernehmen|Use these dates|Neem data over|Brug datoerne',
   compare5:
     'Mit fünf Nächten vergleichen|Compare with five nights|Vergelijk met vijf nachten|Sammenlign med fem nætter',

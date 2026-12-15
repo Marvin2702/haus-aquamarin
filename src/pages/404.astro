@@ -1,6 +1,7 @@
 ---
 import Footer from '../components/Footer.astro'
 import Nav from '../components/Nav.astro'
+import BookingStrip from '../components/BookingStrip.astro'
 import { langs } from '../lib/contract'
 import { url } from '../lib/routes'
 import { strings } from '../lib/strings'
@@ -29,6 +30,7 @@ Astro.response.status = 404
   <body>
     <Nav {lang} page="404" />
     <main id="main">
+      <BookingStrip {lang} page="404" />
       <section class="wrap checkout">
         <p class="eyebrow">404</p>
         <h1>{missing[lang]}</h1>
